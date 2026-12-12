@@ -1,0 +1,29 @@
+<h1>Introduction</h1>
+<p>A security guide for devs who run the infra at a startup. Short pages, and things you can do this week.</p>
+
+<h2>How attackers get in</h2>
+<p>Almost nobody breaks straight into production. They get one small thing: a stolen login, a bad package, a key in a repo or an unpatched admin panel. Then they use whatever that thing can reach.</p>
+<p>So ask one question about every account, machine, key and job: if someone lands here, what can they reach next? This guide makes that answer short.</p>
+
+<h2>The pages, and the first thing to do on each</h2>
+<p>Infra comes first, people and laptops later.</p>
+<ol class="items">
+<li><a href="/guide/cloud/">Cloud resources</a>. Lock the root account and give production its own account.</li>
+<li><a href="/guide/network/">Network</a>. Open port 443 only, and put admin panels behind SSO.</li>
+<li><a href="/guide/data/">Databases</a>. Keep a backup that your production admin cannot delete, and restore one.</li>
+<li><a href="/guide/secrets/">Secrets</a>. Have fewer keys and make them expire.</li>
+<li><a href="/guide/ci/">CI and deploy</a>. Replace the cloud key stored in CI with a role that can deploy one service.</li>
+<li><a href="/guide/code/">Source code</a>. Require review on the main branch and on pipeline files.</li>
+<li><a href="/guide/dependencies/">Dependencies</a>. Refuse packages younger than a week and turn off install scripts. It takes ten minutes.</li>
+<li><a href="/guide/app/">Your app</a>. Check access to every object on the server.</li>
+<li><a href="/guide/vendors/">Vendors</a>. Know what each vendor can reach and how to cut it off.</li>
+<li><a href="/guide/accounts/">Accounts</a>. Use passkeys on email, the code host, the cloud and the domain registrar.</li>
+<li><a href="/guide/laptops/">Laptops</a>. Delete the cloud keys that never expire.</li>
+<li><a href="/guide/agentic-coding/">Agentic coding</a>. Limit what a coding agent can reach.</li>
+<li><a href="/guide/detection/">Logs and alerts</a>. Send audit logs to a separate account and page a person on the few events that are always bad.</li>
+<li><a href="/guide/ai-attacks/">AI attacks</a>. Learn what an attack run by AI looks like in your logs.</li>
+<li><a href="/guide/ai-investigation/">Investigating with AI</a>. Have a model ready that will read attack logs.</li>
+<li><a href="/guide/response/">Incident response</a>. Decide who leads before you need it.</li>
+<li><a href="/guide/reproducible-builds/">Long-term: prove and reproduce</a>. Rebuild everything from code, and prove what runs in production.</li>
+</ol>
+<p>Short on time? Every page ends with "Check yourself". Start there.</p>

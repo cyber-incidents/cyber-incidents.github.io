@@ -1,0 +1,53 @@
+<h1>Vendors</h1>
+<p>The companies that hold your data or a key to your systems. When one is breached, the attacker arrives already logged in.</p>
+
+<h2>Write down what each one can reach</h2>
+<p>Keep one table. For each vendor, note:</p>
+<ul class="items">
+<li>What data of yours it stores.</li>
+<li>What it can do in your systems: OAuth grants, API keys, cloud roles, a bot in your chat, an app on your repos.</li>
+<li>Who owns it and how to cut it off.</li>
+</ul>
+<p>Sort by the second item. A small tool that can write to your CRM matters more than a big one that holds a mailing list.</p>
+
+<h2>Limit who can connect apps</h2>
+<ul class="items">
+<li>In Google Workspace and Microsoft Entra, any employee can by default grant a new app access to their mail and files. <small><a href="#ref-1">[1]</a> <a href="#ref-2">[2]</a></small> Send those requests to an admin, and mark the apps you rely on as trusted.</li>
+<li>Require an owner's approval before an app can reach private repos. <small><a href="#ref-3">[3]</a></small></li>
+<li>Answer requests the same day, or people work around you.</li>
+</ul>
+
+<h2>Give each integration a narrow login</h2>
+<ul class="items">
+<li>Create a separate user or app per vendor, not an admin's own account. Make it read-only where you can. Attackers stole OAuth tokens from <a href="/incidents/2025-08-salesloft-drift/">Salesloft's Drift</a> chat product and pulled data from the Salesforce accounts of companies that had connected it.</li>
+<li>In your cloud, give the vendor a role to assume, never an access key. Write its permissions yourself.</li>
+<li>On AWS, set the external ID on that role. It stops another customer of the vendor from pointing the vendor at your role. It is not a password. <small><a href="#ref-4">[4]</a></small></li>
+<li>Keep vendor scripts off login, payment and admin pages. They can read what users type.</li>
+</ul>
+
+<h2>Clean what you send to support</h2>
+<p>Browser recordings (HAR files), logs and screenshots can hold live session tokens. Strip cookies and authorization headers before you upload. An attacker in <a href="/incidents/2023-09-okta-support/">Okta's support system</a> used tokens from customers' HAR files to hijack their sessions.</p>
+
+<h2>When you leave a vendor, or it is breached</h2>
+<p>A cancelled contract removes no access. For a breach, act on the first credible report.</p>
+<ol class="items">
+<li>Revoke its OAuth grants and delete its API keys on your side. A switch in the vendor's settings is not the same.</li>
+<li>Delete the cloud roles, service accounts and firewall rules you made for it.</li>
+<li>Remove its app from SSO, chat and the code host. Remove its scripts, SDKs and DNS records.</li>
+<li>After a breach, <a href="/guide/secrets/">rotate</a> every secret the vendor stored for you. Search your logs for its logins over the dates it gives.</li>
+</ol>
+
+<h2>Check yourself</h2>
+<ul class="items">
+<li>Can you name every outside app with access to company mail and files?</li>
+<li>Pick a vendor you left last year. Does its API key still work?</li>
+<li>If your CRM vendor were breached tonight, could you revoke its access in ten minutes?</li>
+</ul>
+
+<h2>References</h2>
+<ol class="items">
+<li id="ref-1"><a href="https://knowledge.workspace.google.com/admin/apps/control-which-apps-access-google-workspace-data" rel="noopener">Control which apps access Google Workspace data</a>, Google Workspace Help. Trusted and blocked apps.</li>
+<li id="ref-2"><a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent" rel="noopener">Configure how users consent to applications</a>, Microsoft Learn. The default.</li>
+<li id="ref-3"><a href="https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions" rel="noopener">About OAuth app access restrictions</a>, GitHub Docs. Owner approval, on by default for new organisations.</li>
+<li id="ref-4"><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html" rel="noopener">Access to AWS accounts owned by third parties</a>, AWS. What the external ID is for, and that it is not a secret.</li>
+</ol>

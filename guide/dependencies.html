@@ -1,0 +1,56 @@
+<h1>Dependencies</h1>
+<p>Every package you install runs with your rights, on laptops and in CI. Slow down what comes in, without missing urgent fixes.</p>
+
+<h2>Wait a week</h2>
+<p>A hijacked package is usually pulled within hours. Refuse anything younger than a week and you never install it. <small><a href="#ref-1">[1]</a> <a href="#ref-2">[2]</a></small></p>
+<pre>
+# npm, in .npmrc (days)
+min-release-age=7
+
+# uv, in pyproject.toml under [tool.uv]
+exclude-newer = "1 week"
+</pre>
+<ul class="items">
+<li>Commit the setting so laptops and CI both get it.</li>
+<li>Check that your package manager is new enough. An old version can ignore the setting and still print your value.</li>
+<li>Give your update bot the same delay. <small><a href="#ref-3">[3]</a></small></li>
+<li>For a flaw that attackers use right now, exempt that one package by name and ship the fix the same day. Both settings have an exclude option. <small><a href="#ref-1">[1]</a> <a href="#ref-2">[2]</a></small></li>
+</ul>
+<p>When <a href="/incidents/2026-03-axios-npm/">Axios</a> was hijacked, the bad versions were online for about three hours.</p>
+
+<h2>Install what you reviewed</h2>
+<ul class="items">
+<li>Commit the lockfile and make CI fail when it is out of date: <code>npm ci</code> or <code>uv sync --locked</code>.</li>
+<li>Read lockfile diffs. Stop on a new package that arrives with a patch bump, or on a git URL.</li>
+<li>Update in one pull request a week that someone reads. Updates that merge themselves undo the delay.</li>
+<li>Publish internal packages under a namespace you own. Otherwise anyone can register the same name on the public registry. <small><a href="#ref-4">[4]</a></small></li>
+</ul>
+
+<h2>Turn off install scripts</h2>
+<p>An install script runs the moment a package lands. Turn them off and allow the few packages that need one by name. <small><a href="#ref-1">[1]</a> <a href="#ref-5">[5]</a></small> Packages that compile native code are the usual ones.</p>
+<p>This does not stop code that runs on import. So the machine that installs packages should hold little. See <a href="/guide/laptops/">Laptops</a>.</p>
+
+<h2>Images and tools</h2>
+<ul class="items">
+<li>Pin base images by digest: <code>FROM image@sha256:...</code>. A tag can point at a different image tomorrow. Let a bot bump the digest. <small><a href="#ref-6">[6]</a></small></li>
+<li>Rebuild images weekly so operating system patches land.</li>
+<li>Tools you fetch with <code>curl</code> are dependencies too. Pin the version and check the checksum. A malicious release of the <a href="/incidents/2026-03-aqua-security-trivy/">Trivy</a> scanner stole credentials from the pipelines that ran it.</li>
+<li>Remove packages you no longer use.</li>
+</ul>
+
+<h2>Check yourself</h2>
+<ul class="items">
+<li>Is the delay set in every project, and is the package manager new enough to apply it?</li>
+<li>Does CI fail when the lockfile is out of date?</li>
+<li>Are install scripts off, with a short allow list?</li>
+</ul>
+
+<h2>References</h2>
+<ol class="items">
+<li id="ref-1"><a href="https://docs.npmjs.com/cli/v11/using-npm/config" rel="noopener">Config</a>, npm Docs. <code>min-release-age</code>, <code>min-release-age-exclude</code> and <code>ignore-scripts</code>.</li>
+<li id="ref-2"><a href="https://docs.astral.sh/uv/reference/settings/" rel="noopener">Settings</a>, uv. <code>exclude-newer</code> and <code>exclude-newer-package</code>. The same setting exists in <a href="https://pnpm.io/settings/dependency-resolution" rel="noopener">pnpm</a>, <a href="https://bun.com/docs/pm/cli/install" rel="noopener">Bun</a> and <a href="https://pip.pypa.io/en/stable/cli/pip_install/" rel="noopener">pip</a>.</li>
+<li id="ref-3"><a href="https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference" rel="noopener">Dependabot options reference</a>, GitHub Docs. <code>cooldown</code> delays version updates and not security updates. Renovate has <a href="https://docs.renovatebot.com/configuration-options/" rel="noopener"><code>minimumReleaseAge</code></a>.</li>
+<li id="ref-4"><a href="https://docs.npmjs.com/cli/v11/using-npm/scope" rel="noopener">Scope</a>, npm Docs. Only the owner of a scope can publish under it.</li>
+<li id="ref-5"><a href="https://pnpm.io/settings/build" rel="noopener">Build Settings</a>, pnpm. Build scripts do not run unless the package is allowed by name.</li>
+<li id="ref-6"><a href="https://docs.docker.com/build/building/best-practices/" rel="noopener">Building best practices</a>, Docker Docs. Pinning to a digest and its trade-off.</li>
+</ol>

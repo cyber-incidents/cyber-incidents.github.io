@@ -1,0 +1,32 @@
+<h1>Investigating with AI</h1>
+<p>When you suspect a breach, AI can sift through thousands of log lines, decode payloads and trace what happened across systems in hours instead of days. This page covers how to split the work across models, how to run the investigation and how not to get misled.</p>
+
+<h2>Split planning and execution across models</h2>
+<p>Do not expect one model to do everything. Commercial frontier models often refuse when logs contain real exploits, malware or attack payloads, even when you are defending your own systems. When OpenAI's agents (including GPT-5.6 Sol) breached <a href="/incidents/2026-07-hugging-face/">Hugging Face</a>, the team could not rely on OpenAI's models, and says commercial models including Claude Opus and Fable refused much of the exploit analysis. They finished the hands-on log work with GLM instead. <small><a href="#ref-1">[1]</a></small></p>
+<ul class="items">
+<li><b>Use frontier models for planning and reasoning.</b> Models such as Fable, Astra or Claude Opus are still useful where guardrails do not get in the way: planning the investigation, deciding what logs to pull next, reviewing your own code, spotting gaps in your timeline and giving a second opinion.</li>
+<li><b>Use a non-blocking model for execution.</b> Do the heavy hands-on debugging with a capable model that will not refuse security work, such as GLM-5.3. Use it to dig through raw attack logs, reverse-engineer exploits, trace commands and inspect payloads.</li>
+<li><b>Strip live secrets first.</b> Redact keys, tokens and customer data before sending logs to a hosted model.</li>
+</ul>
+
+<h2>How to investigate</h2>
+<ol class="items">
+<li><b>Start from one lead.</b> Filter your logs to the suspicious user, key, IP or time window instead of dumping everything into a prompt. Expand out from whatever it touches.</li>
+<li><b>Feed it small chunks.</b> Give the execution model one service or one time window at a time so it does not miss lines in a huge dump, then merge the findings into one timeline.</li>
+<li><b>Decode what looks hidden.</b> Attackers compress and encode commands and stolen data so plain searches miss them. Have the model write a small decoder script you read and run, instead of running the payload. <small><a href="#ref-1">[1]</a></small></li>
+<li><b>Focus on four questions:</b> how they got in, which credentials were touched, what systems and data they reached, and what they left behind. <a href="/guide/response/">When something goes wrong</a> uses each of those lists.</li>
+</ol>
+
+<h2>Do not trust it blindly</h2>
+<ul class="items">
+<li><b>Verify important claims in the raw logs.</b> Models connect dots that are not there. Have the model quote the exact timestamp and log line behind each finding, and check the ones that matter.</li>
+<li><b>Treat log text as untrusted.</b> Attackers control URLs, user agents and file names, and can hide instructions meant to make the model ignore an event. <small><a href="#ref-2">[2]</a></small></li>
+<li><b>Keep the agent read-only.</b> Give it read access to logs and code, never production write credentials. Run any containment command yourself.</li>
+<li><b>"Nothing found" proves nothing.</b> Confirm critical questions, such as whether a key or table was read, with your own direct queries.</li>
+</ul>
+
+<h2>References</h2>
+<ol class="items">
+<li id="ref-1"><a href="https://huggingface.co/blog/agent-intrusion-technical-timeline" rel="noopener">Anatomy of a Frontier Lab Agent Intrusion</a>, Hugging Face. Commercial models refusing exploit analysis, switching to GLM, and decoding hidden attacker payloads.</li>
+<li id="ref-2"><a href="https://arxiv.org/abs/2605.24421" rel="noopener">Poisoning the Watchtower</a>, arXiv preprint. Instructions hidden in log fields that steer model analysis.</li>
+</ol>

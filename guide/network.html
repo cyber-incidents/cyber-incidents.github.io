@@ -1,0 +1,69 @@
+<h1>Network</h1>
+<p>What the internet can reach on your servers, and what an intruder can reach next.</p>
+
+<h2>The seven layers</h2>
+<p><img src="/images/network-layers.svg" width="790" height="540" alt="The seven-layer OSI model, from Application at the top to Physical at the bottom. An arrow from each layer points to a typical attack and its defence."></p>
+<p><small>Based on <a href="https://commons.wikimedia.org/wiki/File:OSI_Model_v1.svg" rel="noopener">OSI Model</a> by Offnfopt, public domain.</small></p>
+<p>Spend your time on layers 3, 4 and 7. Your cloud provider handles most of 1 and 2 for servers, and 5 and 6 live in <a href="/guide/app/">your app</a>.</p>
+<p>One layer cannot protect another. A firewall lets port 443 through and cannot read the encrypted request. Perfect access checks do not help when the database port is open.</p>
+
+<h2>Know what is exposed</h2>
+<ul class="items">
+<li>In the cloud: list every firewall rule that allows <code>0.0.0.0/0</code> or <code>::/0</code>.</li>
+<li>On the host: <code>sudo ss -tlnp</code> shows every listening port.</li>
+<li>From outside: scan your public addresses from another network.</li>
+<li>The target is port 443 on a load balancer and nothing else. Databases, caches, queues and metrics stay on private addresses.</li>
+<li>Docker trap: <code>-p 8080:80</code> opens the port on every interface and skips <code>ufw</code>. <small><a href="#ref-1">[1]</a></small> Use <code>-p 127.0.0.1:8080:80</code> behind a reverse proxy.</li>
+</ul>
+
+<h2>Admin panels and SSH</h2>
+<ul class="items">
+<li>Put dashboards, CI servers, Git servers and database UIs behind a VPN or an SSO proxy. Their own login page must not be the only barrier. <a href="/incidents/2026-08-metabase/">Metabase</a> disclosed a password reset flaw that gave admin access to an attacker with no account.</li>
+<li>Turn off open sign-up, then load the sign-up page in a private window to check.</li>
+<li>Close port 22 to the internet. Use your cloud's session service or a mesh VPN.</li>
+<li>If SSH must stay open, allow keys only. OpenSSH accepts passwords by default. <small><a href="#ref-2">[2]</a></small> Set <code>PasswordAuthentication no</code> and <code>KbdInteractiveAuthentication no</code>. Test a key login in a second terminal before you close the first, or you lock yourself out.</li>
+</ul>
+
+<h2>Patching</h2>
+<ul class="items">
+<li>Turn on automatic security updates for the operating system.</li>
+<li>Fix internet-facing software with a flaw under active attack within days. CISA keeps the list. <small><a href="#ref-3">[3]</a></small></li>
+<li>If a patch has to wait, take the service off the internet.</li>
+</ul>
+
+<h2>Containers</h2>
+<p>A container is a weak wall. These examples use Kubernetes.</p>
+<ul class="items">
+<li>Keep the cluster API private.</li>
+<li>Refuse privileged containers and host mounts with the <code>baseline</code> Pod Security level. <small><a href="#ref-4">[4]</a></small> Do a dry run first. Pods that break the rule fail at their next restart.</li>
+<li>Give each app its own service account, never cluster admin. A role that can list secrets can read them. <small><a href="#ref-5">[5]</a></small></li>
+<li>Pods can talk to every other pod by default. Add a default-deny network policy per namespace. It blocks DNS too, so allow DNS first. <small><a href="#ref-6">[6]</a></small></li>
+</ul>
+
+<h2>Outgoing traffic</h2>
+<p>After they get in, attackers download tools and send data out. Let each server call the few places it needs and deny the rest. Someone has to keep that list, so start with build servers and database hosts.</p>
+
+<h2>Forgotten servers</h2>
+<p>Staging, previews and the box from an old project hold real data with none of production's protection.</p>
+<ul class="items">
+<li>Put them behind SSO, with their own secrets and no production data.</li>
+<li>Once a quarter, list every server, public IP and DNS record. Delete what nobody claims.</li>
+</ul>
+
+<h2>Check yourself</h2>
+<ul class="items">
+<li>Does a port scan from outside show anything except 443?</li>
+<li>Can you open an admin tool from a phone on mobile data without SSO?</li>
+<li>Does any container publish a port on every interface by accident?</li>
+<li>Does every namespace have a network policy?</li>
+</ul>
+
+<h2>References</h2>
+<ol class="items">
+<li id="ref-1"><a href="https://docs.docker.com/engine/network/packet-filtering-firewalls/" rel="noopener">Packet filtering and firewalls</a>, Docker Docs. Published ports bypass ufw. <a href="https://docs.docker.com/engine/network/port-publishing/" rel="noopener">Port publishing and mapping</a> covers binding to localhost.</li>
+<li id="ref-2"><a href="https://man.openbsd.org/sshd_config" rel="noopener">sshd_config(5)</a>, OpenBSD manual pages. The defaults of both settings.</li>
+<li id="ref-3"><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">Known Exploited Vulnerabilities Catalog</a>, CISA. Flaws seen in real attacks.</li>
+<li id="ref-4"><a href="https://kubernetes.io/docs/concepts/security/pod-security-admission/" rel="noopener">Pod Security Admission</a>, Kubernetes. The namespace labels and the dry run.</li>
+<li id="ref-5"><a href="https://kubernetes.io/docs/concepts/security/rbac-good-practices/" rel="noopener">Role Based Access Control Good Practices</a>, Kubernetes. Why list on Secrets is wider than it looks.</li>
+<li id="ref-6"><a href="https://kubernetes.io/docs/concepts/services-networking/network-policies/" rel="noopener">Network Policies</a>, Kubernetes. The default-deny policy, and the caution that it blocks DNS.</li>
+</ol>

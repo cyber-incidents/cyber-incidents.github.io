@@ -1,0 +1,49 @@
+<h1>Long-term: prove and reproduce</h1>
+<p>You can rebuild everything from code, and you can prove that production runs what you reviewed. Do the rest of the guide first.</p>
+
+<h2>Reproduce</h2>
+<p>The same source gives the same build and the same infra, every time. A build is reproducible when anyone can rebuild it and get a file that matches bit for bit. You check that with a hash. <small><a href="#ref-1">[1]</a></small></p>
+<ul class="items">
+<li>After a breach, you rebuild everything from code. You trust nothing the attacker touched.</li>
+<li>A tampered build stands out, because its hash differs from a clean rebuild.</li>
+</ul>
+<p>How to get there:</p>
+<ul class="items">
+<li><b>Pin every input.</b> Lockfiles, base image digests and tool versions. See <a href="/guide/dependencies/">Dependencies</a>.</li>
+<li><b>Build with no network.</b> The build then uses only what you pinned.</li>
+<li><b>Build twice and compare the hash.</b> Use two machines and hunt down each difference.</li>
+<li><b>Rebuild an environment from scratch as a drill.</b> Use only your <a href="/guide/cloud/">infra code</a> and a backup. Whatever is missing was made by hand.</li>
+</ul>
+
+<h2>Prove</h2>
+<ul class="items">
+<li><b>Sign where each build came from.</b> Your CI signs a record of the commit and pipeline behind each build. SLSA is the standard for this. <small><a href="#ref-2">[2]</a></small></li>
+<li><b>Check it at deploy and refuse the rest.</b> A signature that nobody checks protects nothing. <small><a href="#ref-3">[3]</a></small> With the check, an image built on a laptop or with a stolen key cannot reach production.</li>
+<li><b>Know the limit.</b> The record proves where a build came from. It does not prove the code is safe. <small><a href="#ref-3">[3]</a></small></li>
+<li><b>Prove the small critical parts.</b> A test checks the examples you wrote. For permission rules, some tools check every access a policy allows. Your cloud may have one. <small><a href="#ref-4">[4]</a></small></li>
+</ul>
+
+<h2>The order, and what it costs</h2>
+<ol class="items">
+<li>Pin inputs. It is cheap, and a bot must bump the pins.</li>
+<li>Sign builds in CI. Hosted CI, such as GitHub Actions, can do it for you. <small><a href="#ref-3">[3]</a></small></li>
+<li>Check signatures at deploy. Start in warn-only mode, or old images block your deploys.</li>
+<li>Run the rebuild drill once a year. It finds what is not in code.</li>
+<li>Get builds that match bit for bit. This is the slow one. Do it for what you ship to others, or for the few services that hold keys.</li>
+</ol>
+<p>Most small teams can stop after step 4.</p>
+
+<h2>Check yourself</h2>
+<ul class="items">
+<li>Could you rebuild production from your repos and a backup alone?</li>
+<li>Can you name the commit and the pipeline run behind the image in production now?</li>
+<li>Would your deploy refuse an image that someone built on a laptop?</li>
+</ul>
+
+<h2>References</h2>
+<ol class="items">
+<li id="ref-1"><a href="https://reproducible-builds.org/docs/definition/" rel="noopener">Definition</a>, reproducible-builds.org. Same source, environment and instructions give bit-by-bit identical artifacts, verified with hashes.</li>
+<li id="ref-2"><a href="https://slsa.dev/spec/v1.2/build-track-basics" rel="noopener">Build track basics</a>, SLSA v1.2. The build levels and what each one protects against.</li>
+<li id="ref-3"><a href="https://docs.github.com/en/actions/concepts/security/artifact-attestations" rel="noopener">Artifact attestations</a>, GitHub Docs. One CI's example. Attestations give no benefit until someone verifies them, and they do not show an artifact is secure.</li>
+<li id="ref-4"><a href="https://aws.amazon.com/security/provable-security/" rel="noopener">Provable security</a>, AWS. One cloud's tools that use mathematical logic, such as an analyser for all public and cross-account access paths.</li>
+</ol>

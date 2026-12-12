@@ -1,0 +1,59 @@
+<h1>Logs and alerts</h1>
+<p>Prevention fails sometimes. Find out within hours, and keep the records that show what happened. You need no security team for this.</p>
+
+<h2>Turn on the logs you cannot get back</h2>
+<ul class="items">
+<li><b>Cloud audit log.</b> The defaults are thin. AWS keeps 90 days of management events, one region at a time. <small><a href="#ref-1">[1]</a></small> Google Cloud leaves most data access logs off. <small><a href="#ref-2">[2]</a></small> Store every region, and turn on data access logs for storage and secrets.</li>
+<li><b>Login provider.</b> Sign-ins, MFA changes, new OAuth grants.</li>
+<li><b>Code host.</b> GitHub keeps the audit log for 180 days. <small><a href="#ref-3">[3]</a></small> Export it.</li>
+<li><b>Your app.</b> Logins, password and email changes and admin actions, with the user and the IP.</li>
+<li><b>Database.</b> What people ran. See <a href="/guide/data/">Databases</a>.</li>
+</ul>
+
+<h2>Store them where an intruder cannot delete them</h2>
+<ul class="items">
+<li>Use a separate cloud account for logs. Production can write to it, and almost nobody can log in to it. <small><a href="#ref-4">[4]</a></small></li>
+<li>Keep a year. Break-ins are often found weeks later. <a href="/incidents/2026-11-defang/">Defang</a> found its break-in eleven days later.</li>
+</ul>
+
+<h2>Alerts worth a page</h2>
+<p>Each one is rare in normal work and bad when real.</p>
+<ol class="items">
+<li>The cloud root user or an emergency admin login signs in.</li>
+<li>A new admin, user or access key appears, or a new owner on the code host.</li>
+<li>Someone changes or stops audit logging.</li>
+<li>Someone removes MFA from an account, or grants an OAuth app broad access.</li>
+<li>Someone uses a canary key.</li>
+<li>A server's credentials are used from outside your cloud. Your cloud's threat detector can report this. <small><a href="#ref-5">[5]</a></small></li>
+<li>A repo goes public, loses branch protection, or gets a new deploy key.</li>
+<li>One login reads many secrets in minutes, or exports far more rows than it ever has.</li>
+<li>Spend jumps, or something appears that is <a href="/guide/cloud/">not in your infra code</a>.</li>
+</ol>
+<p>Send these to the phone of a named person on call. A busy chat channel at 3 am is not an alert. <a href="/incidents/2026-07-hugging-face/">Hugging Face</a>'s tooling linked the signals of an intrusion and did not wake the on-call team.</p>
+<p>Add a line to each alert that says what to check first. Test the path every quarter.</p>
+
+<h2>Canary keys</h2>
+<p>A canary is a fake key that nothing real uses. Any use means an intruder.</p>
+<ul class="items">
+<li>Put a decoy cloud key on each laptop, in a private repo and in your CI variables. <small><a href="#ref-6">[6]</a></small> The alert can take up to 30 minutes.</li>
+<li>Name each one after the place you put it. The alert then tells you what was broken into.</li>
+<li>Give it no permissions.</li>
+</ul>
+
+<h2>Check yourself</h2>
+<ul class="items">
+<li>Could an admin of your production account delete the logs?</li>
+<li>Can you answer "what did this access key do last month" in ten minutes?</li>
+<li>When did a test alert last reach a phone outside working hours?</li>
+<li>How many canary keys do you have, and where?</li>
+</ul>
+
+<h2>References</h2>
+<ol class="items">
+<li id="ref-1"><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html" rel="noopener">Working with CloudTrail event history</a>, AWS. The limits of the default history.</li>
+<li id="ref-2"><a href="https://docs.cloud.google.com/logging/docs/audit" rel="noopener">Cloud Audit Logs overview</a>, Google Cloud. Which audit logs are off by default.</li>
+<li id="ref-3"><a href="https://docs.github.com/en/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/reviewing-the-audit-log-for-your-organization" rel="noopener">Reviewing the audit log for your organization</a>, GitHub. The 180-day window.</li>
+<li id="ref-4"><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/best-practices-security.html" rel="noopener">Security best practices in AWS CloudTrail</a>, AWS. Multi-region trail and a separate log account.</li>
+<li id="ref-5"><a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-iam.html" rel="noopener">GuardDuty IAM finding types</a>, AWS. One detector's finding for instance credentials used outside the cloud.</li>
+<li id="ref-6"><a href="https://docs.canarytokens.org/guide/aws-keys-token.html" rel="noopener">AWS API Key Canarytoken</a>, Thinkst. How decoy keys work, and the alert delay of 2 to 30 minutes.</li>
+</ol>

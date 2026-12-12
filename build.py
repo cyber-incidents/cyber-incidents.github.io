@@ -12,7 +12,7 @@ import tomllib
 import unicodedata
 from collections import Counter
 from datetime import date
-from html import escape
+from html import escape, unescape
 from itertools import groupby
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -31,8 +31,13 @@ SOURCE_KINDS = {"official", "advisory", "research", "news", "tweet", "discussion
 TEXT_FIELDS = ("title", "company", "domain", "date", "type", "summary")
 FIELDS = {*TEXT_FIELDS, "logo", "disclosed", "impact", "cause", "ai", "status", "cves",
           "techniques", "lessons", "timeline", "updates", "sources"}
+GUIDE_TAGS = {"h1", "h2", "p", "ul", "ol", "li", "b", "code", "pre", "a", "small", "img"}
+GUIDE = ("introduction", "cloud", "network", "data", "secrets", "ci", "code", "dependencies", "app",
+         "vendors", "accounts", "laptops", "agentic-coding", "detection", "ai-attacks", "ai-investigation",
+         "response", "reproducible-builds")
 MAX_TEXT = 10_000
 MAX_LOGO_BYTES = 100_000
+CURRENT = ' aria-current="page"'
 STATUSES = {"confirmed", "claimed", "disputed"}
 SLUG = re.compile(r"[0-9]{4}-[0-9]{2}-[a-z0-9]+(-[a-z0-9]+)*")
 
@@ -182,7 +187,11 @@ def load():
     return sorted(incidents, key=lambda i: (i["date"], i["slug"]), reverse=True)
 
 
-def page(title, description, path, body):
+def page(title, description, path, body, css=""):
+    tabs = " ".join(
+        f'<a href="/{tab}/"{CURRENT if path.startswith(f"/{tab}/") else ""}>{tab}</a>' for tab in ("guide", "about")
+    )
+    css = f' class="{css}"' if css else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -197,8 +206,8 @@ def page(title, description, path, body):
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/style.css">
 </head>
-<body>
-<header><a href="/"><b>cyber-incidents</b></a> <nav><a href="/guide/">guide</a> <a href="/about/">about</a> <a href="{REPO}">github</a></nav></header>
+<body{css}>
+<header><a href="/"><b>cyber-incidents</b></a> <nav>{tabs} <a href="{REPO}">github</a></nav></header>
 <main>
 {body}
 </main>
@@ -304,6 +313,65 @@ def incident_page(i):
     )
 
 
+def load_guide():
+    if {path.stem for path in (ROOT / "guide").iterdir()} != set(GUIDE):
+        sys.exit("guide/ and the GUIDE list in build.py do not match")
+    pages = []
+    for name in GUIDE:
+        path = ROOT / "guide" / f"{name}.html"
+        body = path.read_text(encoding="utf-8")
+        title = re.match(r"<h1>(.+?)</h1>\n<p>(.+?)</p>", body, re.S)
+        if not title:
+            sys.exit(f"{path.name}: must start with <h1> and then <p>")
+        intro = " ".join(unescape(re.sub(r"<[^>]+>", "", title[2])).split())
+        url = "/guide/" if name == "introduction" else f"/guide/{name}/"
+        pages.append({"url": url, "title": unescape(title[1]), "intro": intro, "body": body})
+    return pages
+
+
+def check_guide(pages, incidents):
+    known = {p["url"] for p in pages} | {f'/incidents/{i["slug"]}/' for i in incidents} | {"/", "/about/"}
+    errors = []
+    for p in pages:
+        ids = re.findall(r'id="([^"]+)"', p["body"])
+        errors += [f'{p["url"]}: duplicate id {i}' for i in {i for i in ids if ids.count(i) > 1}]
+        for link in re.findall(r'href="([^"]*)"', p["body"]):
+            if link.startswith("#"):
+                good = link[1:] in ids
+            elif link.startswith("/"):
+                good = link in known
+            else:
+                good = valid_url(unescape(link))
+            if not good:
+                errors.append(f'{p["url"]}: bad link {link}')
+        for image in re.findall(r"<img\b[^>]*>", p["body"]):
+            src = re.search(r'src="/images/([a-z-]+\.svg)"', image)
+            if not (src and (ROOT / "images" / src[1]).is_file() and re.search(r'alt="[^"]*\w[^"]*"', image)):
+                errors.append(f'{p["url"]}: img needs a file in images/ and alt text: {image}')
+        for tag in set(re.findall(r"<\s*([a-zA-Z0-9]+)", p["body"])) - GUIDE_TAGS:
+            errors.append(f'{p["url"]}: tag not allowed: {tag}')
+    if errors:
+        sys.exit("\n".join(errors))
+
+
+def guide_page(pages, number):
+    this = pages[number]
+    topics = "\n".join(
+        f'<li><a href="{p["url"]}"{CURRENT if p is this else ""}>{escape(p["title"])}</a></li>'
+        for p in pages
+    )
+    turn = []
+    if number:
+        turn.append(f'<a href="{pages[number - 1]["url"]}" rel="prev">&larr; {escape(pages[number - 1]["title"])}</a>')
+    if number + 1 < len(pages):
+        turn.append(f'<a class="next" href="{pages[number + 1]["url"]}" rel="next">{escape(pages[number + 1]["title"])} &rarr;</a>')
+    body = (
+        f'<article>\n<p class="jump"><a href="#topics">All topics</a></p>\n{this["body"]}\n<p class="turn">{" ".join(turn)}</p>\n</article>\n'
+        f'<nav id="topics" aria-label="Guide topics">\n<ul>\n{topics}\n</ul>\n</nav>'
+    )
+    return page(f'{this["title"]} | cyber-incidents guide', this["intro"][:200], this["url"], body, "guide")
+
+
 def about_page():
     return page("About | cyber-incidents", "What this registry is and how to add to it.", "/about/", f"""<h1>About</h1>
 <p>This is an open registry of security incidents that have already been reported in public, from large companies to small startups and home labs.</p>
@@ -320,8 +388,8 @@ def last_changed(i):
     return max([i.get("disclosed", i["date"]), *(u["date"] for u in i.get("updates", []))])
 
 
-def sitemap(incidents):
-    paths = ["/", "/guide/", "/about/", *sorted({f'/type/{i["type"]}/' for i in incidents}), *(f'/incidents/{i["slug"]}/' for i in incidents)]
+def sitemap(incidents, guide):
+    paths = ["/", "/about/", *(p["url"] for p in guide), *sorted({f'/type/{i["type"]}/' for i in incidents}), *(f'/incidents/{i["slug"]}/' for i in incidents)]
     urls = "".join(f"<url><loc>{SITE}{path}</loc></url>\n" for path in paths)
     return f'<?xml version="1.0" encoding="utf-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n'
 
@@ -356,6 +424,8 @@ def write(path, content):
 
 def main():
     incidents = load()
+    guide = load_guide()
+    check_guide(guide, incidents)
     if "--check" in sys.argv:
         print(f"{len(incidents)} incidents ok")
         return
@@ -363,10 +433,12 @@ def main():
     (OUT / "logos").mkdir(parents=True)
     for name in {i["logo"] for i in incidents if i["logo"]}:
         shutil.copyfile(ROOT / "logos" / name, OUT / "logos" / name)
+    shutil.copytree(ROOT / "images", OUT / "images")
     shutil.copy(ROOT / "style.css", OUT / "style.css")
     write("index.html", index_page(incidents))
     write("about/index.html", about_page())
-    write("guide/index.html", page("How to protect yourself | cyber-incidents", "Practical steps drawn from the incidents in this registry.", "/guide/", (ROOT / "guide.html").read_text(encoding="utf-8")))
+    for number, item in enumerate(guide):
+        write(item["url"].strip("/") + "/index.html", guide_page(guide, number))
     write("404.html", page("Not found | cyber-incidents", "Page not found.", "/404.html", '<h1>Not found</h1>\n<p><a href="/">All incidents</a></p>'))
     for name in {i["type"] for i in incidents}:
         write(f"type/{name}/index.html", type_page(name, [i for i in incidents if i["type"] == name]))
@@ -374,7 +446,7 @@ def main():
         write(f'incidents/{incident["slug"]}/index.html', incident_page(incident))
     write("incidents.json", json.dumps(incidents, indent=2, ensure_ascii=False) + "\n")
     write("feed.xml", feed(incidents))
-    write("sitemap.xml", sitemap(incidents))
+    write("sitemap.xml", sitemap(incidents, guide))
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
     print(f"built {len(incidents)} incidents in {OUT}")
 

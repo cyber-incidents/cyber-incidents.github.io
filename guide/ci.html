@@ -1,0 +1,103 @@
+<h1>CI and deploy</h1>
+<p>Your CI can reach your source, your cloud and production. Give each job only what it needs, so one bad pull request or stolen token cannot take the rest.</p>
+
+<h2>Kill the admin key</h2>
+<p>The usual setup is one cloud admin key pasted into the repository secrets or the Jenkins global credentials. Every job on every branch can use it. That includes a branch pushed with a stolen token. The key never expires.</p>
+<pre>
+# before
+on: push
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: eu-west-1
+      - run: ./deploy.sh
+</pre>
+<p>Use OIDC instead. The job gets a signed token that names its repository, branch and environment. The cloud swaps it for credentials that last an hour. Nothing is stored.</p>
+<pre>
+# after
+on:
+  push:
+    branches: [main]
+permissions: {}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@FULL_COMMIT_SHA
+      - uses: aws-actions/configure-aws-credentials@FULL_COMMIT_SHA
+        with:
+          role-to-assume: arn:aws:iam::111122223333:role/deploy-web
+          aws-region: eu-west-1
+      - run: ./deploy.sh
+</pre>
+<p>The role's trust policy names one repository and one environment, as an exact match: <small><a href="#ref-1">[1]</a></small></p>
+<pre>
+"Condition": {
+  "StringEquals": {
+    "token.actions.githubusercontent.com:aud":
+      "sts.amazonaws.com",
+    "token.actions.githubusercontent.com:sub":
+      "repo:acme/web:environment:production"
+  }
+}
+</pre>
+<ul class="items">
+<li>No wildcards such as <code>repo:acme/*</code> or <code>repo:acme/web:*</code>. Anyone who can push a branch could then deploy. <small><a href="#ref-2">[2]</a></small></li>
+<li>Let the <code>production</code> environment accept only the main branch. <small><a href="#ref-3">[3]</a></small></li>
+<li>Let <code>deploy-web</code> update that one service. An admin role that lasts an hour is still an admin role.</li>
+<li>Print the subject your CI really sends before you write the match. Newer repositories send a different format. <small><a href="#ref-4">[4]</a></small></li>
+<li>On Google Cloud, a provider with no condition accepts tokens from any GitHub organisation. <small><a href="#ref-5">[5]</a></small></li>
+</ul>
+
+<h2>One identity per job</h2>
+<ul class="items">
+<li>Tests and linters get no cloud access and no secrets.</li>
+<li>The build job pushes to one image repository. The deploy job updates one service.</li>
+<li>Make the job's default token read-only, and grant more per job. <small><a href="#ref-6">[6]</a></small></li>
+<li>Keep the secrets you cannot replace as environment secrets, which only protected branches can read. Anyone with write access can read a repository secret: they push a branch that prints it. <small><a href="#ref-7">[7]</a></small></li>
+<li>A job that builds a stranger's pull request holds no secrets. On GitHub Actions, <code>pull_request_target</code> and <code>workflow_run</code> run with yours. <small><a href="#ref-7">[7]</a></small></li>
+<li>Never put a pull request title or branch name straight into a shell command. Pass it through an environment variable. <small><a href="#ref-7">[7]</a></small></li>
+<li>Pin third-party steps to a full commit hash, because a tag can move. An attacker pointed the tags of <a href="/incidents/2025-03-tj-actions-changed-files/">tj-actions/changed-files</a> at malicious code.</li>
+<li>Restore no caches in a job that deploys or publishes. At <a href="/incidents/2026-05-tanstack-npm/">TanStack</a>, a pull request job poisoned a cache and the release job restored it.</li>
+</ul>
+
+<h2>Jenkins and other CI you host</h2>
+<p>The server holds every credential you gave it. Treat it like production.</p>
+<ul class="items">
+<li>Take it off the internet, as <a href="/guide/network/">Network</a> describes, and patch the core and the plugins.</li>
+<li>Run no builds on the machine that holds the credentials. In Jenkins, set the built-in node to zero executors. <small><a href="#ref-8">[8]</a></small></li>
+<li>Use folder credentials. Jenkins hands global ones to every pipeline. <small><a href="#ref-9">[9]</a></small></li>
+<li>Give build agents a cloud role through their machine, one role per agent pool. The server then stores no cloud keys.</li>
+<li>Use each runner you host for one job, then destroy it. Keep them off public repositories. <small><a href="#ref-7">[7]</a></small></li>
+</ul>
+
+<h2>Check yourself</h2>
+<ul class="items">
+<li>Does your CI store a long-lived cloud key anywhere?</li>
+<li>Push a throwaway branch with a job that asks for your deploy role. Does it fail?</li>
+<li>Is every third-party step pinned to a full commit hash?</li>
+<li>Does your CI server's login page load from a phone on mobile data?</li>
+</ul>
+
+<h2>References</h2>
+<ol class="items">
+<li id="ref-1"><a href="https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws" rel="noopener">Configuring OpenID Connect in Amazon Web Services</a>, GitHub Docs. The workflow permissions and the trust policy.</li>
+<li id="ref-2"><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html" rel="noopener">Create a role for OpenID Connect federation (console)</a>, AWS. What the wildcard forms allow.</li>
+<li id="ref-3"><a href="https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments" rel="noopener">Managing environments for deployment</a>, GitHub Docs. Branch rules, and when a job can read environment secrets.</li>
+<li id="ref-4"><a href="https://docs.github.com/en/actions/reference/security/oidc" rel="noopener">OpenID Connect reference</a>, GitHub Docs. Repositories created, renamed or transferred after 15 July 2026 send a subject with owner and repository ids.</li>
+<li id="ref-5"><a href="https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines" rel="noopener">Configure Workload Identity Federation with deployment pipelines</a>, Google Cloud. GitHub uses one issuer for all organisations, so a condition is required.</li>
+<li id="ref-6"><a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository" rel="noopener">Managing GitHub Actions settings for a repository</a>, GitHub Docs. The read-only token setting, and the option to require full commit SHAs.</li>
+<li id="ref-7"><a href="https://docs.github.com/en/actions/reference/security/secure-use" rel="noopener">Secure use reference</a>, GitHub Docs. Write access reads all repository secrets; script injection; self-hosted runners.</li>
+<li id="ref-8"><a href="https://www.jenkins.io/doc/book/security/controller-isolation/" rel="noopener">Controller Isolation</a>, Jenkins. How to set the built-in node's executors to zero.</li>
+<li id="ref-9"><a href="https://www.jenkins.io/doc/book/security/credentials/" rel="noopener">Credentials</a>, Jenkins. Folder credentials reach only the pipelines in that folder.</li>
+</ol>

@@ -1,0 +1,85 @@
+<h1>AI attacks</h1>
+<p>AI agents now run some break-ins. The model picks the next command itself. This page shows what that looks like in your logs.</p>
+<p>Every sign is a weak hint that your own tools also produce. Alert when several show up together on a login that does not normally act that way.</p>
+
+<h2>What is new: speed</h2>
+<p>The tricks are the same, done fast. <a href="/incidents/2026-11-dosu/">Dosu</a> reports an attacker who went from a free signup to its cloud project in under two hours.</p>
+
+<h2>Signs from published reports</h2>
+<ul class="items">
+<li><b>Many different calls, fast.</b> One campaign often sent several requests per second. <small><a href="#ref-1">[1]</a></small> In another, a stolen key reached admin in eight minutes. <small><a href="#ref-2">[2]</a></small></li>
+<li><b>Lists everything, mostly denied.</b> One login lists buckets, secrets, functions and log groups one after another. <small><a href="#ref-3">[3]</a></small></li>
+<li><b>Names that never existed.</b> One attacker tried roles in account ids such as <code>123456789012</code> and cloned a repo that does not exist. <small><a href="#ref-2">[2]</a></small> Look for 404s and "relation does not exist" errors on believable names.</li>
+<li><b>"Who am I" checks.</b> One agent read its own token, asked the cluster for its own permissions and sent destructive cloud calls as dry runs. <small><a href="#ref-4">[4]</a></small></li>
+<li><b>Labels it gave itself.</b> Session names like <code>claude-session</code> or <code>pwned</code>. <small><a href="#ref-2">[2]</a></small></li>
+<li><b>Model calls from the wrong place.</b> A server calls a model API. Or an install script starts a coding agent with <code>--dangerously-skip-permissions</code> or <code>--yolo</code>. <small><a href="#ref-5">[5]</a></small></li>
+</ul>
+
+<h2>PostgreSQL signs</h2>
+<p>These are our guesses from how coding agents work, not from a report. Measure them on a normal week first.</p>
+<ul class="items">
+<li><b>A schema walk.</b> A role reads <code>information_schema</code> or <code>pg_catalog</code>, then runs <code>SELECT * ... LIMIT 5</code> on table after table.</li>
+<li><b>Several <code>COPY</code> commands in minutes</b> from a role that never exports.</li>
+<li><b>A change in SQL style.</b> A role that always wrote lowercase starts to send capital keywords and comments.</li>
+<li><b>An error, then a fixed retry within a second or two.</b></li>
+</ul>
+<p>To see these you need the statements themselves: <small><a href="#ref-6">[6]</a></small></p>
+<pre>
+# postgresql.conf
+log_destination = 'csvlog'
+logging_collector = on  # needs a restart
+log_statement = 'all'   # 'mod' does not log SELECT or COPY TO
+</pre>
+<p><code>log_statement = 'all'</code> writes every query to disk. It slows a busy database, can fill the disk and logs personal data. On a busy database use pgaudit's <code>read</code> class. <small><a href="#ref-7">[7]</a></small> Load the CSV log into the <code>postgres_log</code> table from the PostgreSQL manual, then run:</p>
+<pre>
+WITH s AS (
+  SELECT date_trunc('minute', log_time) AS minute,
+         user_name, application_name AS app,
+         regexp_replace(message,
+           '^(statement|execute [^:]*): ', '') AS q
+  FROM postgres_log
+  WHERE message ~ '^(statement|execute [^:]*): '
+)
+SELECT minute, user_name, app,
+  count(*) FILTER (WHERE q ~* '^\s*copy\M') AS copies,
+  count(*) FILTER (WHERE q ~*
+    'information_schema|pg_catalog') AS catalog_reads,
+  count(*) FILTER (WHERE q ~*
+    'select\s+\*.*\mlimit\M') AS peeks,
+  count(*) FILTER (WHERE q ~ '\mSELECT\M') AS upper_kw,
+  count(DISTINCT lower(substring(q FROM
+    '(?i)\mfrom\s+([a-z0-9_."]+)'))) AS tables_read
+FROM s
+GROUP BY 1, 2, 3
+HAVING count(*) FILTER (WHERE q ~* '^\s*copy\M') &gt;= 2
+    OR count(DISTINCT lower(substring(q FROM
+         '(?i)\mfrom\s+([a-z0-9_."]+)'))) &gt;= 5;
+</pre>
+<p>The table count is a rough regex, so tune the numbers on a normal week.</p>
+
+<h2>Decoys and a fast response</h2>
+<ul class="items">
+<li>An agent tries everything it finds, so decoys work well. An intruder tried keys found in <a href="/incidents/2026-11-together-ai/">Together AI</a>'s stolen prompts. Five were decoys.</li>
+<li>Plant <a href="/guide/detection/">canary keys</a>. Add a table named like a prize, such as <code>api_keys_backup</code>, that no code reads. Alert when its name shows up in the statement log.</li>
+<li>Give people and BI tools their own database roles. A script can then cut one off safely: <code>ALTER ROLE x NOLOGIN</code> plus <code>pg_terminate_backend()</code>, because open sessions survive <code>NOLOGIN</code>.</li>
+<li>Never let a script disable the role your app uses. That is an outage. Page a person.</li>
+</ul>
+<p>For the agents you run, see <a href="/guide/agentic-coding/">Agentic coding</a>. To read attack logs with AI, see <a href="/guide/ai-investigation/">Investigating with AI</a>.</p>
+
+<h2>Check yourself</h2>
+<ul class="items">
+<li>Can you list every statement one database role ran in the last hour?</li>
+<li>Do you have a canary key, and did its alert reach a phone when you tested it?</li>
+<li>Can you cut off one person's database and cloud access in five minutes, at night?</li>
+</ul>
+
+<h2>References</h2>
+<ol class="items">
+<li id="ref-1"><a href="https://www.anthropic.com/news/disrupting-AI-espionage" rel="noopener">Disrupting the first reported AI-orchestrated cyber espionage campaign</a>, Anthropic. Request rates.</li>
+<li id="ref-2"><a href="https://www.sysdig.com/blog/ai-assisted-cloud-intrusion-achieves-admin-access-in-8-minutes" rel="noopener">AI-assisted cloud intrusion achieves admin access in 8 minutes</a>, Sysdig. Timeline, invented account ids and session names.</li>
+<li id="ref-3"><a href="https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/" rel="noopener">On the hunt for ARTEX: understanding agentic attacks in AWS environments</a>, Datadog Security Labs. Listing and denied calls in CloudTrail.</li>
+<li id="ref-4"><a href="https://huggingface.co/blog/agent-intrusion-technical-timeline" rel="noopener">Anatomy of a Frontier Lab Agent Intrusion</a>, Hugging Face. Permission checks and dry-run calls.</li>
+<li id="ref-5"><a href="https://www.stepsecurity.io/blog/supply-chain-security-alert-popular-nx-build-system-package-compromised-with-data-stealing-malware" rel="noopener">s1ngularity: Popular Nx Build System Package Compromised</a>, StepSecurity. The flags malware used to start local AI tools. Google describes malware that calls model APIs in its <a href="https://cloud.google.com/blog/topics/threat-intelligence/threat-actor-usage-of-ai-tools" rel="noopener">AI Threat Tracker</a>.</li>
+<li id="ref-6"><a href="https://www.postgresql.org/docs/current/runtime-config-logging.html" rel="noopener">Error Reporting and Logging</a>, PostgreSQL. <code>log_statement</code> and the CSV log table.</li>
+<li id="ref-7"><a href="https://github.com/pgaudit/pgaudit/blob/main/README.md" rel="noopener">pgAudit</a>, PGAudit project. The <code>read</code> class logs <code>SELECT</code> and <code>COPY</code> from a table or query.</li>
+</ol>

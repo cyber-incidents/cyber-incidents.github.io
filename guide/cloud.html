@@ -1,0 +1,65 @@
+<h1>Cloud resources</h1>
+<p>Who can call your cloud's APIs, and how far one stolen login gets.</p>
+
+<h2>Lock the root account</h2>
+<p>The AWS root user, Google Cloud organisation admin or Azure global administrator can undo everything else here. Nobody uses it day to day.</p>
+<ul class="items">
+<li>Put a passkey or security key on it, and keep a spare key somewhere else.</li>
+<li>Create no access keys for it. <small><a href="#ref-1">[1]</a></small></li>
+<li>Register it to a mailbox the company owns, not a founder.</li>
+<li>Alert on every sign-in.</li>
+</ul>
+
+<h2>Give production its own account</h2>
+<p>Put production in its own account (AWS), project (Google Cloud) or subscription (Azure). Permissions do not cross that wall unless you write a rule. Start with three: production, staging and logs. Then check that no staging role can assume a production role.</p>
+
+<h2>Roles, not keys</h2>
+<ul class="items">
+<li>People sign in through SSO and get a session that expires. Services use the role attached to them.</li>
+<li>Give each service its own role. Defaults can be huge: on Google Cloud, default service accounts can get Editor on the whole project. <small><a href="#ref-2">[2]</a></small></li>
+<li>Watch three kinds of permission: edit permissions or create keys (that is admin), read secrets, and <code>*</code>.</li>
+<li>Cut each role to what the logs show it used. Some clouds write that policy for you. <small><a href="#ref-3">[3]</a></small> Delete roles nobody used in 90 days.</li>
+</ul>
+
+<h2>Protect the metadata address</h2>
+<p>Every cloud VM can ask <code>169.254.169.254</code> for the credentials of its role. If an attacker can make your app fetch a URL, they ask for that address. <a href="/guide/app/">Your app</a> covers that bug.</p>
+<ul class="items">
+<li>On AWS, require IMDSv2, which needs a session token. <small><a href="#ref-4">[4]</a></small> Check old machines first. Software that uses the old way loses its credentials.</li>
+<li>Keep the VM's role small.</li>
+</ul>
+
+<h2>Block public buckets for the whole account</h2>
+<p>One setting stops every bucket in the account from going public. <small><a href="#ref-5">[5]</a></small> Check first that nothing you serve needs a public bucket.</p>
+
+<h2>Keep everything in code, and audit what is not</h2>
+<p>Define all your infra in code and let only the deploy pipeline change it. Then anything outside the code is a mistake or an intruder.</p>
+<ul class="items">
+<li>Run an audit job every few hours. It lists what exists, compares that with the code and flags the rest.</li>
+<li>Start with users, roles and keys. An attacker who wants to stay adds those first. Then add firewall rules, servers and buckets, in every region.</li>
+<li>Run the audit apart from the deploy pipeline. An intruder in the pipeline can otherwise hide from it.</li>
+<li>For each hit, find who made it. Move it into code or remove it. Disable before you delete: it may carry production traffic.</li>
+<li>If nobody claims it, treat it as an <a href="/guide/response/">incident</a>.</li>
+<li>Your infra tool's state file can hold passwords in plain text. A <code>sensitive</code> flag often only hides them from output. <small><a href="#ref-6">[6]</a></small> Never put the file in git.</li>
+</ul>
+
+<h2>Set a budget alert</h2>
+<p>A stolen key can show up as a bill first. Set an alert a little above a normal month. It does not stop the spending. <small><a href="#ref-7">[7]</a></small></p>
+
+<h2>Check yourself</h2>
+<ul class="items">
+<li>Does the root account have access keys?</li>
+<li>Can any staging role assume a production role?</li>
+<li>Make a test role by hand in the console. Does anything tell you within a day? Delete it afterwards.</li>
+<li>Search your state file for "password" and "token". Who can read that file?</li>
+</ul>
+
+<h2>References</h2>
+<ol class="items">
+<li id="ref-1"><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html" rel="noopener">Root user best practices for your AWS account</a>, AWS. No access keys for root.</li>
+<li id="ref-2"><a href="https://docs.cloud.google.com/iam/docs/service-account-types" rel="noopener">Types of service accounts</a>, Google Cloud. The automatic Editor grant and the constraint that turns it off. Google enforces it by default only for organisations created after 3 May 2024.</li>
+<li id="ref-3"><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" rel="noopener">Security best practices in IAM</a>, AWS. Policy generation from recorded activity.</li>
+<li id="ref-4"><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-options.html" rel="noopener">Configure the Instance Metadata Service options</a>, AWS. IMDSv2, and the <code>MetadataNoToken</code> metric that shows old-style calls.</li>
+<li id="ref-5"><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html" rel="noopener">Blocking public access to your Amazon S3 storage</a>, AWS. Google Cloud has <a href="https://docs.cloud.google.com/storage/docs/public-access-prevention" rel="noopener">public access prevention</a>, and Azure has the <a href="https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent" rel="noopener"><code>AllowBlobPublicAccess</code> property</a>.</li>
+<li id="ref-6"><a href="https://developer.hashicorp.com/terraform/language/state/sensitive-data" rel="noopener">Manage sensitive data in your configuration</a>, HashiCorp. Secrets in state files, and what the <code>sensitive</code> flag does not do.</li>
+<li id="ref-7"><a href="https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html" rel="noopener">Managing your costs with AWS Budgets</a>, AWS. Alerts and their delay. Google Cloud's <a href="https://docs.cloud.google.com/billing/docs/how-to/budgets" rel="noopener">budgets page</a> says an alert budget does not cap spending.</li>
+</ol>

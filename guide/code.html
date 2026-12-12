@@ -1,0 +1,55 @@
+<h1>Source code</h1>
+<p>Whoever can push can usually run code in your CI. This page covers who can write, what gets reviewed and what sits in history.</p>
+
+<h2>Protect the main branch</h2>
+<p>A stolen developer token should get an attacker a pull request that waits for review, and nothing more.</p>
+<ul class="items">
+<li>Require a pull request with one approval. Drop approvals when new commits arrive. Block force pushes. <small><a href="#ref-1">[1]</a></small></li>
+<li>Leave the bypass list empty. Attackers go after admins and bots first.</li>
+<li>Protect release tags, so nobody can point a version at different code.</li>
+<li>Turn this on the day a second engineer joins.</li>
+</ul>
+
+<h2>Pipeline files</h2>
+<p>Branch protection does not cover a new branch. A pipeline file there still runs with the repository's secrets. At <a href="/incidents/2026-12-hashicorp/">HashiCorp</a>, someone used two bot accounts to push short-lived branches. The jobs on those branches read out secrets, and nothing was merged.</p>
+<ul class="items">
+<li>Give the pipeline folder an owner and require that owner's review. A code owners file does this. <small><a href="#ref-2">[2]</a></small></li>
+<li>Keep deploy secrets where only protected branches can read them. <a href="/guide/ci/">CI and deploy</a> shows how.</li>
+<li>Write access to a repo is access to everything its pipelines can reach. Grant it that way.</li>
+</ul>
+
+<h2>Who can write</h2>
+<ul class="items">
+<li>Members get read access by default. Grant write per team and per repo.</li>
+<li>Remove outside collaborators whose work has ended.</li>
+<li>Deploy keys have no expiry and outlive the person who made them. <small><a href="#ref-3">[3]</a></small> Delete the ones you cannot explain and make the rest read-only.</li>
+<li>Allow only personal tokens that name their repos and expire. <small><a href="#ref-4">[4]</a></small> This breaks scripts that use a broad token, so list those first.</li>
+<li>Run bots as an app, not on a person's account. A GitHub App token expires after an hour. <small><a href="#ref-5">[5]</a></small></li>
+<li>Review the installed apps. Each one with write access is a <a href="/guide/vendors/">vendor</a> whose breach becomes yours.</li>
+</ul>
+
+<h2>Secrets in history</h2>
+<p>A secret that was pushed once is in every clone and fork. Deleting the commit does not undo that. <a href="/incidents/2026-10-litellm-release/">LiteLLM</a> says an admin key was committed to a public repo, removed within hours and never revoked. An attacker used it more than four months later.</p>
+<ul class="items">
+<li>Revoke first. <a href="/guide/secrets/">Secrets</a> shows how.</li>
+<li>Scan the full history once with a secret scanner such as gitleaks.</li>
+<li>Block new ones with a pre-commit hook and push protection on the code host. On private repos, push protection can be a paid extra that is off by default. <small><a href="#ref-6">[6]</a></small></li>
+<li>To open-source something, copy the current files into a new repo. Flipping an old repo to public publishes its whole history.</li>
+</ul>
+
+<h2>Check yourself</h2>
+<ul class="items">
+<li>From an admin account, push a commit straight to the main branch. Is it rejected?</li>
+<li>How many people, bots and apps can write to the repo that deploys production?</li>
+<li>Does a secret scan of the full history come back clean?</li>
+</ul>
+
+<h2>References</h2>
+<ol class="items">
+<li id="ref-1"><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets" rel="noopener">Available rules for rulesets</a>, GitHub Docs. GitLab's equivalent is <a href="https://docs.gitlab.com/user/project/repository/branches/protected/" rel="noopener">protected branches</a>.</li>
+<li id="ref-2"><a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners" rel="noopener">About code owners</a>, GitHub Docs. The file format, and the advice to assign an owner to the pipeline directory.</li>
+<li id="ref-3"><a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys" rel="noopener">Managing deploy keys</a>, GitHub Docs. No expiry, and not tied to membership.</li>
+<li id="ref-4"><a href="https://docs.github.com/en/organizations/managing-programmatic-access-to-your-organization/setting-a-personal-access-token-policy-for-your-organization" rel="noopener">Setting a personal access token policy for your organization</a>, GitHub Docs. Restricting classic tokens, and maximum lifetimes.</li>
+<li id="ref-5"><a href="https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app" rel="noopener">Generating an installation access token for a GitHub App</a>, GitHub Docs. The one-hour expiry.</li>
+<li id="ref-6"><a href="https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection" rel="noopener">Push protection</a>, GitHub Docs. The paid product that private repositories need.</li>
+</ol>

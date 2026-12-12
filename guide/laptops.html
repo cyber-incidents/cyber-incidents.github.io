@@ -1,0 +1,59 @@
+<h1>Laptops</h1>
+<p>A developer laptop holds live sessions for your code host, your cloud and often production. Anything that runs on it runs as you.</p>
+
+<h2>See what malware would find</h2>
+<p>A bad package or extension reads the same files you can read. Look at your own machine:</p>
+<pre>
+ls ~/.aws ~/.config/gcloud ~/.kube ~/.ssh ~/.docker
+env | grep -iE "key|token|secret"
+</pre>
+<p>Add your <code>.env</code> files and browser sessions. For each item, ask where it leads.</p>
+
+<h2>Swap stored keys for short sessions</h2>
+<ul class="items">
+<li>Cloud: sign in through SSO and delete the stored access keys. The command line tool then holds credentials that expire. <small><a href="#ref-1">[1]</a></small></li>
+<li>Code host: keep the token in the system credential store. The GitHub CLI falls back to a plain text file when it finds none. <small><a href="#ref-2">[2]</a></small></li>
+<li>SSH: <code>ssh-keygen -t ed25519-sk</code> makes a key on a hardware key. Nobody can copy it off, and each use needs a touch. <small><a href="#ref-3">[3]</a></small> Without a hardware key, set a passphrase.</li>
+<li>Keep production secrets out of <code>.env</code> files.</li>
+</ul>
+<p>Malware can still use a session while it is live. Short sessions cut that time from months to hours.</p>
+
+<h2>Keep production one step away</h2>
+<p>At <a href="/incidents/2022-12-circleci/">CircleCI</a>, malware copied an engineer's signed-in session. That engineer could create production access tokens, so the attacker could too.</p>
+<ul class="items">
+<li>Make the everyday role read-only in production, or give it no access.</li>
+<li>Grant write access for one task and one hour, and ask for the security key again. A stolen session cookie cannot touch a key.</li>
+<li>Practise the emergency path once, so it is not new at 3 am.</li>
+</ul>
+
+<h2>Extensions and untrusted code</h2>
+<ul class="items">
+<li>An editor extension runs as you and updates itself. A browser extension reads every page, the cloud console included. Keep a short list, and use a separate browser profile for work.</li>
+<li>Open unknown repos in the editor's restricted mode. If you trust a folder, its tasks and settings can run code. <small><a href="#ref-4">[4]</a></small></li>
+<li>Run interview tasks, strangers' repos and new packages in a VM with no credentials.</li>
+<li>A dev container can leak. The VS Code one forwards your SSH agent and Git credentials, so code inside can push as you. <small><a href="#ref-5">[5]</a></small></li>
+<li>For coding agents, see <a href="/guide/agentic-coding/">Agentic coding</a>.</li>
+</ul>
+
+<h2>The basics</h2>
+<ul class="items">
+<li>Turn on disk encryption, a screen lock and automatic updates.</li>
+<li>Keep work off personal computers. At <a href="/incidents/2022-08-lastpass/">LastPass</a>, an attacker got onto a senior engineer's home computer and recorded the master password to a company vault.</li>
+<li>If a laptop is infected, rebuild it. Then revoke every session, token and key it held. <a href="/guide/response/">Incident response</a> gives the order.</li>
+</ul>
+
+<h2>Check yourself</h2>
+<ul class="items">
+<li>Does any file on your laptop hold a cloud key that never expires?</li>
+<li>Does <code>ssh-add -l</code> list a key whose type does not end in <code>-SK</code>? Does it have a passphrase?</li>
+<li>Which laptops could change production right now, with no new approval?</li>
+</ul>
+
+<h2>References</h2>
+<ol class="items">
+<li id="ref-1"><a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html" rel="noopener">Configuring IAM Identity Center authentication with the AWS CLI</a>, AWS. One cloud's setup.</li>
+<li id="ref-2"><a href="https://cli.github.com/manual/gh_auth_login" rel="noopener">gh auth login</a>, GitHub CLI manual. The plain text fallback.</li>
+<li id="ref-3"><a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent" rel="noopener">Generating a new SSH key and adding it to the ssh-agent</a>, GitHub Docs. The command for a hardware security key. The <code>ssh-keygen</code> manual says the key cannot be exported and the device asks for a touch unless you turn that off.</li>
+<li id="ref-4"><a href="https://code.visualstudio.com/docs/editing/workspaces/workspace-trust" rel="noopener">Workspace Trust</a>, Visual Studio Code. What Restricted Mode turns off. A malicious extension can ignore it.</li>
+<li id="ref-5"><a href="https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials" rel="noopener">Sharing Git credentials with your container</a>, Visual Studio Code. The SSH agent and the Git credential helper are shared.</li>
+</ol>
