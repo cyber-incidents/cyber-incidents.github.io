@@ -5,7 +5,7 @@ Public registry of reported security incidents, live at <https://cyber-incidents
 ## Layout
 
 - `incidents/*.toml`: one file per incident, the only source of content
-- `logos/<domain>.svg` or `.png`: matched to an incident's `domain`
+- `logos/<domain>.png`: matched to an incident's `domain`
 - `build.py`: validates everything and writes `_site/`
 - `style.css`: all styling
 - `CONTRIBUTING.md`: the entry format and editorial rules. Read it before touching `incidents/`.
@@ -14,6 +14,7 @@ Public registry of reported security incidents, live at <https://cyber-incidents
 
 ```
 python build.py --check                              # validate entries
+python -m unittest                                   # test the validator and build
 python build.py && python -m http.server -d _site    # build and preview
 ```
 

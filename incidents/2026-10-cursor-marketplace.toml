@@ -29,7 +29,7 @@ lessons = [
 ]
 
 [[techniques]]
-name = "Access key leaked by a supplier"
+name = "Access key issued to a supplier"
 attack = "T1199"
 detail = "Cursor had given its AI provider Fireworks a key to a shared storage bucket. Cursor says Fireworks exposed that key and the attacker used it."
 

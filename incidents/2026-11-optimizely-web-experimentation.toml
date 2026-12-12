@@ -12,7 +12,7 @@ On 16 November 2026 an attacker added malicious JavaScript to customer projects 
 """
 
 impact = """
-Report URI checked 1,611 Optimizely scripts and found 188 infected. Optimizely says fewer than 5% of its customers were affected. The code swapped cryptocurrency wallet addresses, sent screenshots and cookies to the attacker and, from 13:43 UTC, copied card details typed into page forms. Report URI says it also delivered exploit kits to iPhones and iPads, and traced about $7,150 in cryptocurrency to the attacker's wallets. Optimizely says it has not identified confirmed card or crypto losses by any customer.
+Report URI checked 1,611 Optimizely scripts and found 188 infected. Optimizely says fewer than 5% of its customers were affected. The code swapped cryptocurrency wallet addresses, sent screenshots and cookies to the attacker and, from 13:43 UTC, copied card details typed into page forms. Report URI says it also delivered exploit kits to iPhones and iPads, and listed payments to the attacker's wallets that add up to about $7,150 in cryptocurrency. Optimizely says it has not identified confirmed card or crypto losses by any customer.
 """
 
 cause = """

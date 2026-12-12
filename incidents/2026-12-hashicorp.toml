@@ -125,7 +125,7 @@ event = "15:19 to 15:20 UTC: release and signing credentials from the Google pro
 
 [[timeline]]
 date = "2026-12-05"
-event = "18:47 to 19:54 UTC: hashibot-web targets the developer site's repository, then prints Packer's AWS test keys in a job log. This is the last known malicious push"
+event = "18:47 to 19:54 UTC: hashibot-web targets the developer site's repository, then exposes cloud test credentials from another repository. This is the last known malicious push"
 
 [[timeline]]
 date = "2026-12-05"
@@ -153,7 +153,7 @@ event = "HashiCorp reports unauthorized access inside HCP Terraform and suspends
 
 [[updates]]
 date = "2026-12-10"
-event = "OpenSourceMalware reports that Packer job logs containing long-term AWS test keys could still be downloaded, and says it told HashiCorp privately"
+event = "OpenSourceMalware reports that some of the credentials leaked on 5 December could still be retrieved five days later, and says it told HashiCorp privately"
 
 [[updates]]
 date = "2026-12-11"

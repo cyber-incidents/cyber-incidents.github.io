@@ -65,7 +65,7 @@ This is the part people use to protect themselves, so take the most care here. D
 
 ## Logo
 
-Put a small square logo at `logos/<domain>.svg` or `.png` (64 to 128 px). Without one the page shows the first letter. If the project has no domain of its own, name the file after the project and add `logo = "project-name"` to the entry, so it does not show someone else's logo.
+Put a small square logo at `logos/<domain>.png` (PNG only, about 128 px, under 100 KB). Without one the page shows the first letter. If the project has no domain of its own, name the file after the project and add `logo = "project-name"` to the entry, so it does not show someone else's logo.
 
 ## Check your entry
 
