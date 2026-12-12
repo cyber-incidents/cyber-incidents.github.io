@@ -301,7 +301,7 @@ def last_changed(i):
 
 
 def sitemap(incidents):
-    paths = ["/", "/about/", *(f'/incidents/{i["slug"]}/' for i in incidents)]
+    paths = ["/", "/guide/", "/about/", *(f'/incidents/{i["slug"]}/' for i in incidents)]
     urls = "".join(f"<url><loc>{SITE}{path}</loc></url>\n" for path in paths)
     return f'<?xml version="1.0" encoding="utf-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n'
 
