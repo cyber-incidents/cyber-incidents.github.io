@@ -1,0 +1,99 @@
+<h1>How to protect yourself</h1>
+<p>This guide is drawn from the 42 incidents in this registry as of 12 December 2026. Counts are numbers of entries out of 42, taken from each entry's cause, techniques and lessons, with the entries named. Advice from outside the registry has a numbered reference.</p>
+<p>Three patterns stand out. 19 entries are filed under the type supply-chain: something people installed or loaded had been tampered with. In 8, a key or password that should have been dead still worked. In 9, the trouble started with malware on someone's work or personal computer (for Vercel, this comes from outside researchers).</p>
+
+<h2>Do these first</h2>
+<ol class="items">
+<li><b>Sign in with a passkey or security key on your email, code hosting and package registry accounts.</b> A passkey is a login kept on your device that only works on the real site. Failing that, turn on any two-factor login (a second step after the password). None of the <a href="/incidents/2024-04-snowflake-customers/">Snowflake</a> accounts that were raided had one. The <a href="/incidents/2026-04-meta-instagram-ai-support/">Instagram</a> takeover is reported to have failed on accounts that did. The <a href="/incidents/2025-09-chalk-debug-npm/">chalk</a> maintainer typed a one-time code into a fake site; a passkey cannot be used there. CISA calls this kind of login (FIDO/WebAuthn) the only widely available one that resists phishing <a href="#ref-1">[1]</a>.</li>
+<li><b>Make your package manager wait before it takes new releases.</b> Seven entries recommend this (<a href="/incidents/2025-09-chalk-debug-npm/">chalk</a>, <a href="/incidents/2025-09-shai-hulud-npm/">Shai-Hulud</a>, <a href="/incidents/2026-03-axios-npm/">Axios</a>, <a href="/incidents/2026-03-litellm-pypi/">LiteLLM in March</a>, <a href="/incidents/2026-05-tanstack-npm/">TanStack</a>, <a href="/incidents/2026-08-keyv-npm/">Keyv</a>, <a href="/incidents/2026-11-microsoft-agent-framework/">Microsoft Agent Framework</a>). In four, the bad versions were online for about three hours or less.
+<br>npm 11.10 or later: <code>npm config set min-release-age 7</code> (days) <a href="#ref-2">[2]</a>
+<br>pnpm: <code>minimumReleaseAge: 10080</code> in pnpm-workspace.yaml (minutes; the documented default is 1440, one day) <a href="#ref-3">[3]</a>
+<br>uv: <code>exclude-newer = "1 week"</code> under [tool.uv] in pyproject.toml <a href="#ref-4">[4]</a>
+<br>pip: <code>pip install --uploaded-prior-to P7D</code> <a href="#ref-5">[5]</a>
+<br>Cost: security fixes also arrive a week late. Check your tool's version: an <a href="/incidents/2026-05-nx-console-vscode/">Nx contributor</a> was caught because an older pnpm ignored the setting without a warning.</li>
+<li><b>Turn off install scripts.</b> An install script is code that a package runs on your machine while it installs. Malware ran this way in six entries (<a href="/incidents/2025-08-nx-s1ngularity/">Nx</a>, <a href="/incidents/2025-09-shai-hulud-npm/">Shai-Hulud</a>, <a href="/incidents/2026-02-cline-cli-npm/">Cline</a>, <a href="/incidents/2026-03-axios-npm/">Axios</a>, <a href="/incidents/2026-05-tanstack-npm/">TanStack</a>, <a href="/incidents/2026-08-keyv-npm/">Keyv</a>).
+<br>npm: <code>npm config set ignore-scripts true</code> <a href="#ref-2">[2]</a>
+<br>pnpm: current versions block dependency build scripts unless the package is listed under allowBuilds <a href="#ref-6">[6]</a>
+<br>Cost: packages that compile native code must be allowed by name. Limit: this would not have stopped the three Python releases that hid code in a startup file (<a href="/incidents/2026-03-litellm-pypi/">LiteLLM in March</a>, <a href="/incidents/2026-10-litellm-release/">LiteLLM in October</a>, <a href="/incidents/2026-11-microsoft-agent-framework/">Microsoft Agent Framework</a>).</li>
+<li><b>Delete access tokens you no longer need, and give the rest an expiry date.</b> A token is a key that a program uses in place of your password. In eight entries an old, leaked or supposedly replaced credential still worked: <a href="/incidents/2024-04-snowflake-customers/">Snowflake</a>, <a href="/incidents/2025-03-tj-actions-changed-files/">tj-actions</a>, <a href="/incidents/2026-02-cline-cli-npm/">Cline</a>, <a href="/incidents/2026-03-aqua-security-trivy/">Trivy</a>, <a href="/incidents/2026-06-klue/">Klue</a>, <a href="/incidents/2026-08-keyv-npm/">Keyv</a>, <a href="/incidents/2026-10-litellm-release/">LiteLLM</a> and <a href="/incidents/2026-10-zeabur/">Zeabur</a>. On GitHub, look under Settings, Developer settings, Personal access tokens <a href="#ref-7">[7]</a> and Settings, Applications, Authorized OAuth Apps <a href="#ref-8">[8]</a>. For npm, run <code>npm token list</code>, then <code>npm token revoke</code> with the id <a href="#ref-9">[9]</a>.</li>
+<li><b>Do not run code or install a "fix" because someone asks you to.</b> The <a href="/incidents/2026-03-axios-npm/">Axios</a> maintainer installed a fake update during a video call. A <a href="/incidents/2026-10-binance/">Binance</a> engineer ran a task for a fake job interview. Run unknown projects in a throwaway virtual machine with no logins or keys in it.</li>
+</ol>
+
+<h2>Everyone</h2>
+<ul class="items">
+<li><b>Use a password manager, and stop when it does not offer to fill in a login.</b> Silence can mean a fake page. That was the missed warning in the <a href="/incidents/2025-09-chalk-debug-npm/">chalk</a> phishing <a href="#ref-10">[10]</a>.</li>
+<li><b>Keep work logins off personal devices and personal browser profiles, and keep home computers updated.</b> <a href="/incidents/2022-08-lastpass/">LastPass</a> was reached through vulnerable media software on an engineer's home computer. At <a href="/incidents/2023-09-okta-support/">Okta</a> a work password had been saved to a personal Google profile.</li>
+<li><b>Remove apps you no longer use from your Google account</b> at myaccount.google.com/linkedapps <a href="#ref-11">[11]</a>. One connected AI tool led into <a href="/incidents/2026-04-vercel/">Vercel</a>.</li>
+</ul>
+
+<h2>If you write code</h2>
+<ul class="items">
+<li><b>Keep keys out of plain files.</b> Malware in at least six entries collected credential files and environment variables (<a href="/incidents/2025-08-nx-s1ngularity/">Nx</a>, <a href="/incidents/2025-09-shai-hulud-npm/">Shai-Hulud</a>, <a href="/incidents/2026-03-litellm-pypi/">LiteLLM</a>, <a href="/incidents/2026-05-nx-console-vscode/">Nx Console</a>, <a href="/incidents/2026-05-tanstack-npm/">TanStack</a>, <a href="/incidents/2026-11-microsoft-agent-framework/">Microsoft Agent Framework</a>). Run <code>gh auth status</code> to see where the GitHub command-line tool keeps its token. It uses the system credential store when it can and a plain text file when it cannot <a href="#ref-12">[12]</a>. Limit: this does not make an infected machine safe.</li>
+<li><b>Install from a lockfile.</b> It records the exact versions you tested. Use <code>npm ci</code>, which never changes it <a href="#ref-13">[13]</a>, and <code>pip install --require-hashes</code> <a href="#ref-5">[5]</a>.</li>
+<li><b>Never paste a live key into a support ticket, chat, AI prompt or browser recording.</b> Attackers searched exactly these places in six entries: <a href="/incidents/2023-09-okta-support/">Okta</a>, <a href="/incidents/2025-08-salesloft-drift/">Salesloft</a>, <a href="/incidents/2026-01-moltbook/">Moltbook</a>, <a href="/incidents/2026-09-pingcap-tidb-cloud/">PingCAP</a>, <a href="/incidents/2026-10-cursor-marketplace/">Cursor</a> and <a href="/incidents/2026-11-together-ai/">Together AI</a>.</li>
+<li><b>If a key reaches a public repository, revoke it.</b> Deleting the commit did not help <a href="/incidents/2026-10-litellm-release/">LiteLLM</a> or <a href="/incidents/2026-11-together-ai/">Together AI</a>. GitHub's push protection blocks many such pushes; check it under Settings, Code security <a href="#ref-14">[14]</a>.</li>
+<li><b>If you installed a bad version, uninstalling is not enough.</b> Rebuild the machine or environment, then replace every credential it could reach (<a href="/incidents/2026-03-axios-npm/">Axios</a>, <a href="/incidents/2026-10-litellm-release/">LiteLLM</a>, <a href="/incidents/2026-10-cursor-marketplace/">Cursor</a>). For <a href="/incidents/2026-05-tanstack-npm/">TanStack</a> and <a href="/incidents/2026-08-keyv-npm/">Keyv</a>, remove the malware before revoking tokens.</li>
+</ul>
+
+<h2>If you publish packages or run CI</h2>
+<p>CI is the service that builds and tests your code automatically, such as GitHub Actions.</p>
+<ul class="items">
+<li><b>Pin every action to a full commit hash, not a version tag.</b> Tags were moved to malicious code at <a href="/incidents/2025-03-tj-actions-changed-files/">tj-actions</a> and <a href="/incidents/2026-03-aqua-security-trivy/">Trivy</a>. Enforce it under Settings, Actions, General with "Require actions to be pinned to a full-length commit SHA" <a href="#ref-15">[15]</a><a href="#ref-16">[16]</a>. Cost: you update the hashes yourself.</li>
+<li><b>On the same page, set Workflow permissions to read-only</b> <a href="#ref-16">[16]</a>. Avoid the pull_request_target trigger and never put a pull request or issue title into a command <a href="#ref-15">[15]</a>. Outside text reaching a privileged workflow started four entries: <a href="/incidents/2025-03-tj-actions-changed-files/">tj-actions</a>, <a href="/incidents/2025-08-nx-s1ngularity/">Nx</a>, <a href="/incidents/2026-02-cline-cli-npm/">Cline</a> and <a href="/incidents/2026-05-tanstack-npm/">TanStack</a>.</li>
+<li><b>Publish with trusted publishing instead of a stored token</b>, on npm <a href="#ref-17">[17]</a> or PyPI <a href="#ref-18">[18]</a>. Put release secrets in a GitHub environment with required reviewers, limited to protected branches <a href="#ref-19">[19]</a>; at <a href="/incidents/2026-12-hashicorp/">HashiCorp</a> a throwaway branch could read release keys. Limit: <a href="/incidents/2026-05-tanstack-npm/">TanStack</a> and <a href="/incidents/2026-08-keyv-npm/">Keyv</a> were published through trusted publishing by their own poisoned pipelines, so keep caches out of release jobs and have a person check each release.</li>
+</ul>
+
+<h2>If you run a small company</h2>
+<ul class="items">
+<li><b>Require two-factor login on every account, including service, demo and contractor accounts, and remove accounts of people who have left</b> (<a href="/incidents/2024-04-snowflake-customers/">Snowflake</a>).</li>
+<li><b>List the third-party apps connected to your workspace and CRM. Remove unused ones and narrow the rest.</b> A breached supplier's tokens opened customers' data in three entries: <a href="/incidents/2025-08-salesloft-drift/">Salesloft</a>, <a href="/incidents/2026-04-vercel/">Vercel</a> and <a href="/incidents/2026-06-klue/">Klue</a>.</li>
+<li><b>End unexpected calls from "IT" and ring back on a number you already know</b> (<a href="/incidents/2026-02-odido/">Odido</a>).</li>
+</ul>
+
+<h2>If you host your own services</h2>
+<ul class="items">
+<li><b>Keep them off the open internet.</b> Put them behind a VPN or a single sign-on page (<a href="/incidents/2026-08-phunky-cafe-homelab/">a home lab Git server</a>, <a href="/incidents/2026-08-metabase/">Metabase</a>, <a href="/incidents/2026-10-zeabur/">Zeabur</a>'s admin interface).</li>
+<li><b>Turn off open sign-up, then load the sign-up page while logged out.</b> The home lab owner believed it was off. In Forgejo, set <code>DISABLE_REGISTRATION = true</code> under [service] in app.ini <a href="#ref-20">[20]</a>.</li>
+<li><b>Note the end-of-support date of anything you pin to a version.</b> That server ran a release that had stopped getting fixes.</li>
+<li><b>On Supabase, turn on row-level security for every table</b>, the rules that decide which rows a visitor may read: <code>alter table your_table enable row level security;</code> <a href="#ref-21">[21]</a>. Then test reading and writing with only the public key (<a href="/incidents/2026-01-moltbook/">Moltbook</a>).</li>
+<li><b>Keep backups that the server and its provider account cannot change, and practise restoring them</b> <a href="#ref-22">[22]</a>. They decided the recovery at <a href="/incidents/2026-08-phunky-cafe-homelab/">the home lab</a>, <a href="/incidents/2026-10-idc-frontier/">IDC Frontier</a> and <a href="/incidents/2026-03-stryker/">Stryker</a>.</li>
+</ul>
+
+<h2>When a service you use is breached</h2>
+<ol class="items">
+<li><b>Read the company's own notice on its site,</b> not through links in messages. Expect phishing that quotes your real details, as <a href="/incidents/2026-04-instructure-canvas/">Instructure</a> warned <a href="#ref-23">[23]</a>.</li>
+<li><b>Replace every secret the service held, at the provider that issued it.</b> Do not wait for proof of misuse (<a href="/incidents/2022-12-circleci/">CircleCI</a>, <a href="/incidents/2022-08-lastpass/">LastPass</a>, <a href="/incidents/2026-10-zeabur/">Zeabur</a>). Rotate before you delete the account: <a href="/incidents/2026-04-vercel/">Vercel</a> warns that deleting does not stop a stolen secret from working.</li>
+<li><b>Test that the old secret now fails.</b> <a href="/incidents/2026-02-cline-cli-npm/">Cline</a> revoked the wrong token and the exposed one worked for eight more days.</li>
+<li><b>Revoke the service's access to your other accounts</b>, not only the integration switch (<a href="/incidents/2026-06-klue/">Klue</a>).</li>
+<li><b>Check your own logs and bills for the dates given.</b> Three <a href="/incidents/2023-09-okta-support/">Okta</a> customers spotted that attack before Okta confirmed it.</li>
+</ol>
+
+<h2>Limits</h2>
+<p>No step here is complete. A passkey does not protect a session that malware copies after you sign in (<a href="/incidents/2022-12-circleci/">CircleCI</a>). A valid signature or provenance record says where a package was built, not that it is safe (<a href="/incidents/2020-12-solarwinds/">SolarWinds</a>, <a href="/incidents/2026-05-tanstack-npm/">TanStack</a>). Some incidents, such as the <a href="/incidents/2026-04-meta-instagram-ai-support/">Instagram</a> reset bug, could only be fixed by the company.</p>
+
+<h2>References</h2>
+<ol class="items">
+<li id="ref-1"><a href="https://www.cisa.gov/mfa" rel="noopener">More than a Password</a> <small>CISA</small></li>
+<li id="ref-2"><a href="https://docs.npmjs.com/cli/v11/using-npm/config" rel="noopener">Config (min-release-age, ignore-scripts)</a> <small>npm Docs</small></li>
+<li id="ref-3"><a href="https://pnpm.io/settings/dependency-resolution" rel="noopener">Dependency resolution settings (minimumReleaseAge)</a> <small>pnpm</small></li>
+<li id="ref-4"><a href="https://docs.astral.sh/uv/reference/settings/" rel="noopener">Settings (exclude-newer)</a> <small>uv, Astral</small></li>
+<li id="ref-5"><a href="https://pip.pypa.io/en/stable/cli/pip_install/" rel="noopener">pip install (--uploaded-prior-to, --require-hashes)</a> <small>pip documentation</small></li>
+<li id="ref-6"><a href="https://pnpm.io/settings/build" rel="noopener">Build settings (allowBuilds)</a> <small>pnpm</small></li>
+<li id="ref-7"><a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens" rel="noopener">Managing your personal access tokens</a> <small>GitHub Docs</small></li>
+<li id="ref-8"><a href="https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/reviewing-your-authorized-oauth-apps" rel="noopener">Reviewing your authorized OAuth apps</a> <small>GitHub Docs</small></li>
+<li id="ref-9"><a href="https://docs.npmjs.com/cli/v11/commands/npm-token" rel="noopener">npm-token</a> <small>npm Docs</small></li>
+<li id="ref-10"><a href="https://www.ncsc.gov.uk/collection/passwords/password-manager-buyers-guide" rel="noopener">Password manager buyers guide</a> <small>National Cyber Security Centre (UK)</small></li>
+<li id="ref-11"><a href="https://support.google.com/accounts/answer/13533235" rel="noopener">Manage links between your Google Account and apps from other developers</a> <small>Google Account Help</small></li>
+<li id="ref-12"><a href="https://cli.github.com/manual/gh_auth_login" rel="noopener">gh auth login</a> <small>GitHub CLI manual</small></li>
+<li id="ref-13"><a href="https://docs.npmjs.com/cli/v11/commands/npm-ci" rel="noopener">npm-ci</a> <small>npm Docs</small></li>
+<li id="ref-14"><a href="https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection" rel="noopener">Push protection</a> <small>GitHub Docs</small></li>
+<li id="ref-15"><a href="https://docs.github.com/en/actions/reference/security/secure-use" rel="noopener">Secure use reference</a> <small>GitHub Docs</small></li>
+<li id="ref-16"><a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository" rel="noopener">Managing GitHub Actions settings for a repository</a> <small>GitHub Docs</small></li>
+<li id="ref-17"><a href="https://docs.npmjs.com/trusted-publishers" rel="noopener">Trusted publishing for npm packages</a> <small>npm Docs</small></li>
+<li id="ref-18"><a href="https://docs.pypi.org/trusted-publishers/" rel="noopener">Publishing to PyPI with a Trusted Publisher</a> <small>PyPI Docs</small></li>
+<li id="ref-19"><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments" rel="noopener">Deployments and environments</a> <small>GitHub Docs</small></li>
+<li id="ref-20"><a href="https://forgejo.org/docs/latest/admin/config-cheat-sheet/" rel="noopener">Configuration cheat sheet</a> <small>Forgejo</small></li>
+<li id="ref-21"><a href="https://supabase.com/docs/guides/database/postgres/row-level-security" rel="noopener">Row Level Security</a> <small>Supabase Docs</small></li>
+<li id="ref-22"><a href="https://www.cisa.gov/stopransomware/ransomware-guide" rel="noopener">#StopRansomware Guide</a> <small>CISA, MS-ISAC, NSA and FBI</small></li>
+<li id="ref-23"><a href="https://www.ncsc.gov.uk/guidance/data-breaches" rel="noopener">Data breaches: guidance for individuals and families</a> <small>National Cyber Security Centre (UK)</small></li>
+</ol>

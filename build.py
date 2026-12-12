@@ -197,7 +197,7 @@ def page(title, description, path, body):
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header><a href="/"><b>cyber-incidents</b></a> <nav><a href="/about/">about</a> <a href="{REPO}">github</a></nav></header>
+<header><a href="/"><b>cyber-incidents</b></a> <nav><a href="/guide/">guide</a> <a href="/about/">about</a> <a href="{REPO}">github</a></nav></header>
 <main>
 {body}
 </main>
@@ -346,6 +346,7 @@ def main():
     shutil.copy(ROOT / "style.css", OUT / "style.css")
     write("index.html", index_page(incidents))
     write("about/index.html", about_page())
+    write("guide/index.html", page("How to protect yourself | cyber-incidents", "Practical steps drawn from the incidents in this registry.", "/guide/", (ROOT / "guide.html").read_text(encoding="utf-8")))
     write("404.html", page("Not found | cyber-incidents", "Page not found.", "/404.html", '<h1>Not found</h1>\n<p><a href="/">All incidents</a></p>'))
     for incident in incidents:
         write(f'incidents/{incident["slug"]}/index.html', incident_page(incident))
