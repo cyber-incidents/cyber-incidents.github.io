@@ -142,7 +142,7 @@ def page(title, description, path, body):
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header><a href="/"><b>cyber-incidents</b></a> <nav><a href="/about/">about</a> <a href="/feed.xml">feed</a> <a href="/incidents.json">json</a> <a href="{REPO}">github</a></nav></header>
+<header><a href="/"><b>cyber-incidents</b></a> <nav><a href="/about/">about</a> <a href="{REPO}">github</a></nav></header>
 <main>
 {body}
 </main>
