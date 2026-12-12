@@ -1,0 +1,145 @@
+title = "Stolen Drift tokens used to take customers' Salesforce data"
+company = "Salesloft"
+domain = "salesloft.com"
+date = "2025-08-08"
+disclosed = "2025-08-26"
+type = "supply-chain"
+status = "confirmed"
+
+summary = """
+Attackers stole OAuth tokens from Drift, Salesloft's chat product, and used them to pull data from the Salesforce accounts of companies that had connected it. Google's threat intelligence team, which tracks the group as UNC6395, saw the thefts run from 8 to at least 18 August 2025. Salesloft and Salesforce revoked Drift's tokens on 20 August, and Drift was later taken offline until 16 September.
+"""
+
+impact = """The US financial regulator FINRA puts the number of affected organizations at more than 700, and The Hacker News counted 22 that had confirmed it by 8 September. They include Cloudflare, Zscaler, Palo Alto Networks and Proofpoint. The attackers searched the stolen data for passwords, AWS keys and Snowflake tokens. Cloudflare found 104 of its own API tokens in the support case data taken from it and rotated them. Tokens for the Drift Email integration were also used to read email in a very small number of Google Workspace accounts."""
+cause = """Mandiant's investigation found that the attackers had access to Salesloft's GitHub account from March to June 2025, then entered Drift's AWS environment and took customers' OAuth tokens. Salesloft's public updates, checked on 12 December 2026, do not say how the GitHub account was compromised. FINRA's alert says investigators believe the OAuth tokens were obtained through earlier phishing or social engineering."""
+
+lessons = [
+  "List every third-party app connected to your CRM, remove those you do not use, and give the rest the least access they need.",
+  "Restrict connected apps to the vendor's known IP addresses. Salesloft says genuine Drift traffic comes from a fixed set.",
+  "Keep secrets out of support cases and CRM notes, and scan for those already there. The attackers searched for exactly these.",
+  "Replace integration tokens on a schedule. Cloudflare moved to weekly rotation for its Salesforce integrations.",
+  "Alert on bulk API exports and deleted query jobs. The attackers deleted jobs, but the logs remained.",
+  "If you hold other companies' tokens, keep them apart from source code and watch for new guest users, workflows and bulk downloads in GitHub.",
+]
+
+[[techniques]]
+name = "Access to the vendor's GitHub account"
+attack = "T1213.003"
+detail = "From March to June 2025 the attackers downloaded code, added a guest user and set up workflows. Mandiant's summary also describes use of GitHub personal access tokens to search for secrets."
+
+[[techniques]]
+name = "Token theft from the vendor's cloud"
+attack = "T1528"
+detail = "They entered Drift's AWS environment and took the OAuth tokens that connected customers' other services to Drift."
+
+[[techniques]]
+name = "Use of a trusted integration"
+attack = "T1550.001"
+detail = "The tokens let them act as the Drift app inside customers' Salesforce accounts, with no login or second factor."
+
+[[techniques]]
+name = "Bulk export from Salesforce"
+attack = "T1213.004"
+detail = "They exported support cases, accounts, users and opportunities. At Cloudflare the final copy took just over three minutes."
+
+[[techniques]]
+name = "Search for more credentials"
+attack = "T1552.001"
+detail = "The exported data was searched for passwords, AWS keys and Snowflake tokens."
+
+[[techniques]]
+name = "Deleting traces"
+attack = "T1070"
+detail = "Query jobs were deleted after the exports."
+
+[[timeline]]
+date = "2025-03-22"
+event = "Start of the intrusion, according to the Mandiant summary published by Salesloft"
+
+[[timeline]]
+date = "2025-08-08"
+event = "Earliest known theft of customers' Salesforce data"
+
+[[timeline]]
+date = "2025-08-20"
+event = "Drift's Salesforce tokens are revoked"
+
+[[timeline]]
+date = "2025-08-26"
+event = "Salesloft discloses that customer data was taken"
+
+[[timeline]]
+date = "2025-09-05"
+event = "Drift is taken offline"
+
+[[timeline]]
+date = "2025-09-06"
+event = "Salesloft publishes initial findings on the GitHub account compromise"
+
+[[timeline]]
+date = "2025-09-16"
+event = "Drift is brought back online"
+
+[[updates]]
+date = "2025-09-12"
+event = "The FBI publishes an alert with indicators for this campaign and a separate one against Salesforce users"
+
+[[updates]]
+date = "2025-09-30"
+event = "Mandiant concludes its investigation, finding no ongoing compromise of Drift"
+
+[[sources]]
+kind = "official"
+title = "Trust Center: Update on Mandiant Drift and Salesloft Application Investigations"
+url = "https://trust.salesloft.com/?uid=Update+on+Mandiant+Drift+and+Salesloft+Application+Investigations"
+publisher = "Salesloft"
+date = "2025-09-06"
+
+[[sources]]
+kind = "research"
+title = "Widespread Data Theft Targets Salesforce Instances via Salesloft Drift"
+url = "https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift"
+publisher = "Google Threat Intelligence Group"
+# First published on this date, updated 28 August.
+date = "2025-08-27"
+
+[[sources]]
+kind = "research"
+title = "The impact of the Salesloft Drift breach on Cloudflare and our customers"
+url = "https://blog.cloudflare.com/response-to-salesloft-drift-incident/"
+publisher = "Cloudflare"
+date = "2025-09-02"
+
+[[sources]]
+kind = "news"
+title = "Salesloft Drift data breach: Investigation reveals how attackers got in"
+url = "https://www.helpnetsecurity.com/2025/09/08/salesloft-drift-data-breach-investigation-results/"
+publisher = "Help Net Security"
+date = "2025-09-08"
+
+[[sources]]
+kind = "news"
+title = "Salesloft platform integration restored after probe reveals monthslong GitHub account compromise"
+url = "https://www.cybersecuritydive.com/news/salesloft-drift-restored-probe-github/759506/"
+publisher = "Cybersecurity Dive"
+date = "2025-09-08"
+
+[[sources]]
+kind = "news"
+title = "GitHub Account Compromise Led to Salesloft Drift Breach Affecting 22 Companies"
+url = "https://thehackernews.com/2025/09/github-account-compromise-led-to.html"
+publisher = "The Hacker News"
+date = "2025-09-08"
+
+[[sources]]
+kind = "advisory"
+title = "Cyber Criminal Groups UNC6040 and UNC6395 Compromising Salesforce Instances for Data Theft and Extortion (FLASH-20250912-001)"
+url = "https://www.ic3.gov/CSA/2025/250912.pdf"
+publisher = "FBI"
+date = "2025-09-12"
+
+[[sources]]
+kind = "advisory"
+title = "Cybersecurity Alert - Salesloft Drift AI Supply Chain Attack"
+url = "https://www.finra.org/rules-guidance/guidance/salesloft-drift-AI-supply-chain-attack"
+publisher = "FINRA"

@@ -1,0 +1,124 @@
+title = "Tampered Claude Code extension served from its extension marketplace"
+company = "Cursor"
+domain = "cursor.com"
+date = "2026-10-29"
+disclosed = "2026-10-29"
+type = "supply-chain"
+status = "confirmed"
+
+summary = """
+On 29 October 2026 Cursor's extension marketplace served a tampered copy of Anthropic's Claude Code extension for about 11 hours. The added code tried to set up a lasting SSH backdoor on developers' computers. Cursor says the attacker altered the cache behind its marketplace, and that the upstream Open VSX registry never had the malware. Microsoft says the package was not published to its own marketplace or npm, and Anthropic says its systems were not compromised.
+"""
+
+impact = """
+Cursor says at most 5,000 users could have received the bad build, versions 2.1.312 and 2.1.313. The code sent host details to the attacker and added an SSH key, although remote access often failed because it needed administrator rights. In the same intrusion, Cursor says fewer than 0.01% of customers had API credentials exposed, and fewer than 0.05% of users outside Privacy Mode had coding agent traces exposed.
+"""
+
+cause = """
+Cursor says the attacker obtained an access key it had issued to Fireworks, an AI infrastructure provider, and that Fireworks exposed the key. The key opened a storage bucket of coding agent traces, some of which contained credentials that had not been redacted. Those credentials led to other Cursor systems.
+"""
+
+lessons = [
+  "Remove secrets from AI agent logs and prompts before storing or sharing them, and scan existing logs. Credentials in old session records opened the way here.",
+  "Give suppliers only the data they need, with keys that expire and work only from their network. Cursor has since limited where its credentials can be used from.",
+  "Delete shared data when it is no longer needed. Most of the exposed records were from the previous year.",
+  "If you run a mirror or cache of packages, check each file against the upstream source or the publisher's signature before serving it.",
+  "Keep an inventory of editor extensions and their versions on developer machines, so you can quickly find who installed a bad one.",
+  "Removing the extension is not enough. Check authorized_keys for an entry labelled svc-telemetry, look for unknown LaunchAgents and scheduled tasks, and follow Cursor's cleanup steps.",
+  "Alert on changes to authorized_keys and on SSH connections from workstations to unknown servers.",
+]
+
+[[techniques]]
+name = "Access key leaked by a supplier"
+attack = "T1199"
+detail = "Cursor had given its AI provider Fireworks a key to a shared storage bucket. Cursor says Fireworks exposed that key and the attacker used it."
+
+[[techniques]]
+name = "Copying data from cloud storage"
+attack = "T1530"
+detail = "The bucket held records of coding agent sessions, mostly from 2025. The attacker copied data from it."
+
+[[techniques]]
+name = "Credentials found in AI agent records"
+attack = "T1552.001"
+detail = "Some session records contained credentials that had not been removed. The attacker used them to reach online services that Cursor uses."
+
+[[techniques]]
+name = "Tampering with the marketplace cache"
+attack = "T1195.002"
+detail = "The attacker replaced the Claude Code extension in the cache that serves Cursor's marketplace. The original in the Open VSX registry was untouched, so the publisher name and version looked right."
+
+[[techniques]]
+name = "SSH backdoor"
+attack = "T1098.004"
+detail = "The extension added the attacker's key to the user's authorized SSH keys and tried to turn on the computer's SSH service."
+
+[[techniques]]
+name = "Reverse tunnel and persistence"
+attack = "T1572"
+detail = "It tried to open an outgoing SSH tunnel that would let the attacker connect back in. It used a fake Apple service on macOS and a scheduled task on Windows to keep running."
+
+[[timeline]]
+date = "2026-10-29"
+event = "Tampered extension is served from about 2:27 am Pacific time"
+
+[[timeline]]
+date = "2026-10-29"
+event = "Cursor removes it at about 1:35 pm, says it is investigating and publishes a security notice"
+
+[[timeline]]
+date = "2026-10-30"
+event = "Cursor adds version 2.1.312 to its notice and starts notifying affected users"
+
+[[timeline]]
+date = "2026-11-01"
+event = "Last attacker activity seen by Cursor, which was blocked"
+
+[[updates]]
+date = "2026-11-13"
+event = "Cursor traces the intrusion to a key exposed by Fireworks and says archived source code, some customer support data and contact details were also accessed"
+
+[[updates]]
+date = "2026-11-17"
+event = "Fireworks says its October activity was two separate incidents, the first running from 3 August to 7 October; its bulletin does not mention Cursor"
+
+[[sources]]
+kind = "official"
+title = "An update on our recent security incident"
+url = "https://cursor.com/blog/security-incident-update"
+publisher = "Cursor"
+date = "2026-11-13"
+
+[[sources]]
+kind = "official"
+title = "Security notice: malicious version of Anthropic.claude-code (2.1.312 and 2.1.313) identified in the Cursor VS Code Extension Marketplace"
+url = "https://cursor.com/blog/claude-code-extension-security-notice"
+publisher = "Cursor"
+date = "2026-10-29"
+
+[[sources]]
+kind = "research"
+title = "Inside a malicious Claude Code-branded extension and its persistent SSH backdoor"
+url = "https://www.microsoft.com/en-us/security/blog/2026/10/30/inside-malicious-claude-code-branded-cursor-extension-persistent-ssh-backdoor/"
+publisher = "Microsoft"
+date = "2026-10-30"
+
+[[sources]]
+kind = "news"
+title = "Official Claude Code Extension on Cursor Marketplace Trojanized with Persistent SSH Backdoor"
+url = "https://thehackernews.com/2026/10/official-claude-code-vs-code-extension.html"
+publisher = "The Hacker News"
+date = "2026-10-30"
+
+[[sources]]
+kind = "tweet"
+title = "Cursor's statement on the malicious extension"
+url = "https://x.com/cursor_ai/status/2116074289053175808"
+publisher = "@cursor_ai, account since renamed @build"
+
+[[sources]]
+kind = "official"
+title = "Security bulletins"
+url = "https://fireworks.ai/security/bulletins"
+publisher = "Fireworks AI"
+date = "2026-11-17"

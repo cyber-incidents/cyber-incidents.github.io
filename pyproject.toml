@@ -1,0 +1,7 @@
+[project]
+name = "cyber-incidents"
+version = "0.1.0"
+description = "A public registry of reported security incidents"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []

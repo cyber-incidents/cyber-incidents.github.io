@@ -1,0 +1,132 @@
+title = "Customer accounts raided with stolen passwords"
+company = "Snowflake"
+domain = "snowflake.com"
+date = "2024-04"
+disclosed = "2024-05-30"
+type = "credential-theft"
+status = "confirmed"
+
+summary = """
+A group that Mandiant tracks as UNC5537 logged in to Snowflake customers' accounts with stolen passwords, copied data and tried to extort the victims. Mandiant found no evidence that Snowflake's own enterprise environment had been breached and traced every case it handled to compromised customer credentials. Snowflake said the same in a joint statement with Mandiant and CrowdStrike. Sources differ on the start: US prosecutors date the thefts from February 2024, while Mandiant says it first received intelligence about stolen data in April. A man arrested in Canada pleaded guilty in the United States in August 2026.
+"""
+
+impact = """In June 2024 Mandiant and Snowflake said they had notified about 165 potentially exposed organizations. In 2026 US prosecutors said at least 165 were compromised and at least 100 million people affected. KrebsOnSecurity, reporting on the guilty plea, named Ticketmaster, LendingTree, Advance Auto Parts and Neiman Marcus among the companies targeted or extorted, and said AT&T call and text records covering more than 100 million customers were stolen. It also reported that the group collected more than 2.5 million dollars in ransom payments."""
+cause = """Most passwords came from infostealer malware on computers that did not belong to Snowflake, with infections dating back to November 2020. The affected accounts did not have multi-factor authentication turned on. Snowflake also said that a former employee's demo account was accessed."""
+
+lessons = [
+  "Require multi-factor authentication on every account that can log in to a data warehouse, including service and demo accounts. None of the affected accounts had it.",
+  "Allow logins only from known networks. The affected Snowflake accounts had no network allow lists.",
+  "Replace passwords regularly and at once when they appear in infostealer logs. Some used here were stolen years earlier and still worked.",
+  "Include contractors. Mandiant found several infections on contractors' computers that were also used for games and pirated software.",
+  "Alert on unusually large queries and exports, and on logins from new clients or VPN providers.",
+  "Remove accounts of former employees, including trial and demo accounts.",
+]
+
+[[techniques]]
+name = "Passwords harvested by infostealers"
+attack = "T1589.001"
+detail = "The group collected Snowflake logins from infostealer malware logs, some dating back to 2020. Mandiant found at least 79.7 percent of the accounts used had been exposed before."
+
+[[techniques]]
+name = "Login with stolen passwords"
+attack = "T1078.004"
+detail = "Accounts without multi-factor authentication needed only a username and password. No flaw in Snowflake was involved."
+
+[[techniques]]
+name = "Bulk copying from the data warehouse"
+attack = "T1213"
+detail = "The attackers queried and exported large volumes of customers' records."
+
+[[techniques]]
+name = "Extortion and sale of data"
+attack = "T1657"
+detail = "They demanded payment from victims and offered stolen data for sale. Prosecutors say one victim was extorted a second time."
+
+[[timeline]]
+date = "2024-02"
+event = "Start of the thefts, according to US prosecutors"
+
+[[timeline]]
+date = "2024-04"
+event = "Mandiant receives intelligence about data later traced to a customer's Snowflake instance"
+
+[[timeline]]
+date = "2024-05-22"
+event = "Mandiant contacts Snowflake about a wider campaign"
+
+[[timeline]]
+date = "2024-05-30"
+event = "Snowflake publishes detection and hardening guidance"
+
+[[timeline]]
+date = "2024-06-02"
+event = "Snowflake, CrowdStrike and Mandiant issue a joint statement"
+
+[[timeline]]
+date = "2024-06-10"
+event = "Mandiant publishes its report on UNC5537"
+
+[[updates]]
+date = "2024-10"
+event = "A suspect is arrested in Kitchener, Ontario. He is later extradited to the United States, in July 2025 according to the US Justice Department or March 2025 according to CyberScoop"
+
+[[updates]]
+date = "2026-08-05"
+event = "A Canadian man pleads guilty to four charges. US prosecutors say at least 165 organizations and 100 million people were affected, with more than 9.5 million dollars in losses to the companies"
+
+[[updates]]
+date = "2026-09-25"
+event = "A former US soldier whom CyberScoop describes as an alleged co-conspirator is sentenced to 70 months in a related case about telecom hacking and extortion"
+
+[[updates]]
+date = "2026-10-27"
+event = "Date set for sentencing in the Canadian man's case. No report of the outcome was found as of 12 December 2026"
+
+[[sources]]
+kind = "official"
+title = "Detecting and Preventing Unauthorized User Access"
+url = "https://snowflake.discourse.group/t/detecting-and-preventing-unauthorized-user-access/8967"
+publisher = "Snowflake"
+date = "2024-05-31"
+
+[[sources]]
+kind = "research"
+title = "UNC5537 Targets Snowflake Customer Instances for Data Theft and Extortion"
+url = "https://cloud.google.com/blog/topics/threat-intelligence/unc5537-snowflake-data-theft-extortion"
+publisher = "Mandiant"
+date = "2024-06-10"
+
+[[sources]]
+kind = "advisory"
+title = "Snowflake Recommends Customers Take Steps to Prevent Unauthorized Access"
+url = "https://www.cisa.gov/news-events/alerts/2024/06/03/snowflake-recommends-customers-take-steps-prevent-unauthorized-access"
+publisher = "CISA"
+date = "2024-06-03"
+
+[[sources]]
+kind = "news"
+title = "Canadian Man Pleads Guilty in Snowflake Extortions"
+url = "https://krebsonsecurity.com/2026/08/canadian-man-pleads-guilty-in-snowflake-extortions/"
+publisher = "KrebsOnSecurity"
+date = "2026-08-06"
+
+[[sources]]
+kind = "official"
+title = "Canadian Man Pleads Guilty to Hacking U.S. Cloud Storage Provider and Extorting Its Customers for Millions"
+url = "https://www.justice.gov/opa/pr/canadian-man-pleads-guilty-hacking-us-cloud-storage-provider-and-extorting-its-customers"
+publisher = "US Department of Justice"
+date = "2026-08-05"
+
+[[sources]]
+kind = "news"
+title = "Snowflake hacker pleads guilty, faces up to 32 years in prison"
+url = "https://cyberscoop.com/connor-moucka-guilty-snowflake-attack-spree/"
+publisher = "CyberScoop"
+date = "2026-08-05"
+
+[[sources]]
+kind = "official"
+title = "Former U.S. Soldier Sentenced for Hacking and Extortion Scheme That Exposed Sensitive Data of U.S. Government Official"
+url = "https://www.justice.gov/opa/pr/former-us-soldier-sentenced-hacking-and-extortion-scheme-exposed-sensitive-data-us"
+publisher = "US Department of Justice"
+date = "2026-09-25"

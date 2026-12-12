@@ -1,0 +1,26 @@
+* { box-sizing: border-box; }
+body { max-width: 50rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; background: #fff; color: #000; font: 15px/1.6 ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace; overflow-wrap: anywhere; }
+a { color: inherit; text-underline-offset: 3px; }
+a:hover { background: #000; color: #fff; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; margin-bottom: 2.5rem; }
+header b { font-size: 1rem; }
+nav a { margin-right: 1ch; }
+h1 { font-size: 1.25rem; line-height: 1.4; }
+h2 { font-size: 1rem; margin: 2rem 0 .5rem; }
+small { font-size: 13px; color: #555; }
+.logo { display: inline-block; flex: none; width: 20px; height: 20px; object-fit: contain; vertical-align: middle; }
+span.logo { border: 1px solid #000; font-size: 12px; line-height: 18px; text-align: center; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { display: flex; align-items: baseline; gap: 1.5ch; padding: .3rem 0; }
+.list .logo { align-self: flex-start; margin-top: 2px; }
+.list time { flex: none; width: 10ch; }
+.company { margin: 0; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 0 2ch; }
+dd { margin: 0; }
+.items { margin: 0; padding-left: 3ch; }
+.items li { margin-bottom: .6rem; }
+@media (max-width: 36rem) {
+  .list li { flex-wrap: wrap; gap: 0 1ch; padding: .5rem 0; }
+  .list time { width: 100%; }
+  .list li > span:last-child { flex: 1; }
+}

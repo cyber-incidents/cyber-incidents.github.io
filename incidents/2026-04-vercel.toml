@@ -1,0 +1,105 @@
+title = "Customer environment variables read through a hijacked employee account"
+company = "Vercel"
+domain = "vercel.com"
+date = "2026-04-19"
+disclosed = "2026-04-19"
+type = "account-takeover"
+status = "confirmed"
+
+summary = """
+The hosting company Vercel disclosed on 19 April 2026 that an attacker had reached internal systems through an employee's account. The attacker read and decrypted customer environment variables that were not marked as sensitive.
+
+Further review found more affected accounts. It also found a small number that appeared to have been compromised separately, which Vercel says do not appear to have started on its systems. Vercel closed the incident on 16 October 2026.
+"""
+
+impact = """Vercel described the affected customers as a limited subset and did not give a number. It told them to rotate credentials, and said none of the npm packages it publishes were compromised."""
+cause = """Vercel traced the incident to a compromise of Context.ai, a third-party AI tool used by one of its employees. The attacker used it to take over the employee's Google Workspace account, then their Vercel account. TrendAI says Context.ai reported stopping an intrusion into its AWS environment in March 2026, and learned that OAuth tokens had been taken only through Vercel's investigation."""
+ai = """The entry point was a third-party AI tool that held access to the employee's Google account. Vercel's CEO also said he believed the attackers were significantly sped up by AI, according to The Record."""
+
+lessons = [
+  "Restrict which third-party apps employees can connect to Google Workspace, and require approval for any that ask for broad access.",
+  "Check Workspace for the OAuth app ID that Vercel published in its bulletin, and revoke unused app grants.",
+  "Mark API keys, tokens and database credentials as sensitive environment variables. Vercel said it had no evidence that values marked this way were read.",
+  "Rotate exposed secrets before deleting a project or account. Vercel warns that deletion does not stop a stolen secret from working.",
+  "Review activity logs and recent deployments for anything unexpected, and rotate Deployment Protection tokens if you use them.",
+  "If your product holds customers' OAuth tokens, treat any intrusion as possible token theft and revoke them early. Context.ai stopped its intrusion in March but learned of the token theft later.",
+]
+
+[[techniques]]
+name = "Infostealer on a vendor employee's computer"
+detail = "Security firms traced the start to information-stealing malware on a Context.ai employee's device in February. This comes from outside researchers, not from Vercel."
+
+[[techniques]]
+name = "OAuth token theft at the vendor"
+attack = "T1528"
+detail = "The attacker got into Context.ai's AWS environment in March. Context.ai later said tokens for some of its consumer users were likely compromised."
+
+[[techniques]]
+name = "Stolen token used to enter Google Workspace"
+attack = "T1550.001"
+detail = "A Vercel employee had connected the tool to a work account with broad permissions. Context.ai said a stolen token was used to reach Vercel's Google Workspace."
+
+[[techniques]]
+name = "Move to the employee's Vercel account"
+attack = "T1078.004"
+detail = "From the Google account the attacker took over the employee's Vercel account and entered a Vercel environment."
+
+[[techniques]]
+name = "Collecting environment variables"
+attack = "T1552"
+detail = "The attacker listed and decrypted customer variables that were not marked as sensitive. Vercel's CEO described fast, wide API use focused on listing those variables."
+
+[[timeline]]
+date = "2026-03"
+event = "Context.ai detects and stops an intrusion into its AWS environment"
+
+[[timeline]]
+date = "2026-04-19"
+event = "Vercel publishes its bulletin and names the origin of the attack"
+
+[[timeline]]
+date = "2026-04-22"
+event = "Further findings published after a wider review"
+
+[[updates]]
+date = "2026-04-23"
+event = "Vercel says it found more accounts affected by the incident, and a small number with separate, apparently unrelated signs of compromise"
+
+[[updates]]
+date = "2026-10-16"
+event = "Vercel says all remediation is complete and closes the incident"
+
+[[sources]]
+kind = "official"
+title = "Vercel April 2026 security incident"
+url = "https://vercel.com/kb/bulletin/vercel-april-2026-security-incident"
+publisher = "Vercel"
+date = "2026-04-19"
+
+[[sources]]
+kind = "tweet"
+title = "Thread by Vercel's CEO on the incident"
+url = "https://x.com/rauchg/status/2045995362499076169"
+publisher = "@rauchg"
+date = "2026-04-19"
+
+[[sources]]
+kind = "news"
+title = "Vercel says some of its customers' data was stolen prior to its recent hack"
+url = "https://techcrunch.com/2026/04/23/vercel-says-some-of-its-customers-data-was-stolen-prior-to-its-recent-hack/"
+publisher = "TechCrunch"
+date = "2026-04-23"
+
+[[sources]]
+kind = "research"
+title = "The Vercel Breach: OAuth Supply Chain Attack Exposes the Hidden Risk in Platform Environment Variables"
+url = "https://www.trendaisecurity.com/en-us/resources-insights/trendai-security-blog/vercel-breach-oauth-supply-chain"
+publisher = "TrendAI"
+date = "2026-04-20"
+
+[[sources]]
+kind = "news"
+title = "Cloud platform Vercel says company breached through third-party AI tool"
+url = "https://therecord.media/cloud-platform-vercel-says-company-breached-through-ai-tool"
+publisher = "The Record"
+date = "2026-04-21"

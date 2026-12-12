@@ -1,0 +1,151 @@
+title = "Two PyPI releases carried a credential stealer"
+company = "LiteLLM"
+domain = "litellm.ai"
+date = "2026-03-24"
+disclosed = "2026-03-24"
+type = "supply-chain"
+status = "confirmed"
+
+summary = """
+On 24 March 2026 attackers uploaded malicious versions 1.82.7 and 1.82.8 of LiteLLM, an open source AI gateway, directly to PyPI. Version 1.82.8 ran its payload whenever Python started, even if LiteLLM was never imported. FutureSearch found it when the package crashed a developer's machine. LiteLLM released a clean version, 1.83.0, on 30 March.
+"""
+
+impact = """
+PyPI says the bad versions were downloaded more than 119,000 times and were exposed for 2 hours 32 minutes; LiteLLM's notice says about 40 minutes. The payload collected environment variables, SSH keys, cloud credentials, Kubernetes tokens and database passwords. LiteLLM says its official Docker image was not affected. AI recruiting startup Mercor confirmed a security incident linked to the compromise and called itself one of thousands of affected companies.
+"""
+
+cause = """
+LiteLLM believes the attack came through the Trivy scanner used in its CI pipeline, which had itself been compromised days earlier. PyPI also says an API token was exposed through the exploited Trivy dependency.
+"""
+
+lessons = [
+  "Pin tools that run in CI, including security scanners, to a checked version. A scanner with access to a publishing token can lose it.",
+  "Use PyPI Trusted Publishing instead of stored API tokens, as PyPI advises. Its credentials are short-lived and cannot be reused long after a leak.",
+  "Set an install cooldown of a few days in pip or uv. PyPI recommends this, and these versions were quarantined in under three hours.",
+  "Install from lock files with hashes. The output of pip freeze has no hashes and does not protect you.",
+  "Compare PyPI releases with the tags in the source repository and alert on any release that has none.",
+  "Check site-packages for unexpected .pth files. Uninstalling or never importing a package does not help if such a file has already run.",
+  "Keep AI model keys and database credentials out of environments that only build or test code.",
+]
+
+[[techniques]]
+name = "Credential theft through a compromised scanner"
+attack = "T1195.001"
+detail = "LiteLLM's CI pipeline ran the Trivy security scanner, which had been poisoned days earlier. PyPI says the exploited scanner exposed an API token."
+
+[[techniques]]
+name = "Uploading straight to PyPI"
+attack = "T1195.002"
+detail = "LiteLLM says early evidence suggests the attacker skipped its normal release workflow and uploaded the packages to PyPI directly."
+
+[[techniques]]
+name = "Python startup hook"
+attack = "T1546.018"
+detail = "Version 1.82.8 included a .pth file, which Python reads every time it starts. The code therefore ran without anyone importing LiteLLM. Version 1.82.7 hid its code in the proxy server file instead."
+
+[[techniques]]
+name = "Credential collection"
+attack = "T1552.001"
+detail = "The payload gathered environment variables, SSH keys, cloud and Kubernetes credentials, package manager tokens and database passwords."
+
+[[techniques]]
+name = "Exfiltration to a lookalike domain"
+attack = "T1041"
+detail = "The data was encrypted and sent to a domain that resembled LiteLLM's but did not belong to the project."
+
+[[timeline]]
+date = "2026-03-19"
+event = "Malicious Trivy scanner releases published"
+
+[[timeline]]
+date = "2026-03-24"
+event = "LiteLLM 1.82.7 and 1.82.8 uploaded to PyPI; LiteLLM gives the start as 10:39 UTC"
+
+[[timeline]]
+date = "2026-03-24"
+event = "FutureSearch finds the payload and users report it; PyPI quarantines the versions"
+
+[[timeline]]
+date = "2026-03-30"
+event = "LiteLLM releases the clean version 1.83.0 through a new build pipeline"
+
+[[updates]]
+date = "2026-03-31"
+event = "Mercor confirms a security incident linked to LiteLLM; the Lapsus$ group claims it stole Mercor data"
+
+[[updates]]
+date = "2026-04-02"
+event = "PyPI's report counts more than 119,000 downloads and 2 hours 32 minutes of exposure"
+
+[[updates]]
+date = "2026-05-19"
+event = "A US court combines seven proposed class actions against Mercor; in July it pauses them for mediation"
+
+[[updates]]
+date = "2026-08-27"
+event = "Two men charged in Australia as alleged TeamPCP members appear in court; the charges do not name any specific compromised project"
+
+[[updates]]
+date = "2026-10-21"
+event = "LiteLLM is compromised again, through a different route"
+
+[[sources]]
+kind = "official"
+title = "Security Update: Suspected Supply Chain Incident"
+url = "https://docs.litellm.ai/blog/security-update-march-2026"
+publisher = "LiteLLM"
+date = "2026-03-24"
+
+[[sources]]
+kind = "advisory"
+title = "Incident Report: LiteLLM/Telnyx supply-chain attacks, with guidance"
+url = "https://blog.pypi.org/posts/2026-04-02-incident-report-litellm-telnyx-supply-chain-attack/"
+publisher = "PyPI"
+date = "2026-04-02"
+
+[[sources]]
+kind = "research"
+title = "litellm 1.82.8 Supply Chain Attack on PyPI (March 2026)"
+url = "https://futuresearch.ai/blog/litellm-pypi-supply-chain-attack/"
+publisher = "FutureSearch"
+
+[[sources]]
+kind = "news"
+title = "Mercor says it was hit by cyberattack tied to compromise of open source LiteLLM project"
+url = "https://techcrunch.com/2026/03/31/mercor-says-it-was-hit-by-cyberattack-tied-to-compromise-of-open-source-litellm-project/"
+publisher = "TechCrunch"
+date = "2026-03-31"
+
+[[sources]]
+kind = "discussion"
+title = "Malicious litellm_init.pth in litellm 1.82.8 (issue #24512)"
+url = "https://github.com/BerriAI/litellm/issues/24512"
+publisher = "GitHub"
+date = "2026-03-24"
+
+[[sources]]
+kind = "advisory"
+title = "Trivy ecosystem supply chain temporarily compromised"
+url = "https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23"
+publisher = "Aqua Security"
+date = "2026-03-21"
+
+[[sources]]
+kind = "news"
+title = "Mercor Data Breach: Who Was Hit, Lawsuit Status, What to Do"
+url = "https://settlementinsight.com/mercor-data-breach-lawsuit"
+publisher = "Settlement Insight"
+
+[[sources]]
+kind = "news"
+title = "Alleged TeamPCP Hackers Charged in Australia Over Major Supply Chain Attacks"
+url = "https://thehackernews.com/2026/08/alleged-teampcp-hackers-charged-in.html"
+publisher = "The Hacker News"
+date = "2026-08-27"
+
+[[sources]]
+kind = "official"
+title = "What we are changing after October 21"
+url = "https://docs.litellm.ai/blog/security-changes-after-oct-21-2026"
+publisher = "LiteLLM"
+date = "2026-10-30"

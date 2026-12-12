@@ -1,0 +1,125 @@
+title = "Popular GitHub Action altered to print CI secrets in logs"
+company = "tj-actions"
+domain = "github.com"
+logo = "tj-actions"
+date = "2025-03-14"
+type = "supply-chain"
+status = "confirmed"
+cves = ["CVE-2025-30066", "CVE-2025-30154"]
+
+summary = """
+An attacker changed most version tags of tj-actions/changed-files, a GitHub Action used by more than 23,000 repositories, to point to malicious code. Workflows that ran it printed their secrets to the build log, which anyone could read in public repositories. StepSecurity spotted it on 14 March 2025 through an unexpected network call, and GitHub took the action offline the next day until it had been cleaned.
+"""
+
+impact = """Secrets at risk included access keys, GitHub and npm tokens and private RSA keys. Endor Labs found that 614 repositories ran an affected workflow in a 24-hour window and 218 leaked secrets, mostly short-lived GitHub tokens plus a few dozen longer-lived credentials. StepSecurity found several public repositories leaking secrets in logs but no evidence that they were sent to a remote server. Unit 42 says the attacker first went after a Coinbase open source project and obtained a token with write access to it; Coinbase told the researchers that no damage resulted."""
+cause = """The attacker used a stolen access token belonging to the project's bot account. Unit 42 traced the chain back through the reviewdog/action-setup action (CVE-2025-30154), compromised on 11 March, to an access token leaked from the SpotBugs project in December 2024."""
+
+lessons = [
+  "Pin GitHub Actions to a full commit hash, not a version tag. Workflows pinned to an earlier commit were not affected, according to Wiz.",
+  "Limit which actions your organization can run with an allow list, and check the actions your actions depend on.",
+  "Do not run untrusted pull request code in workflows triggered by pull_request_target. That mistake leaked the first token in this chain.",
+  "Give bot and maintainer tokens narrow permissions and short lifetimes. One token leaked in December still worked in March.",
+  "Protect release tags so they cannot be moved. The maintainer added this afterwards.",
+  "Monitor outbound connections from CI runners. One unexpected download gave the attack away.",
+  "If you ran an affected version, treat secrets printed in public logs as stolen and replace them.",
+]
+
+[[techniques]]
+name = "Token theft through an unsafe workflow"
+attack = "T1677"
+detail = "A malicious pull request to a SpotBugs project made a workflow reveal a maintainer's access token, because the workflow ran outside code with access to secrets."
+
+[[techniques]]
+name = "Moving from project to project"
+attack = "T1528"
+detail = "That token exposed a reviewdog maintainer's token, and the altered reviewdog action in turn exposed one for tj-actions."
+
+[[techniques]]
+name = "Redirected version tags"
+attack = "T1195.001"
+detail = "Existing tags were moved to a malicious commit, so workflows that had not changed started running new code."
+
+[[techniques]]
+name = "Reading secrets from runner memory"
+attack = "T1003.007"
+detail = "The code read the memory of the process that runs the job and extracted the secrets held there."
+
+[[techniques]]
+name = "Exposure through build logs"
+detail = "Secrets were written to the workflow log in encoded form. For public repositories, anyone could read them."
+
+[[timeline]]
+date = "2024-12-06"
+event = "A SpotBugs maintainer's access token is leaked through a malicious pull request"
+
+[[timeline]]
+date = "2025-03-11"
+event = "reviewdog/action-setup is compromised"
+
+[[timeline]]
+date = "2025-03-14"
+event = "tj-actions/changed-files tags are replaced and the attack is detected"
+
+[[timeline]]
+date = "2025-03-15"
+event = "GitHub removes the action, then restores it after cleanup"
+
+[[timeline]]
+date = "2025-03-18"
+event = "CISA publishes an alert"
+
+[[updates]]
+date = "2025-03-20"
+event = "Unit 42 reports that the attacker first targeted Coinbase"
+
+[[updates]]
+date = "2025-04-02"
+event = "Unit 42 traces the start of the attack to a token leaked from a SpotBugs project"
+
+[[sources]]
+kind = "official"
+title = "Maintainer's resolution notice on issue 2463"
+url = "https://github.com/tj-actions/changed-files/issues/2463#issuecomment-2727015784"
+publisher = "tj-actions"
+date = "2025-03-15"
+
+[[sources]]
+kind = "advisory"
+title = "Supply Chain Compromise of Third-Party tj-actions/changed-files (CVE-2025-30066) and reviewdog/action-setup@v1 (CVE-2025-30154)"
+url = "https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-tj-actionschanged-files-cve-2025-30066-and-reviewdogaction"
+publisher = "CISA"
+date = "2025-03-18"
+
+[[sources]]
+kind = "advisory"
+title = "tj-actions changed-files through 45.0.7 allows remote attackers to discover secrets by reading actions logs"
+url = "https://github.com/advisories/GHSA-mrrh-fwg8-r2c3"
+publisher = "GitHub Advisory Database"
+date = "2025-03-15"
+
+[[sources]]
+kind = "research"
+title = "Harden-Runner detection: tj-actions/changed-files action is compromised"
+url = "https://www.stepsecurity.io/blog/harden-runner-detection-tj-actions-changed-files-action-is-compromised"
+publisher = "StepSecurity"
+date = "2025-03-14"
+
+[[sources]]
+kind = "research"
+title = "GitHub Actions Supply Chain Attack: A Targeted Attack on Coinbase Expanded to the Widespread tj-actions/changed-files Incident"
+url = "https://unit42.paloaltonetworks.com/github-actions-supply-chain-attack/"
+publisher = "Unit 42"
+date = "2025-03-20"
+
+[[sources]]
+kind = "research"
+title = "Blast Radius of the tj-actions/changed-files Supply Chain Attack"
+url = "https://www.endorlabs.com/learn/blast-radius-of-the-tj-actions-changed-files-supply-chain-attack"
+publisher = "Endor Labs"
+
+[[sources]]
+kind = "research"
+title = "GitHub Action tj-actions/changed-files supply chain attack: everything you need to know"
+url = "https://www.wiz.io/blog/github-action-tj-actions-changed-files-supply-chain-attack-cve-2025-30066"
+publisher = "Wiz"
+date = "2025-03-15"

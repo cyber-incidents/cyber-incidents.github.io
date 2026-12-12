@@ -1,0 +1,84 @@
+title = "Stored customer prompts stolen after a coding agent published a credential"
+company = "Together AI"
+domain = "together.ai"
+date = "2026-11"
+disclosed = "2026-11-21"
+type = "data-breach"
+status = "confirmed"
+
+summary = """
+Together AI, which runs AI models for other companies, said on 21 November 2026 that an intruder had downloaded stored samples of customer prompts. An AI coding agent had committed a credential to xorl, the company's public GitHub project, and that credential opened a private Hugging Face repository holding the samples.
+
+The prompts came from requests made in June and July 2026. The company has not said when the credential was exposed or when the download happened, so this entry is dated by the disclosure.
+"""
+
+impact = """
+The samples came from requests to the MiniMax M3, GLM-5.2 and Kimi K2.6 models on Together's serverless service, mainly on 24 June and 4, 8 and 14 July 2026. The intruder searched them for credentials to other services and tested whether those worked. Five that they tested were decoys planted by the security company Dragos.
+
+Together has not given the number of prompts or customers affected. It was still checking whether the samples contained personal or other customer data.
+"""
+
+cause = """
+A credential for the private repository was committed to a public one. Automated scanning caught it and the commit was reverted, but someone had already copied the credential.
+"""
+
+ai = """
+Together says an AI coding agent made the commit that exposed the credential. It has since changed its development rules for coding agents. It did not name the agent.
+"""
+
+lessons = [
+  "Scan for credentials before a commit leaves the machine, and block the push. Here scanning worked only after the commit was public, which was too late.",
+  "Revoke an exposed credential straight away. Reverting the commit does not help anyone whose key has already been copied.",
+  "Do not give coding agents credentials to customer data. Use short-lived ones limited to the task, or keyless access, as Together now does where it can.",
+  "Keep real customer prompts out of test datasets. If you must sample them, strip secrets first and delete the samples on a schedule.",
+  "Never paste live keys into prompts. The intruder searched the stolen prompts for exactly that.",
+  "If you send sensitive data to an AI provider, turn on zero data retention yourself. Together made it the default only for new accounts.",
+]
+
+[[techniques]]
+name = "Credential found in a public repository"
+attack = "T1552.001"
+detail = "An AI coding agent committed a working credential to a public project. An outsider picked it up during the time before the commit was reverted."
+
+[[techniques]]
+name = "Download from a private data repository"
+attack = "T1213"
+detail = "The credential gave access to a private Hugging Face repository where prompt samples were stored for software testing, and the intruder downloaded them."
+
+[[techniques]]
+name = "Stolen prompts searched for more credentials"
+attack = "T1552"
+detail = "The intruder looked through the prompts for keys to other services and tried them. Five were decoys, whose use leaves a trace for the people who planted them."
+
+[[timeline]]
+date = "2026-06-24"
+event = "First of the main dates of the customer requests behind the stolen prompts; the others are 4, 8 and 14 July"
+
+[[timeline]]
+date = "2026-11-21"
+event = "Together AI discloses the incident. It says it has worked with a forensic firm and law enforcement"
+
+[[updates]]
+date = "2026-11-22"
+event = "OpenRouter, which passes requests on to AI providers, lists Together's notice among several from providers with data incidents, and says it notified potentially affected customers"
+
+[[sources]]
+kind = "official"
+title = "Security event: Prompt leakage for requests in June and July of 2026"
+url = "https://www.together.ai/blog/security-event-prompt-leakage-for-requests-in-june-and-july-of-2026"
+publisher = "Together AI"
+date = "2026-11-21"
+
+[[sources]]
+kind = "news"
+title = "Together AI links prompt leak to AI coding agent"
+url = "https://techinformed.com/together-ai-links-prompt-leak-to-ai-coding-agent/"
+publisher = "TechInformed"
+date = "2026-11-24"
+
+[[sources]]
+kind = "advisory"
+title = "Data Processing Incidents on Inference Providers"
+url = "https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/"
+publisher = "OpenRouter"
+date = "2026-11-22"

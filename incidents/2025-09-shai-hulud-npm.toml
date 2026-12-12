@@ -1,0 +1,139 @@
+title = "Self-spreading Shai-Hulud worm infects hundreds of packages"
+company = "npm"
+domain = "npmjs.com"
+date = "2025-09-14"
+disclosed = "2025-09-15"
+type = "supply-chain"
+status = "confirmed"
+
+summary = """
+A worm called Shai-Hulud spread through the npm registry by stealing developers' credentials and using them to infect the other packages those developers maintained. ReversingLabs dates the first infected package to 14 September 2025, the day GitHub, which runs npm, says it was notified. The popular @ctrl/tinycolor library and packages published by CrowdStrike were among those hit.
+"""
+
+impact = """GitHub removed more than 500 compromised packages. The worm collected npm and GitHub tokens and AWS, Google Cloud and Azure keys, and posted stolen secrets to public GitHub repositories named Shai-Hulud. It also made some private repositories public. Unit 42 reported a larger second wave in November 2025, with over 25,000 malicious repositories across about 350 users."""
+cause = """The worm got in through compromised maintainer accounts. When an infected package was installed, a script searched the machine for credentials, then used any npm token it found to publish infected versions of that developer's other packages."""
+ai = """Unit 42 assesses with moderate confidence that a large language model was used to help write the worm's bash script, based on its comments and emojis."""
+
+lessons = [
+  "Turn off install scripts by default. This worm ran through one.",
+  "Wait some days before installing newly published versions, and install from a lockfile in CI.",
+  "Publish with trusted publishing or a short-lived token plus two-factor approval, not a stored npm token that a worm can reuse.",
+  "Keep tokens and cloud keys out of plain text files and environment variables on developer machines. The worm ran a secret scanner over them.",
+  "Alert on new public repositories, new workflow files and unexpected branches in your GitHub organization.",
+  "Block outbound traffic from build machines to request-capture services. CISA specifically advised blocking webhook.site.",
+  "If you installed an infected version, replace npm, GitHub and cloud credentials, not only the package.",
+]
+
+[[techniques]]
+name = "Infected package with an install script"
+attack = "T1195.001"
+detail = "Compromised maintainer accounts were used to publish versions that ran a large JavaScript file after installation on Linux and macOS."
+
+[[techniques]]
+name = "Collecting credentials"
+attack = "T1552.001"
+detail = "The script ran the TruffleHog scanner and read environment variables, npm settings and cloud secret stores."
+
+[[techniques]]
+name = "Publishing the stolen secrets"
+attack = "T1567.001"
+detail = "Results were sent to an outside address and to a public GitHub repository named Shai-Hulud in the victim's own account."
+
+[[techniques]]
+name = "Planting a workflow"
+attack = "T1677"
+detail = "With a stolen GitHub token, it added a workflow to repositories the victim could access, which sent out the secrets stored there."
+
+[[techniques]]
+name = "Spreading by itself"
+detail = "With a stolen npm token, it looked up the victim's other packages, up to 20 of them, and published infected versions of each."
+
+[[timeline]]
+date = "2025-09-14"
+event = "First infected package is published and GitHub is notified"
+
+[[timeline]]
+date = "2025-09-15"
+event = "StepSecurity and others publish warnings"
+
+[[timeline]]
+date = "2025-09-16"
+event = "CrowdStrike's npm packages are found to be affected"
+
+[[timeline]]
+date = "2025-09-22"
+event = "GitHub announces stricter npm publishing rules"
+
+[[timeline]]
+date = "2025-09-23"
+event = "CISA publishes an alert"
+
+[[updates]]
+date = "2025-11"
+event = "A larger second wave, called Shai-Hulud 2.0, runs before installation completes and tries to delete the user's files if it cannot steal anything"
+
+[[updates]]
+date = "2025-12-09"
+event = "npm permanently revokes all classic tokens and limits login sessions to two hours"
+
+[[updates]]
+date = "2026-05"
+event = "A group called TeamPCP publishes the worm's source code, and further waves follow"
+
+[[updates]]
+date = "2026-08-26"
+event = "Australian police arrest two men accused of roles in TeamPCP. Socket says the 2025 attacks were never definitively linked to that group"
+
+[[sources]]
+kind = "official"
+title = "Our plan for a more secure npm supply chain"
+url = "https://blog.github.com/security/supply-chain-security/our-plan-for-a-more-secure-npm-supply-chain/"
+publisher = "GitHub"
+date = "2025-09-22"
+
+[[sources]]
+kind = "advisory"
+title = "Widespread Supply Chain Compromise Impacting npm Ecosystem"
+url = "https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem"
+publisher = "CISA"
+date = "2025-09-23"
+
+[[sources]]
+kind = "research"
+title = "Shai-Hulud: Self-Replicating Worm Compromises 500+ NPM Packages"
+url = "https://www.stepsecurity.io/blog/ctrl-tinycolor-and-40-npm-packages-compromised"
+publisher = "StepSecurity"
+date = "2025-09-15"
+
+[[sources]]
+kind = "research"
+title = "Updated and Ongoing Supply Chain Attack Targets CrowdStrike npm Packages"
+url = "https://socket.dev/blog/ongoing-supply-chain-attack-targets-crowdstrike-npm-packages"
+publisher = "Socket"
+date = "2025-09-16"
+
+[[sources]]
+kind = "research"
+title = "Shai-hulud npm attack: What you need to know"
+url = "https://www.reversinglabs.com/blog/shai-hulud-worm-npm"
+publisher = "ReversingLabs"
+
+[[sources]]
+kind = "research"
+title = "\"Shai-Hulud\" Worm Compromises npm Ecosystem in Supply Chain Attack"
+url = "https://unit42.paloaltonetworks.com/npm-supply-chain-attack/"
+publisher = "Unit 42"
+
+[[sources]]
+kind = "official"
+title = "npm classic tokens revoked, session-based auth and CLI token management now available"
+url = "https://blog.github.com/changelog/2025-12-09-npm-classic-tokens-revoked-session-based-auth-and-cli-token-management-now-available/"
+publisher = "GitHub"
+date = "2025-12-09"
+
+[[sources]]
+kind = "research"
+title = "Happy Birthday, Shai-Hulud"
+url = "https://socket.dev/blog/happy-birthday-shai-hulud"
+publisher = "Socket"
+date = "2026-09-18"

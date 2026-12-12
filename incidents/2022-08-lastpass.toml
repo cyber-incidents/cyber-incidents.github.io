@@ -1,0 +1,151 @@
+title = "Source code, then customer vault backups stolen"
+company = "LastPass"
+domain = "lastpass.com"
+date = "2022-08"
+disclosed = "2022-08-25"
+type = "data-breach"
+status = "confirmed"
+
+summary = """
+An attacker compromised a LastPass software engineer's laptop in August 2022 and copied source code and technical documents from a development environment. In a second, linked intrusion that ran until 26 October 2022, the attacker took cloud backups that included customer vault data. LastPass first said customer information had been accessed on 30 November, and confirmed the theft of vault backups on 22 December.
+"""
+
+impact = """The stolen vault backups held some unencrypted fields, such as website URLs, and encrypted fields such as usernames, passwords and secure notes. LastPass says the encrypted fields can only be unlocked with a key derived from each user's master password, which it does not store. Names, billing addresses, email addresses, phone numbers and IP addresses were also taken, as was a backup of the database holding LastPass Authenticator seeds, together with its decryption key. In the first incident, 14 of about 200 source repositories were copied."""
+cause = """For the second intrusion, the attacker exploited vulnerable third-party media software on a senior DevOps engineer's home computer, installed a keylogger and captured the engineer's master password. That gave access to a corporate vault holding keys to the cloud backups. Only four engineers had such access."""
+
+lessons = [
+  "Do not allow access to the most sensitive systems from personal computers. The engineer's home machine was the way in.",
+  "Keep personal and work password vaults separate, with different master passwords. The UK regulator criticised how the two were linked.",
+  "After a breach, replace every secret the attacker could have seen, including keys to backups, before calling it contained. Details taken in the first intrusion fed the second.",
+  "Store backup decryption keys apart from the credentials that can read the backups, and alert on unusual reads of backup storage.",
+  "If you used LastPass before the breach, replace passwords and keys that were in your vault, starting with cryptocurrency seed phrases, and especially if your master password was short or reused.",
+  "Ask a password manager which fields it leaves unencrypted. Website addresses alone reveal which services a person uses.",
+]
+
+[[techniques]]
+name = "Compromise of a developer laptop"
+detail = "The attacker got into an engineer's corporate laptop and through it a cloud development environment. LastPass did not determine how the laptop was first compromised."
+
+[[techniques]]
+name = "Source code and secrets theft"
+attack = "T1213.003"
+detail = "Source code from 14 repositories, internal documentation and scripts holding some secrets were copied."
+
+[[techniques]]
+name = "Exploiting software on a home computer"
+attack = "T1203"
+detail = "The attacker used a flaw in third-party media software to run malware on a senior engineer's personal computer."
+
+[[techniques]]
+name = "Keylogging of a master password"
+attack = "T1056.001"
+detail = "A keylogger recorded the password when the engineer typed it."
+
+[[techniques]]
+name = "Opening the corporate vault"
+attack = "T1555.005"
+detail = "The attacker exported vault entries, including the keys needed to reach and decrypt cloud backups."
+
+[[techniques]]
+name = "Copying cloud backups"
+attack = "T1530"
+detail = "Using valid cloud credentials, the attacker copied customer database and vault backups over several weeks. Amazon GuardDuty alerts on attempted misuse of cloud roles eventually exposed the activity."
+
+[[timeline]]
+date = "2022-08-12"
+event = "LastPass detects the first intrusion; the second begins the same day"
+
+[[timeline]]
+date = "2022-08-25"
+event = "LastPass discloses the development environment breach"
+
+[[timeline]]
+date = "2022-10-26"
+event = "Last known attacker activity"
+
+[[timeline]]
+date = "2022-11-30"
+event = "LastPass says some customer information was accessed"
+
+[[timeline]]
+date = "2022-12-22"
+event = "LastPass says customer vault backups were copied"
+
+[[updates]]
+date = "2023-03-01"
+event = "LastPass publishes its findings on both incidents"
+
+[[updates]]
+date = "2025-03-06"
+event = "US prosecutors say investigators believe the LastPass attackers were behind a 150 million dollar cryptocurrency theft. LastPass says it has seen no conclusive evidence of a link"
+
+[[updates]]
+date = "2025-12-11"
+event = "The UK data protection regulator's fine of 1.2 million pounds is reported; data of up to 1.6 million UK users was affected"
+
+[[updates]]
+date = "2026-09-30"
+event = "A US federal judge signs the final approval order for a class action settlement. ClaimDepot puts its value at up to 24.45 million dollars"
+
+[[sources]]
+kind = "official"
+title = "Notice of Security Incident"
+url = "https://blog.lastpass.com/posts/notice-of-recent-security-incident"
+publisher = "LastPass"
+date = "2022-12-22"
+
+[[sources]]
+kind = "official"
+title = "Security Incident Update and Recommended Actions"
+url = "https://blog.lastpass.com/posts/security-incident-update-recommended-actions"
+publisher = "LastPass"
+date = "2023-03-01"
+
+[[sources]]
+kind = "news"
+title = "LastPass says attacker hacked employee's home computer to access corporate vault"
+url = "https://therecord.media/lastpass-attacker-hacked-engineers-home-computer-keylogger"
+publisher = "The Record"
+date = "2023-02-28"
+
+[[sources]]
+kind = "news"
+title = "LastPass breach timeline: How a monthslong cyberattack unraveled"
+url = "https://www.cybersecuritydive.com/news/lastpass-cyberattack-timeline/643958/"
+publisher = "Cybersecurity Dive"
+date = "2023-03-02"
+
+[[sources]]
+kind = "news"
+title = "Feds Link $150M Cyberheist to 2022 LastPass Hacks"
+url = "https://krebsonsecurity.com/2025/03/feds-link-150m-cyberheist-to-2022-lastpass-hacks/"
+publisher = "KrebsOnSecurity"
+date = "2025-03-07"
+
+[[sources]]
+kind = "news"
+title = "UK ICO Fines LastPass Over 2022 Data Breach"
+url = "https://www.bankinfosecurity.com/uk-ico-fines-lastpass-over-2022-data-breach-a-30266"
+publisher = "BankInfoSecurity"
+date = "2025-12-11"
+
+[[sources]]
+kind = "news"
+title = "UK's ICO Fine LastPass £1.2 Million Over 2022 Security Breach"
+url = "https://hackread.com/uk-ico-fine-lastpass-2022-security-breach/"
+publisher = "Hackread"
+date = "2025-12-13"
+
+[[sources]]
+kind = "official"
+title = "Final Approval Order, In re LastPass Data Security Incident Litigation, No. 1:22-cv-12047-PBS"
+url = "https://storage.courtlistener.com/recap/gov.uscourts.mad.251116/gov.uscourts.mad.251116.347.0.pdf"
+publisher = "US District Court, District of Massachusetts, via CourtListener"
+date = "2026-09-30"
+
+[[sources]]
+kind = "news"
+title = "LastPass $24.45 Million Data Security Incident Settlement"
+url = "https://www.claimdepot.com/settlements/lastpass-settlement"
+publisher = "ClaimDepot"
+date = "2026-03-28"

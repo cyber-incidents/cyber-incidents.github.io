@@ -1,0 +1,147 @@
+title = "Release pipeline hijacked to publish a malicious version to PyPI and Docker"
+company = "LiteLLM"
+domain = "litellm.ai"
+date = "2026-10-21"
+disclosed = "2026-10-21"
+type = "supply-chain"
+status = "confirmed"
+
+summary = """
+On 21 October 2026 attackers used LiteLLM's own release pipeline to publish a malicious version 1.107.0 to PyPI and as official Docker images. An outside researcher identified it publicly within about half an hour of the PyPI upload. It was the project's second compromise of the year. LiteLLM says the March attack was a different one, and Datadog says no link between the two has been established.
+"""
+
+impact = """
+The PyPI release was live for about 1 hour 40 minutes and the container images for up to about two and a half hours. The malware ran whenever Python started and collected cloud, developer, browser and AI provider credentials, plus secrets in LiteLLM's proxy database. Wiz cites data showing about 49,000 downloads and saw attackers testing stolen AWS credentials hours later. LiteLLM says customers on its private enterprise release were not affected.
+"""
+
+cause = """
+LiteLLM says an admin key for an internal service was committed to a public repository in May and never revoked. The attacker used it on 10 October to get the GitHub command-line token of an organization owner. With that and other stolen tokens, they overrode branch protection, pointed the release workflow at a lookalike repository and approved the release.
+"""
+
+lessons = [
+  "Revoke a leaked key as soon as it has been public, even for minutes. Deleting the commit does not help. LiteLLM now opens a tracked ticket for every exposed credential.",
+  "Do not store a person's GitHub command-line token in a service. Use a GitHub App or a token limited to the repositories it needs.",
+  "Keep organization owner accounts separate from daily work, and do not create tokens for them. LiteLLM made this change.",
+  "Require release approval from an account bound to a physical device, so that a stolen developer token cannot approve a release.",
+  "Make branch protection impossible to bypass, and alert on every override. Owner rights were enough to switch it off here.",
+  "A valid signature shows that the pipeline ran, not that the source was right. After publishing, compare the package with the tagged source, as LiteLLM plans to do.",
+  "Pin container images by digest. The latest, main-latest and main-stable tags all pointed to malicious images.",
+  "If version 1.107.0 was installed, do not just uninstall it or run pip again, because starting Python runs the malware. Rebuild the environment from scratch, then rotate all credentials it could reach.",
+]
+
+[[techniques]]
+name = "Key left in a public repository"
+attack = "T1552.001"
+detail = "An admin key for an internal service was committed to a public repository in May. It was removed within hours but not revoked, and the attacker used it more than four months later."
+
+[[techniques]]
+name = "Theft of an owner's GitHub token"
+attack = "T1528"
+detail = "The internal service held the GitHub command-line token of an organization owner. These tokens have broad access and do not ask for two-factor authentication again before sensitive actions."
+
+[[techniques]]
+name = "Secret theft through CI workflows"
+attack = "T1677"
+detail = "The attacker used the owner's token to run workflows that sent out repository secrets, including another maintainer's token."
+
+[[techniques]]
+name = "Redirected release pipeline"
+attack = "T1195.002"
+detail = "The attacker overrode branch protection and changed the release workflow so it would build from a lookalike repository whose name differed by a hyphen. A second stolen account approved the release, and the pipeline signed it as genuine."
+
+[[techniques]]
+name = "Python startup hook"
+attack = "T1546.018"
+detail = "The package placed files in the Python environment that run whenever Python starts, even if LiteLLM is not used. They lie outside the litellm folder, and Datadog says deleting that folder leaves them behind."
+
+[[techniques]]
+name = "Credential theft and remote code loader"
+attack = "T1041"
+detail = "The malware sent browser, cloud, AI provider and database credentials to a lookalike domain. It also checked a GitHub file every hour for further code; Datadog and Microsoft found no second stage in use."
+
+[[techniques]]
+name = "Deleting the evidence"
+attack = "T1070"
+detail = "A third stolen token was used to delete the release run records, and the attacker rewrote the main branch to hide the change. The organization's audit log still recorded the overrides."
+
+[[timeline]]
+date = "2026-05-27"
+event = "An admin key is committed to a public repository, removed within hours but not revoked"
+
+[[timeline]]
+date = "2026-10-10"
+event = "The attacker uses the key, obtains an organization owner's GitHub token and extracts CI secrets"
+
+[[timeline]]
+date = "2026-10-12"
+event = "A second round of secret theft runs across private repositories"
+
+[[timeline]]
+date = "2026-10-21"
+event = "Release workflow changed at 10:08 UTC; a stolen account approves the release at 11:11"
+
+[[timeline]]
+date = "2026-10-21"
+event = "Malicious 1.107.0 reaches PyPI at 11:39 UTC and Docker registries at 11:46"
+
+[[timeline]]
+date = "2026-10-21"
+event = "An outside researcher identifies the compromise publicly at 12:06 UTC"
+
+[[timeline]]
+date = "2026-10-21"
+event = "PyPI removes the version by 13:23 UTC; the last Docker tags are fixed at 14:20"
+
+[[updates]]
+date = "2026-10-23"
+event = "LiteLLM publishes its root cause analysis and replaces its signing key"
+
+[[updates]]
+date = "2026-10-30"
+event = "LiteLLM publishes 25 security commitments, with target dates up to January 2027"
+
+[[updates]]
+date = "2026-11-15"
+event = "LiteLLM moves to keyless signing for new releases"
+
+[[sources]]
+kind = "official"
+title = "The attack chain behind the v1.107.0 LiteLLM release"
+url = "https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain"
+publisher = "LiteLLM"
+date = "2026-10-23"
+
+[[sources]]
+kind = "official"
+title = "Contained: Oct 21, 2026 LiteLLM release v1.107.0 Compromised"
+url = "https://docs.litellm.ai/blog/security-incident-oct-21-2026"
+publisher = "LiteLLM"
+date = "2026-10-21"
+
+[[sources]]
+kind = "official"
+title = "What we are changing after October 21"
+url = "https://docs.litellm.ai/blog/security-changes-after-oct-21-2026"
+publisher = "LiteLLM"
+date = "2026-10-30"
+
+[[sources]]
+kind = "research"
+title = "LiteLLM Compromised, Steals Credentials"
+url = "https://www.wiz.io/blog/litellm-compromised-steals-credentials"
+publisher = "Wiz"
+date = "2026-10-21"
+
+[[sources]]
+kind = "research"
+title = "LiteLLM supply chain compromise: What you need to know"
+url = "https://securitylabs.datadoghq.com/articles/litellm-compromised-pypi-docker/"
+publisher = "Datadog Security Labs"
+date = "2026-10-21"
+
+[[sources]]
+kind = "research"
+title = "Inside the LiteLLM 1.107.0 supply chain compromise: Credential theft through Python startup hooks"
+url = "https://www.microsoft.com/en-us/security/blog/2026/10/23/inside-the-litellm-1-107-0-supply-chain-compromise-credential-theft-through-python-startup-hooks/"
+publisher = "Microsoft"
+date = "2026-10-23"

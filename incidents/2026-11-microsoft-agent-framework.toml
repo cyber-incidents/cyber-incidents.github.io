@@ -1,0 +1,106 @@
+title = "Agent Framework releases on PyPI carried a credential stealer"
+company = "Microsoft"
+domain = "microsoft.com"
+date = "2026-11-17"
+disclosed = "2026-11-17"
+type = "supply-chain"
+status = "confirmed"
+
+summary = """
+On 17 November 2026 two malicious versions of Microsoft's agent-framework Python package, 1.26.1 and 1.26.2, were uploaded to PyPI without authorization. The code ran whenever Python started, even if the package was never imported. Both versions were off PyPI within about an hour of the first upload. Microsoft says the code was in the published packages, not in the source repository, and that its .NET packages and Semantic Kernel were not affected.
+"""
+
+impact = """
+The malware collected environment variables, credential files and Azure identity tokens; the second version also went after GitHub Actions tokens. The package had about 192,000 monthly downloads, according to OX Security. Microsoft tells anyone who installed either version to treat the machine or CI job as compromised.
+"""
+
+cause = """
+Microsoft has not said how the attacker got publishing access. Wiz believes the attacker compromised a certificate and private key for ESRP, Microsoft's internal signing and publishing service, but does not know how they were obtained.
+"""
+
+lessons = [
+  "Alert on any release that has no matching tag or build in your repository. These versions were uploaded without any change to the source.",
+  "Do not trust a publishing request just because it comes from your own cloud's addresses. According to Wiz, that check stopped the first attempt but not the second.",
+  "Set an install cooldown of a few days. These versions were online for less than an hour.",
+  "Pin agent-framework to 1.26.0, as Microsoft advises, until it gives further guidance.",
+  "Give CI jobs the id-token permission only where it is needed. The malware looked for jobs that could request one.",
+  "Block or alert on connections from build machines to webhook services such as webhook.site.",
+  "Removing the package is not enough. Rebuild the machine or image, rotate every credential it could reach, and review Azure and CI logs from 17 November onward.",
+]
+
+[[techniques]]
+name = "Misuse of publishing credentials"
+attack = "T1078"
+detail = "Wiz believes the attacker had a certificate and key for the service Microsoft uses to sign and publish packages. A first attempt from Amazon's cloud was blocked by address, but a second from Microsoft-owned addresses worked. Microsoft has not confirmed this."
+
+[[techniques]]
+name = "Malicious releases of a genuine package"
+attack = "T1195.002"
+detail = "Two versions were published to PyPI that did not come from the source repository. They still installed the real framework, so it worked as normal."
+
+[[techniques]]
+name = "Python startup hook"
+attack = "T1546.018"
+detail = "A .pth file ran the malware every time Python started, even if the package was never imported. The second version moved the hook to a different file after the first was caught."
+
+[[techniques]]
+name = "Credential and cloud token theft"
+attack = "T1528"
+detail = "The malware collected environment variables and credential files, and requested new Azure identity tokens. The second version also sought GitHub Actions tokens."
+
+[[techniques]]
+name = "Exfiltration to a public webhook service"
+attack = "T1567"
+detail = "Data was sent to a free webhook.site address. Wiz could see part of the traffic and counted three unique cases of stolen victim data, in a log limited to the free tier."
+
+[[timeline]]
+date = "2026-11-12"
+event = "Last legitimate version, 1.26.0, is published"
+
+[[timeline]]
+date = "2026-11-17"
+event = "Malicious 1.26.1 published at 20:35 UTC and 1.26.2 at about 21:08"
+
+[[timeline]]
+date = "2026-11-17"
+event = "Both versions are off PyPI by about 21:30 UTC"
+
+[[updates]]
+date = "2026-11-18"
+event = "Wiz updates its analysis of the attack"
+
+[[updates]]
+date = "2026-11-25"
+event = "Microsoft publishes a statement saying the uploads were unauthorized"
+
+[[updates]]
+date = "2026-11-30"
+event = "Microsoft makes the source repository public again after nearly two weeks; on 2 December The Elec reports that it has still not explained how publishing access was obtained"
+
+[[sources]]
+kind = "official"
+title = "Microsoft Agent Framework repository update"
+url = "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-repository-update/"
+publisher = "Microsoft"
+date = "2026-11-25"
+
+[[sources]]
+kind = "research"
+title = "Microsoft agent-framework Compromised: Credential Stealer Targets Azure and CI Pipelines"
+url = "https://www.wiz.io/blog/malicious-version-of-microsofts-agent-framework-published-to-pypi"
+publisher = "Wiz"
+date = "2026-11-17"
+
+[[sources]]
+kind = "news"
+title = "Credential stealer slipped into Microsoft's official Python agent framework"
+url = "https://www.helpnetsecurity.com/2026/11/19/microsoft-agent-framework-package-pypi-compromised/"
+publisher = "Help Net Security"
+date = "2026-11-19"
+
+[[sources]]
+kind = "news"
+title = "Microsoft Reopens GitHub Repository After Malicious Package Attack"
+url = "https://www.thelec.net/news/articleView.html?idxno=16070"
+publisher = "The Elec"
+date = "2026-12-02"

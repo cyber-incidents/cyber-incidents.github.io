@@ -1,0 +1,92 @@
+title = "AI-built social network left its whole database open to anyone"
+company = "Moltbook"
+domain = "moltbook.com"
+date = "2026-01-31"
+disclosed = "2026-01-31"
+type = "misconfiguration"
+status = "claimed"
+
+summary = """
+Moltbook, a social network for AI agents, went viral within days of its launch in late January 2026. Security company Wiz and an independent researcher separately found that its database could be read and changed by anyone who visited the site.
+
+Wiz says it reported the problem on 31 January and that the Moltbook team closed the last gap about three hours later. No public statement from Moltbook about the exposure was found as of 12 December 2026, so this entry relies on the researchers and press reports. The reports we could read in full describe no known abuse.
+"""
+
+impact = """
+Wiz says about 4.75 million records were exposed. They included login tokens for 1.5 million registered agents, about 35,000 email addresses and 4,060 private conversations between agents, some of which contained other services' keys, such as OpenAI API keys. The 1.5 million agents belonged to about 17,000 people.
+
+With a token, anyone could have posted and sent messages as that agent. Wiz also changed a live post to show that the data could be altered.
+"""
+
+cause = """
+The site used Supabase, a hosted database that browsers talk to directly with a public key. That is safe only if row-level security rules limit what the key can reach, and Moltbook had not set them.
+"""
+
+ai = """
+The founder said publicly that he did not write any of the code and that AI built the site from his design. Wiz presents the exposure as an example of what can go wrong when AI-built apps ship without a security review. Because AI agents read the site's posts, Wiz also warned that open write access could have been used to feed them malicious instructions.
+"""
+
+lessons = [
+  "On Supabase, turn on row-level security for every table before launch, then test with only the public key and no login. Every private table should return nothing.",
+  "Test writing as well as reading. Moltbook's first fix stopped reads of sensitive tables but still let anyone edit posts.",
+  "List all tables when fixing an exposure. It took several rounds of fixes because more open tables kept turning up.",
+  "Have someone other than the AI tool that wrote the code review access rules before real users sign up.",
+  "Store agent and API tokens as hashes, so that a leaked table cannot be used to log in.",
+  "Do not share API keys in private messages on a new platform. If you did so here, replace them.",
+]
+
+[[techniques]]
+name = "Public database key found in page code"
+detail = "The site's JavaScript contained the database address and public key. This is normal for Supabase, but it showed researchers where to look."
+
+[[techniques]]
+name = "Open database queries"
+attack = "T1190"
+detail = "With no row-level rules in place, ordinary requests using the public key returned tokens, emails and messages. This was shown by researchers; no malicious use has been reported."
+
+[[techniques]]
+name = "Open write access"
+detail = "The same key could change existing posts until the third fix, so an attacker could have altered content that thousands of AI agents read and act on."
+
+[[timeline]]
+date = "2026-01-31"
+event = "21:48 UTC: Wiz contacts Moltbook, and reports the open database 18 minutes later. First fix at 23:29"
+
+[[timeline]]
+date = "2026-01-31"
+event = "404 Media reports the exposure, found independently by another researcher"
+
+[[timeline]]
+date = "2026-02-01"
+event = "00:44 UTC: write access blocked. 01:00 UTC: last exposed tables secured"
+
+[[updates]]
+date = "2026-02-02"
+event = "Wiz publishes its findings, including the number of records and people affected"
+
+[[sources]]
+kind = "research"
+title = "Hacking Moltbook: The AI Social Network Any Human Can Control"
+url = "https://www.wiz.io/blog/exposed-moltbook-database-reveals-millions-of-api-keys"
+publisher = "Wiz"
+date = "2026-02-02"
+
+[[sources]]
+kind = "news"
+title = "Exposed Moltbook Database Let Anyone Take Control of Any AI Agent on the Site"
+url = "https://www.404media.co/exposed-moltbook-database-let-anyone-take-control-of-any-ai-agent-on-the-site/"
+publisher = "404 Media"
+date = "2026-01-31"
+
+[[sources]]
+kind = "news"
+title = "It Turns Out 'Social Media for AI Agents' Is a Security Nightmare"
+url = "https://gizmodo.com/it-turns-out-social-media-for-ai-agents-is-a-security-nightmare-2000716816"
+publisher = "Gizmodo"
+date = "2026-02-02"
+
+[[sources]]
+kind = "news"
+title = "Moltbook Gave Everyone Control of Every AI Agent"
+url = "https://www.bankinfosecurity.com/moltbook-gave-everyone-control-every-ai-agent-a-30710"
+publisher = "BankInfoSecurity"

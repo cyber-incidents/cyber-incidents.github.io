@@ -1,0 +1,128 @@
+title = "Phished maintainer led to crypto-stealing npm releases"
+company = "chalk and debug"
+domain = "npmjs.com"
+logo = "chalk"
+date = "2025-09-08"
+type = "supply-chain"
+status = "confirmed"
+cves = ["CVE-2025-59140", "CVE-2025-59141", "CVE-2025-59142", "CVE-2025-59143", "CVE-2025-59144", "CVE-2025-59145", "CVE-2025-59162", "CVE-2025-59330", "CVE-2025-59331"]
+
+summary = """
+The maintainer of chalk, debug and other widely used JavaScript packages was tricked by a fake npm security email, and the attacker used the account to publish malicious versions. At least 18 packages were affected, with more than two billion combined weekly downloads. Aikido Security's monitoring flagged the releases and the maintainer confirmed the compromise the same day. A co-maintainer said the bad chalk-related versions were available for about two hours.
+"""
+
+impact = """The added code ran only in web browsers, where it intercepted cryptocurrency activity and redirected payments to the attacker's addresses. The advisory for debug says servers, local environments and command-line applications were not affected, but web bundles built with the bad version needed rebuilding. Little was stolen: the Security Alliance counted about 20 dollars in the first day, and JFrog later estimated about 500 dollars."""
+cause = """The maintainer received a convincing two-factor reset email from support@npmjs.help, a lookalike domain registered days earlier, and entered a password and a two-factor code on a fake login page. The attacker then changed the account's email address, locking the maintainer out. Source repositories were not affected."""
+
+lessons = [
+  "Use passkeys or hardware security keys for package registry accounts. A one-time code can be typed into a fake site; a key tied to the real site cannot.",
+  "Go to the registry's site yourself when an email asks you to change security settings. If your password manager does not offer to fill in the login, stop. DuckDB's maintainer noted this missed warning sign.",
+  "Install from a lockfile and wait some days before taking new releases. The bad chalk versions were up for only about two hours.",
+  "If you build websites, rebuild and redeploy bundles made during the window and clear package caches and private mirrors.",
+  "Check the address on a hardware wallet's own screen before approving a crypto transaction.",
+  "Widely used packages should have more than one person able to respond. A co-maintainer could publish clean chalk releases while the main account was locked.",
+]
+
+[[techniques]]
+name = "Lookalike domain"
+attack = "T1566.002"
+detail = "Emails from npmjs.help told maintainers to update their two-factor settings and linked to a convincing copy of the npm site."
+
+[[techniques]]
+name = "Capturing a two-factor code"
+attack = "T1111"
+detail = "The fake site collected the password and one-time code. DuckDB, hit by a similar email, says its copy passed each step on to the real site."
+
+[[techniques]]
+name = "Locking out the owner"
+attack = "T1098"
+detail = "The attacker changed the email address on the npm account, which locked the maintainer out."
+
+[[techniques]]
+name = "Malicious releases of common packages"
+attack = "T1195.001"
+detail = "New versions of at least 18 packages were published with obfuscated code added. Source repositories were untouched."
+
+[[techniques]]
+name = "Swapping payment addresses in the browser"
+attack = "T1565.002"
+detail = "The code hooked wallet and network functions in web pages and replaced cryptocurrency addresses with the attacker's."
+
+[[timeline]]
+date = "2025-09-05"
+event = "The npmjs.help domain is registered, according to Aikido"
+
+[[timeline]]
+date = "2025-09-08"
+event = "Malicious versions are flagged from 13:16 UTC; npm says later that day that all affected versions are down"
+
+[[timeline]]
+date = "2025-09-13"
+event = "Clean versions of the remaining affected packages are published"
+
+[[updates]]
+date = "2025-09-09"
+event = "DuckDB says a maintainer was phished by a fake npm email and four of its packages were published with similar malware"
+
+[[updates]]
+date = "2025-09-09"
+event = "JFrog estimates from wallet records that the campaign earned only about 500 dollars"
+
+[[updates]]
+date = "2025-09-15"
+event = "Security advisories with CVE numbers are published for nine of the affected packages"
+
+[[sources]]
+kind = "official"
+title = "Version 4.4.2 published to npm is compromised: maintainer's running updates"
+url = "https://github.com/debug-js/debug/issues/1005#issuecomment-3266868187"
+publisher = "debug"
+date = "2025-09-08"
+
+[[sources]]
+kind = "official"
+title = "Version 5.6.1 published to npm is compromised"
+url = "https://github.com/chalk/chalk/issues/656"
+publisher = "chalk"
+date = "2025-09-08"
+
+[[sources]]
+kind = "advisory"
+title = "CVE-2025-59144: debug@4.4.2 contains malware after npm account takeover"
+url = "https://www.cve.org/CVERecord?id=CVE-2025-59144"
+publisher = "CVE Program"
+
+[[sources]]
+kind = "research"
+title = "npm debug and chalk packages compromised"
+url = "https://www.aikido.dev/blog/npm-debug-and-chalk-packages-compromised"
+publisher = "Aikido Security"
+date = "2025-09-08"
+
+[[sources]]
+kind = "news"
+title = "18 Popular Code Packages Hacked, Rigged to Steal Crypto"
+url = "https://krebsonsecurity.com/2025/09/18-popular-code-packages-hacked-rigged-to-steal-crypto/"
+publisher = "KrebsOnSecurity"
+date = "2025-09-08"
+
+[[sources]]
+kind = "official"
+title = "DuckDB NPM packages 1.3.3 and 1.29.2 compromised with malware"
+url = "https://github.com/duckdb/duckdb-node/security/advisories/GHSA-w62p-hx95-gf2c"
+publisher = "DuckDB"
+date = "2025-09-09"
+
+[[sources]]
+kind = "research"
+title = "New compromised packages identified in largest npm attack in history"
+url = "https://jfrog.com/blog/new-compromised-packages-in-largest-npm-attack-in-history/"
+publisher = "JFrog"
+date = "2025-09-09"
+
+[[sources]]
+kind = "research"
+title = "Oops, No Victims: The Largest Supply Chain Attack Stole 5 Cents"
+url = "https://radar.securityalliance.org/2025-09-npm-supply-chain"
+publisher = "Security Alliance"
+date = "2025-09-08"

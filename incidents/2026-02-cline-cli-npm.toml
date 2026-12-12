@@ -1,0 +1,118 @@
+title = "Unauthorized CLI release on npm installed OpenClaw on developer machines"
+company = "Cline"
+domain = "cline.bot"
+date = "2026-02-17"
+disclosed = "2026-02-17"
+type = "supply-chain"
+status = "confirmed"
+
+summary = """
+On 17 February 2026 someone used a still-active npm token to publish version 2.3.0 of the Cline CLI. The only change was an install script that globally installed OpenClaw, a legitimate open source AI agent. Cline replaced the release with 2.4.0 about eight hours later. Researcher Adnan Khan had reported the weakness behind the token theft on 1 January and published it on 9 February after getting no fix.
+"""
+
+impact = """
+StepSecurity counted about 4,000 downloads of the bad version. Cline says the CLI binary was identical to the previous release, that no user data was accessed, and that its VS Code extension and JetBrains plugin were not affected.
+"""
+
+cause = """
+Khan showed that the repository's AI issue-triage workflow could be steered by a crafted issue title, then used to poison the build cache shared with the release job and steal publishing tokens. He says a different actor used his proof of concept against Cline. Cline rotated credentials after his disclosure but deleted the wrong npm token, leaving the exposed one active.
+"""
+
+ai = """
+The entry point was an AI agent. Cline's post-mortem says any GitHub user could open an issue that Claude would analyse with access to shell commands, which allowed prompt injection on the CI runner.
+"""
+
+lessons = [
+  "Do not give an AI agent shell access in a workflow that strangers can trigger. Treat issue titles, comments and pull requests as untrusted input.",
+  "Keep caches out of any workflow that handles publishing credentials. Cline removed them.",
+  "After rotating a credential, test that the old one no longer works. Cline checked a management page that did not show the exposed token, and it stayed valid for eight more days.",
+  "Publish with short-lived OIDC credentials instead of stored npm tokens, as Cline now does.",
+  "Give nightly and production releases separate credentials, so a leak from one cannot be used for the other.",
+  "Watch your security inbox and answer reports. The researcher's report and follow-ups went unaddressed for more than five weeks.",
+  "If you installed cline 2.3.0, update to 2.4.0 or later and remove OpenClaw if you did not want it.",
+]
+
+[[techniques]]
+name = "Prompt injection through an issue title"
+detail = "Cline used an AI agent to sort new GitHub issues. The issue title went straight into the agent's prompt, and any GitHub user could trigger it. Khan showed that a crafted title could make the agent install a package from an attacker's commit."
+
+[[techniques]]
+name = "Running code in the project's CI"
+attack = "T1677"
+detail = "Because the agent could run shell commands, an installed package's script would run on the project's own CI runner, in the context of the default branch."
+
+[[techniques]]
+name = "Build cache poisoning"
+detail = "The triage workflow shared its cache with the nightly release workflow. Khan described how an attacker's code could push out the real cache entries and replace them with tampered ones."
+
+[[techniques]]
+name = "Theft of publishing tokens"
+attack = "T1528"
+detail = "When the nightly release restored the tampered cache, the attacker's code could read the tokens for npm and the two extension marketplaces. Those tokens also worked for production releases."
+
+[[techniques]]
+name = "Unauthorized release with an install script"
+attack = "T1195.002"
+detail = "The intruder used the npm token that Cline had failed to revoke to publish version 2.3.0. Its install script added OpenClaw to the user's machine."
+
+[[timeline]]
+date = "2025-12-21"
+event = "Cline adds an AI issue-triage workflow that any GitHub user can trigger"
+
+[[timeline]]
+date = "2026-01-01"
+event = "Adnan Khan reports the vulnerability through GitHub and by email"
+
+[[timeline]]
+date = "2026-02-09"
+event = "Khan publishes his findings; Cline removes the workflows within 30 minutes and starts rotating credentials"
+
+[[timeline]]
+date = "2026-02-11"
+event = "Cline tells Khan that all publishing credentials have been rotated, but the exposed npm token is still active"
+
+[[timeline]]
+date = "2026-02-17"
+event = "cline 2.3.0 is published without authorization at 3:26 am Pacific time"
+
+[[timeline]]
+date = "2026-02-17"
+event = "Cline publishes 2.4.0 at 11:23 am, deprecates 2.3.0 and revokes the token"
+
+[[updates]]
+date = "2026-02-24"
+event = "Cline publishes a post-mortem saying the wrong token had been deleted during rotation"
+
+[[sources]]
+kind = "official"
+title = "Post-mortem: Unauthorized Cline CLI npm publish on February 17, 2026"
+url = "https://cline.bot/blog/post-mortem-unauthorized-cline-cli-npm"
+publisher = "Cline"
+date = "2026-02-24"
+
+[[sources]]
+kind = "advisory"
+title = "Unauthorized npm publish of Cline CLI cline@2.3.0 with modified postinstall script to install openclaw"
+url = "https://github.com/cline/cline/security/advisories/GHSA-9ppg-jx86-fqw7"
+publisher = "Cline"
+date = "2026-02-17"
+
+[[sources]]
+kind = "research"
+title = "Clinejection: Compromising Cline's Production Releases just by Prompting an Issue Triager"
+url = "https://adnanthekhan.com/posts/clinejection/"
+publisher = "Adnan Khan"
+date = "2026-02-09"
+
+[[sources]]
+kind = "news"
+title = "Cline CLI 2.3.0 Supply Chain Attack Installed OpenClaw on Developer Systems"
+url = "https://thehackernews.com/2026/02/cline-cli-230-supply-chain-attack.html"
+publisher = "The Hacker News"
+date = "2026-02-20"
+
+[[sources]]
+kind = "tweet"
+title = "Microsoft Threat Intelligence on the rise in OpenClaw installs"
+url = "https://x.com/MsftSecIntel/status/2024575596941263040"
+publisher = "@MsftSecIntel"

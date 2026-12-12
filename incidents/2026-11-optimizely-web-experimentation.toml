@@ -1,0 +1,126 @@
+title = "Malicious JavaScript served to visitors of customer websites"
+company = "Optimizely"
+domain = "optimizely.com"
+date = "2026-11-16"
+disclosed = "2026-11-16"
+type = "supply-chain"
+status = "confirmed"
+cves = ["CVE-2026-132224"]
+
+summary = """
+On 16 November 2026 an attacker added malicious JavaScript to customer projects in Optimizely Web Experimentation, a website testing tool. Optimizely's servers then delivered the code to visitors of those customers' sites. Report URI found it on the sites of 178 organizations, including Zoom, the BBC, CNN and HSBC. Optimizely learned of it from a customer report and removed the code the same day.
+"""
+
+impact = """
+Report URI checked 1,611 Optimizely scripts and found 188 infected. Optimizely says fewer than 5% of its customers were affected. The code swapped cryptocurrency wallet addresses, sent screenshots and cookies to the attacker and, from 13:43 UTC, copied card details typed into page forms. Report URI says it also delivered exploit kits to iPhones and iPads, and traced about $7,150 in cryptocurrency to the attacker's wallets. Optimizely says it has not identified confirmed card or crypto losses by any customer.
+"""
+
+cause = """
+Optimizely says the attacker exploited a flaw in an old free-trial sign-up flow to impersonate real users at customer companies, then edited the custom JavaScript in their projects. It says no passwords or credentials were stolen.
+"""
+
+lessons = [
+  "Set a strict Content Security Policy that lists only the script hosts you need. Report URI found that this blocked the payload on 24 affected sites. Allowing Optimizely's own domain gave no protection, because the code came from there.",
+  "Avoid strict-dynamic and unsafe-eval in that policy. The first let the trusted script load anything, and the second let a backup copy run on a site that had blocked the main one.",
+  "Restrict connect-src as well. It stopped stolen card data from leaving, though it does not stop address swapping.",
+  "Keep third-party marketing and testing scripts off payment, login and wallet pages.",
+  "Host card fields in the payment provider's own frame. Those were not exposed.",
+  "Require a second person to approve changes to code that runs on customer sites. Optimizely plans to add this for Project JavaScript.",
+  "Retire old sign-up flows and user impersonation features. Optimizely removed both after the attack.",
+  "If you use Optimizely, review project history for 16 November, and ask about retired projects whose scripts are still on your site.",
+]
+
+[[techniques]]
+name = "Flaw in a trial sign-up flow"
+attack = "T1190"
+detail = "The attacker created trial accounts through an old sign-up flow. A flaw there let them act as real users at customer companies. Optimizely says they found the users' addresses by brute force."
+
+[[techniques]]
+name = "Malicious code in customer projects"
+attack = "T1195.002"
+detail = "Acting as those users, the attacker edited Project JavaScript, a field whose code runs on every page that loads the customer's Optimizely script. It was then delivered from Optimizely's trusted servers."
+
+[[techniques]]
+name = "Swapping cryptocurrency addresses"
+detail = "The script replaced wallet addresses that visitors copied or typed, so payments would go to the attacker."
+
+[[techniques]]
+name = "Card skimming in the browser"
+attack = "T1056"
+detail = "A later version recorded card details typed into forms on the page. Optimizely says card fields hosted by payment providers in separate frames were not exposed."
+
+[[techniques]]
+name = "Exploit kits for iPhones and iPads"
+attack = "T1189"
+detail = "Report URI says some visitors on older iOS versions were sent to two known exploit kits. Optimizely is still checking and has had no reports of infected devices."
+
+[[timeline]]
+date = "2026-11-16"
+event = "Test code appears in a few projects at 01:20 UTC, according to Optimizely"
+
+[[timeline]]
+date = "2026-11-16"
+event = "The main attack begins at 07:51 UTC by Optimizely's account; Report URI saw the first injection at 04:21"
+
+[[timeline]]
+date = "2026-11-16"
+event = "Optimizely learns of it from a customer at 13:34 UTC; a card skimmer is added at 13:43"
+
+[[timeline]]
+date = "2026-11-16"
+event = "The flaw is fixed at 16:10 UTC and attacker sessions end at 16:52"
+
+[[timeline]]
+date = "2026-11-16"
+event = "Optimizely says all malicious code was gone by 22:24 UTC; Report URI gives 23:11"
+
+[[updates]]
+date = "2026-11-17"
+event = "Optimizely posts a public notice and contacts affected customers"
+
+[[updates]]
+date = "2026-11-18"
+event = "Optimizely names the sign-up flow as the cause and says fewer than 5% of customers were affected"
+
+[[updates]]
+date = "2026-11-24"
+event = "CISA adds the flaw to its list of exploited vulnerabilities"
+
+[[updates]]
+date = "2026-11-25"
+event = "Optimizely publishes a detailed account and says a final report from Mandiant is expected within weeks"
+
+[[sources]]
+kind = "official"
+title = "Web Experimentation security incident update"
+url = "https://www.optimizely.com/field-notes/articles/web-experimentation-security-incident-update"
+publisher = "Optimizely"
+date = "2026-11-25"
+
+[[sources]]
+kind = "official"
+title = "Web Experimentation Security Incident"
+url = "https://status.optimizely.com/incidents/ftw0fh9wx43z"
+publisher = "Optimizely"
+date = "2026-11-17"
+
+[[sources]]
+kind = "research"
+title = "World's Largest Brands Infected With Malware Via Optimizely"
+url = "https://blog.report-uri.com/worlds-largest-brands-infected-with-malware-via-optimizely/"
+publisher = "Report URI"
+date = "2026-11-16"
+
+[[sources]]
+kind = "news"
+title = "Malware spread through Optimizely hits 178 organizations, including BBC, CNN and Zoom"
+url = "https://www.helpnetsecurity.com/2026/11/17/optimizely-vulnerability-malicious-javascript/"
+publisher = "Help Net Security"
+date = "2026-11-17"
+
+[[sources]]
+kind = "advisory"
+title = "CVE-2026-132224"
+url = "https://app.opencve.io/cve/CVE-2026-132224"
+publisher = "OpenCVE"
+date = "2026-11-18"

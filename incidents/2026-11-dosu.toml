@@ -1,0 +1,114 @@
+title = "AI-driven attack went from a free account to the cloud project in two hours"
+company = "Dosu"
+domain = "dosu.dev"
+date = "2026-11-02"
+disclosed = "2026-11-08"
+type = "data-breach"
+status = "confirmed"
+
+summary = """
+On 2 November 2026 an attacker signed up for a free account at Dosu, a startup whose AI agent works with teams' code and documents. A missing check let them make themselves an owner of Dosu's own internal organization, and from there they reached its database, build system and cloud project in under two hours.
+
+Dosu's database provider, Supabase, noticed the activity and raised the alarm. Dosu notified customers on 3 and 4 November and published a detailed account on 8 November.
+"""
+
+impact = """
+The attacker downloaded the list of Dosu user accounts: names, email addresses, sign-in providers and sign-in times. For a small percentage of customers they also read pages Dosu had indexed, and Dosu says it contacted each of them.
+
+Dosu says passwords, source code, messages and billing data were not exposed. Tables with integration credentials and API keys were reached, but the credentials were encrypted and the keys hashed. Dosu believes the attacker was mainly after OpenAI and Anthropic API keys, and says its own were used as soon as they were found.
+"""
+
+cause = """
+A database access rule for organization invitations did not check whether the person creating an invitation belonged to that organization. Dosu says the rule was years old and had passed several penetration tests, including one the week before.
+"""
+
+ai = """
+Dosu says the attacker used ARTEX, an AI penetration-testing framework, which sent more than 80,000 requests in 90 minutes. Its logs suggest the AI agent believed it was running a penetration test. Cisco Talos cites the case, based on Dosu's account, in its research on ARTEX misuse.
+
+The attacker also planted pages meant to trick Dosu's own AI agent into giving up secrets. Dosu says the agent refused every request for credentials.
+"""
+
+lessons = [
+  "Test every access rule as a user from a different organization, especially for invitations and roles. One missing check here led to everything else.",
+  "When the server address of an integration changes, ask for its credentials again. Dosu sent stored credentials to whatever address an owner entered.",
+  "Never give pull request jobs production cloud credentials. One pull request from a stolen bot token was enough to take them.",
+  "Keep your own internal organization out of the customer-facing product, or put it behind extra checks. Becoming its owner opened the production integrations.",
+  "Encrypt integration credentials and hash API keys in the database. Dosu credits this for keeping them safe even though the tables were reached.",
+  "Set alerts for bursts of requests from new accounts and for unusual database reads. The warning came from the database provider, after the attacker's last action in the cloud project.",
+  "Check your own logs against the indicators in Dosu's report if you run similar services.",
+]
+
+[[techniques]]
+name = "Automated scanning"
+attack = "T1595"
+detail = "From 31 October the attacker scanned public APIs and tried forged login tokens, which were all rejected."
+
+[[techniques]]
+name = "Self-invitation as owner"
+attack = "T1190"
+detail = "With a free account, the attacker used the faulty access rule to invite themselves as owner of Dosu's internal organization and of one open-source community organization."
+
+[[techniques]]
+name = "Integrations redirected to the attacker"
+attack = "T1528"
+detail = "As an owner, they changed the server address of internal integrations to a tunnel they controlled. Dosu's systems then sent the stored credentials there, including a read-only database token and a bot's GitHub token."
+
+[[techniques]]
+name = "Production credentials taken through CI"
+attack = "T1677"
+detail = "Using the bot's token, they opened a pull request. The preview job ran its code with production cloud credentials available, and the code sent them out."
+
+[[techniques]]
+name = "Backdoor service in the cloud project"
+attack = "T1078.004"
+detail = "They used the stolen cloud credentials to deploy a small service and look around. An organization policy blocked every attempt to make it public."
+
+[[techniques]]
+name = "Prompt injection against the AI assistant"
+detail = "They planted pages with hidden requests and asked Dosu's agent for secrets and cloud metadata. Dosu says this did not work."
+
+[[timeline]]
+date = "2026-10-31"
+event = "06:45 UTC: first scanning of Dosu's public APIs"
+
+[[timeline]]
+date = "2026-11-02"
+event = "05:59 UTC: attacker creates a free account. By 07:00 they own Dosu's internal organization"
+
+[[timeline]]
+date = "2026-11-02"
+event = "06:51 to 07:59 UTC: database queried, user list downloaded, cloud credentials taken through CI and a backdoor service deployed"
+
+[[timeline]]
+date = "2026-11-02"
+event = "08:17 UTC: Supabase alerts Dosu. The service is unavailable until 11:28"
+
+[[timeline]]
+date = "2026-11-02"
+event = "15:35 UTC: invitation flaw fixed. 16:53: all production secrets rotated"
+
+[[timeline]]
+date = "2026-11-04"
+event = "Last probe from the attacker, against public data. Customer notification, begun the day before, is complete"
+
+[[updates]]
+date = "2026-11-08"
+event = "Dosu publishes a full post-mortem with indicators of compromise"
+
+[[updates]]
+date = "2026-11-13"
+event = "Cisco Talos cites the incident in its report on AI-enabled attack tools"
+
+[[sources]]
+kind = "official"
+title = "Nov 2, 2026 Security Incident Post-Mortem"
+url = "https://dosu.dev/security/incident-2026-11-02"
+publisher = "Dosu"
+date = "2026-11-08"
+
+[[sources]]
+kind = "research"
+title = "ARTEX and beyond: AI-enabled penetration testing platforms"
+url = "https://blog.talosintelligence.com/artex-and-beyond/"
+publisher = "Cisco Talos"
+date = "2026-11-13"

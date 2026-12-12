@@ -1,0 +1,131 @@
+title = "Customer data of over six million people stolen and published"
+company = "Odido"
+domain = "odido.nl"
+date = "2026-02-05"
+disclosed = "2026-02-12"
+type = "data-breach"
+status = "confirmed"
+
+summary = """
+The Dutch telecom provider Odido says the criminal group ShinyHunters attacked it on 5 and 6 February 2026 and took customer data. Early reports put the number of people at up to 6.2 million; Odido's own page now says about 6.39 million active and inactive customers of Odido and its Ben brand.
+
+Odido refused to pay a ransom. The group then began publishing the data in daily batches from 26 February.
+"""
+
+impact = """Depending on the person, Odido lists name, address, mobile and customer number, email, bank account number, date of birth, identification details, nationality and gender. It says call data, location data, billing information, ID scans and login passwords were not taken. Notes written by customer service staff were also in the published files, according to NOS."""
+cause = """Odido says the attacker contacted its service team while posing as an IT employee, and describes it as a phishing attack."""
+
+lessons = [
+  "Make service staff end any unexpected call from \"IT\" and ring back on a known internal number before they sign in anywhere or approve anything.",
+  "Limit how many customer records one service account can view or export, and alert on bulk downloads. An Odido executive said the download of millions of records raised no alarm.",
+  "After blocking a hijacked account, check what it read and exported before deciding that nothing was taken. Odido first concluded, wrongly, that no data had been stolen.",
+  "Delete former customers' data on schedule. People who had left up to ten years earlier were told their data was in the breach.",
+  "Treat free-text service notes as sensitive data, with their own access and retention rules.",
+  "Do not rely on a stored code word to verify callers. Odido's was in the stolen data, and it stopped using it.",
+]
+
+[[techniques]]
+name = "Phone call posing as internal IT"
+attack = "T1566.004"
+detail = "A caller pretending to be an Odido IT employee persuaded customer service staff to give access. Police later said the caller spoke Dutch."
+
+[[techniques]]
+name = "Bulk download from the customer contact system"
+attack = "T1213.004"
+detail = "With the hijacked account, the attackers downloaded customer records on 5 February. Odido blocked the account within an hour, which was too late."
+
+[[techniques]]
+name = "Extortion by staged publication"
+attack = "T1657"
+detail = "ShinyHunters demanded more than one million euros. When the deadline passed it published about a million lines a day to increase the pressure."
+
+[[timeline]]
+date = "2026-02-05"
+event = "Attack takes place over two days, according to Odido"
+
+[[timeline]]
+date = "2026-02-12"
+event = "Odido announces the breach"
+
+[[timeline]]
+date = "2026-02-26"
+event = "Ransom deadline passes and ShinyHunters starts publishing data"
+
+[[timeline]]
+date = "2026-02-07"
+event = "ShinyHunters contacts Odido and says it has customer data"
+
+[[updates]]
+date = "2026-03"
+event = "Odido learns from the full published data that business customers were also affected"
+
+[[updates]]
+date = "2026-03-26"
+event = "Two Dutch regulators are reported to be investigating Odido's security and how long it kept customer data"
+
+[[updates]]
+date = "2026-05-13"
+event = "An Odido executive is reported as saying the company learned of the theft from the hackers; a collective lawsuit is also under way"
+
+[[updates]]
+date = "2026-07-09"
+event = "Police say they have strong indications that Dutch criminals were involved"
+
+[[updates]]
+date = "2026-10-28"
+event = "Odido names a new CEO and says the change is not linked to the attack"
+
+[[sources]]
+kind = "official"
+title = "Update over de cyberaanval"
+url = "https://www.odido.nl/veiligheid/cyberaanval"
+publisher = "Odido"
+
+[[sources]]
+kind = "news"
+title = "Dutch mobile phone giant Odido announces data breach"
+url = "https://therecord.media/dutch-telecom-giant-announces-data-breach"
+publisher = "The Record"
+date = "2026-02-12"
+
+[[sources]]
+kind = "news"
+title = "Odido-hackers publiceren opnieuw deel klantgegevens"
+url = "https://nos.nl/artikel/2604172-odido-hackers-publiceren-opnieuw-deel-klantgegevens"
+publisher = "NOS"
+date = "2026-02-27"
+
+[[sources]]
+kind = "news"
+title = "Dutch telco refuses to pay ransom, hackers to publish customer data"
+url = "https://www.techzine.eu/news/security/139130/odido-refuses-to-pay-ransom-hackers-to-publish-customer-data/"
+publisher = "Techzine"
+date = "2026-02-26"
+
+[[sources]]
+kind = "news"
+title = "Hackers tipped off Dutch telco Odido about its own data breach"
+url = "https://www.techzine.eu/news/security/141288/hackers-tipped-off-dutch-telco-odido-about-its-own-data-breach/"
+publisher = "Techzine"
+date = "2026-05-13"
+
+[[sources]]
+kind = "news"
+title = "Oidido under investigation for keeping customer data for too long"
+url = "https://nltimes.nl/2026/03/26/oidido-investigation-keeping-customer-data-long"
+publisher = "NL Times"
+date = "2026-03-26"
+
+[[sources]]
+kind = "news"
+title = "Voice of fake IT employee links Dutch criminals to Odido hack"
+url = "https://nltimes.nl/2026/07/09/voice-fake-employee-links-dutch-criminals-odido-hack"
+publisher = "NL Times"
+date = "2026-07-09"
+
+[[sources]]
+kind = "news"
+title = "Dutch telecoms firm Odido, hit by February cyberattack, names new CEO"
+url = "https://live.euronext.com/en/financial-news/dutch-telecoms-firm-odido-hit-february-cyberattack-names-new-ceo"
+publisher = "Reuters via Euronext"
+date = "2026-10-28"

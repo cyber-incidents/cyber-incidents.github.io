@@ -1,0 +1,122 @@
+title = "Malicious npm releases used AI tools to hunt for secrets"
+company = "Nx"
+domain = "nx.dev"
+date = "2025-08-26"
+disclosed = "2025-08-27"
+type = "supply-chain"
+status = "confirmed"
+cves = ["CVE-2025-10894"]
+
+summary = """
+An attacker stole the npm publishing token for Nx, a widely used JavaScript build tool, and released malicious versions of the main package and several plugins on 26 August 2025. An install script collected credentials and posted them to a public repository, with a name containing s1ngularity-repository, in the victim's own GitHub account. npm removed the bad versions of the main package about four hours after the first was published. Some people were hit without using Nx directly, because the Nx Console editor extension installed the latest version.
+"""
+
+impact = """Wiz counted more than 1,000 valid GitHub tokens, dozens of cloud credentials and npm tokens, and roughly 20,000 other files among the leaked data. In a second phase, the attackers used stolen GitHub tokens to make private repositories public; Wiz put this at more than 5,500 repositories belonging to over 400 users or organizations. The malware also changed shell startup files so that opening a terminal tried to shut the computer down."""
+cause = """A GitHub workflow that checked pull request titles ran text from those titles as code, with elevated permissions. The attacker used it to trigger the project's publishing workflow with a malicious commit that sent the npm token to an outside address. The flaw had been reported publicly on X and reverted on the main branch days earlier, but an outdated branch still contained it."""
+ai = """The malware looked for the Claude, Gemini and Amazon Q command-line tools on the victim's machine and told them to search the file system for wallets, keys and other credential files. It ran them with flags that skip permission prompts. StepSecurity called this the first documented case of malware using developer AI tools this way. Wiz saw it succeed in hundreds of cases, though the AI providers' safeguards sometimes blocked it."""
+
+lessons = [
+  "Turn off install scripts by default in CI and on developer machines, and allow them only for packages that need them.",
+  "Never insert pull request titles or other outside text into workflow commands. Avoid pull_request_target unless you understand the permissions it grants.",
+  "Set default GitHub workflow permissions to read-only. Older repositories may still have read and write.",
+  "Fix a vulnerable workflow on every branch. Removing it from the main branch was not enough here.",
+  "Publish with short-lived trusted publishing and a manual approval, not a stored npm token. Nx made this change.",
+  "Do not leave tokens and keys in plain text files on developer machines. Anything that runs there, including an AI assistant started by malware, can read them.",
+  "Give CI roles in your cloud account only what they need. One victim's overly broad role let attackers go from a stolen GitHub token to full AWS admin rights.",
+]
+
+[[techniques]]
+name = "Code injection through a pull request title"
+attack = "T1677"
+detail = "The title-checking workflow ran the title as part of a shell command, with a token that could write to the repository."
+
+[[techniques]]
+name = "Triggering the publishing workflow"
+attack = "T1528"
+detail = "The attacker used that access to start the publishing workflow with altered code, which sent the npm token to an outside address."
+
+[[techniques]]
+name = "Malicious npm releases"
+attack = "T1195.001"
+detail = "Using the token, the attacker published infected versions directly to npm. They lacked the usual provenance record, which did not stop people installing them."
+
+[[techniques]]
+name = "AI tools used for searching"
+attack = "T1083"
+detail = "An install script asked installed AI assistants to list files likely to hold wallets, keys and credentials."
+
+[[techniques]]
+name = "Exfiltration through the victim's GitHub"
+attack = "T1567.001"
+detail = "Stolen data was encoded and uploaded to a new public repository in the victim's own account, which looks like normal developer traffic."
+
+[[techniques]]
+name = "Disrupting the machine"
+attack = "T1529"
+detail = "Shell startup files were edited so that opening a terminal would try to shut the computer down."
+
+[[timeline]]
+date = "2025-08-21"
+event = "The vulnerable workflow is merged and is reported on X the same day"
+
+[[timeline]]
+date = "2025-08-24"
+event = "An attacker uses the flaw and probably obtains the npm token"
+
+[[timeline]]
+date = "2025-08-26"
+event = "Malicious versions are published from 22:32 UTC; npm removes the main package's bad versions at 02:44 UTC the next day"
+
+[[timeline]]
+date = "2025-08-28"
+event = "Second phase begins, making private repositories public"
+
+[[timeline]]
+date = "2025-09-05"
+event = "Nx publishes its postmortem"
+
+[[updates]]
+date = "2026-03-11"
+event = "The Hacker News reports on a Google finding that a group tracked as UNC6426 used credentials stolen here to gain AWS administrator access at one victim within 72 hours, then deleted production systems"
+
+[[sources]]
+kind = "official"
+title = "S1ngularity - What Happened, How We Responded, What We Learned"
+url = "https://nx.dev/blog/s1ngularity-postmortem"
+publisher = "Nx"
+date = "2025-09-05"
+
+[[sources]]
+kind = "advisory"
+title = "Malicious versions of Nx and some supporting plugins were published (GHSA-cxm3-wv7p-598c)"
+url = "https://github.com/nrwl/nx/security/advisories/GHSA-cxm3-wv7p-598c"
+publisher = "Nx"
+date = "2025-08-27"
+
+[[sources]]
+kind = "research"
+title = "s1ngularity: Popular Nx Build System Package Compromised with Data-Stealing Malware"
+url = "https://www.stepsecurity.io/blog/supply-chain-security-alert-popular-nx-build-system-package-compromised-with-data-stealing-malware"
+publisher = "StepSecurity"
+date = "2025-08-27"
+
+[[sources]]
+kind = "research"
+title = "s1ngularity: supply chain attack leaks secrets on GitHub: everything you need to know"
+url = "https://www.wiz.io/blog/s1ngularity-supply-chain-attack"
+publisher = "Wiz"
+date = "2025-08-27"
+
+[[sources]]
+kind = "tweet"
+title = "Post reporting the injection flaw in the workflow, as linked from the advisory"
+url = "https://x.com/adnanthekhan/status/1958722939534417989"
+publisher = "@adnanthekhan"
+date = "2025-08-21"
+
+[[sources]]
+kind = "news"
+title = "UNC6426 Exploits nx npm Supply-Chain Attack to Gain AWS Admin Access in 72 Hours"
+url = "https://thehackernews.com/2026/03/unc6426-exploits-nx-npm-supply-chain.html"
+publisher = "The Hacker News"
+date = "2026-03-11"

@@ -1,0 +1,122 @@
+title = "Four weeks of access to internal systems, with customer records copied"
+company = "PingCAP"
+domain = "pingcap.com"
+date = "2026-09-09"
+disclosed = "2026-10-19"
+type = "data-breach"
+status = "confirmed"
+
+summary = """
+PingCAP, the company behind the TiDB database, said someone had access to its internal systems from 9 September to 7 October 2026 and copied source code and customer-related records. It became aware of the intrusion on 7 October and published a report on 19 October.
+
+PingCAP and the security firm it hired, NebuSec, say they found no evidence that data stored in customers' TiDB databases was accessed. A group calling itself FulcrumSec claims a larger theft, which has not been verified.
+"""
+
+impact = """The copied records include user names, email addresses, SQL editor text, customer contacts, contracts and billing data, plus encrypted TiDB Cloud API keys. PingCAP says the encryption key was not exposed. Credentials that customers shared in support tickets were also exposed, and NebuSec says the attacker used AWS keys from tickets to reach storage holding customers' diagnostic data.
+
+FulcrumSec claims it took 10.6 TB and holds more than 115,000 API keys in plain text, which conflicts with PingCAP's account."""
+cause = """NebuSec says the attacker started with a compromised GitHub account, then used keys and tokens found in private repositories to reach Google Cloud and Jira. How the GitHub account was compromised has not been disclosed."""
+
+lessons = [
+  "Scan the full Git history and Terraform state for secrets, and rotate what you find. Removing a key from the latest commit is not enough.",
+  "Replace long-lived service account keys with short-lived credentials, and give each account an owner and only the access it needs.",
+  "Block or automatically redact credentials in support tickets, and delete the ones customers send anyway.",
+  "Alert on large exports and turn on storage access logs. The bulk exports here ran about two weeks before the company became aware.",
+  "Remove broad permissions between cloud projects, so one stolen account cannot reach analytics, storage and support data together.",
+  "TiDB Cloud customers should replace management API keys and rotate anything they ever shared with support.",
+]
+
+[[techniques]]
+name = "Compromised GitHub account"
+attack = "T1078.004"
+detail = "The attacker used a hijacked GitHub account to read private repositories. How it was hijacked has not been disclosed."
+
+[[techniques]]
+name = "Secrets in code and Terraform state"
+attack = "T1552.001"
+detail = "Keys and tokens found in repositories and Terraform state files opened Google Cloud, Jira and an internal messaging tool."
+
+[[techniques]]
+name = "Customer credentials in support tickets"
+attack = "T1552.008"
+detail = "The attacker collected credentials that customers had pasted into Jira tickets, including AWS keys that reached storage holding customers' diagnostic data."
+
+[[techniques]]
+name = "Bulk export of analytics tables"
+detail = "Stolen service accounts exported internal BigQuery tables into cloud storage on 23 and 24 September. Cremit, citing the investigation, counts 6,458 tables."
+
+[[techniques]]
+name = "Download from cloud storage"
+attack = "T1530"
+detail = "The exported files were downloaded in early October with rclone, a common file copying tool."
+
+[[techniques]]
+name = "Extortion"
+detail = "FulcrumSec claimed the theft and published what it said was a first part of the data. Its figures are unverified."
+
+[[timeline]]
+date = "2026-09-09"
+event = "Unauthorized access begins"
+
+[[timeline]]
+date = "2026-09-23"
+event = "Internal database tables are exported in bulk over two days"
+
+[[timeline]]
+date = "2026-10-07"
+event = "PingCAP becomes aware and starts disabling credentials"
+
+[[timeline]]
+date = "2026-10-19"
+event = "PingCAP publishes its incident report"
+
+[[timeline]]
+date = "2026-10-02"
+event = "Exported files are downloaded over several days"
+
+[[timeline]]
+date = "2026-10-14"
+event = "All identified compromised credentials are invalidated and four vulnerabilities are fixed"
+
+[[updates]]
+date = "2026-10-21"
+event = "NebuSec publishes its investigation, tracing the start to a GitHub account"
+
+[[updates]]
+date = "2026-10-23"
+event = "PingCAP's CEO apologizes and says affected customers will be contacted directly"
+
+[[sources]]
+kind = "official"
+title = "Security Incident Report: Unauthorized Access to PingCAP"
+url = "https://www.pingcap.com/trust-hub/security/security-update-october-2026/"
+publisher = "PingCAP"
+date = "2026-10-19"
+
+[[sources]]
+kind = "official"
+title = "A Note from Our CEO on the PingCAP Security Incident"
+url = "https://www.pingcap.com/trust-hub/security/ceo-note-october-2026/"
+publisher = "PingCAP"
+date = "2026-10-23"
+
+[[sources]]
+kind = "research"
+title = "Investigating the PingCAP Security Incident: Credential Exposure and Cloud Data Collection"
+url = "https://nebusec.ai/research/pingcap-security-incident/"
+publisher = "NebuSec"
+date = "2026-10-21"
+
+[[sources]]
+kind = "research"
+title = "The PingCAP Breach Reached the AWS Keys Customers Left in Support Tickets"
+url = "https://www.cremit.io/blog/pingcap-tidb-cloud-breach-support-ticket-credentials"
+publisher = "Cremit"
+date = "2026-11-09"
+
+[[sources]]
+kind = "news"
+title = "PingCAP Breach Exposes Customer Records and Source Code"
+url = "https://www.infoq.com/news/2026/10/pingcap-cloud-data-breach/"
+publisher = "InfoQ"
+date = "2026-10-25"

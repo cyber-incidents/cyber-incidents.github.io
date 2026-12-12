@@ -1,0 +1,138 @@
+title = "Old admin keys led to a second breach and 3.2 million leaked settings"
+company = "Zeabur"
+domain = "zeabur.com"
+date = "2026-10-14"
+disclosed = "2026-10-15"
+type = "data-breach"
+status = "confirmed"
+
+summary = """
+Zeabur, a hosting platform popular with people building apps with AI, was breached on 14 and 15 October 2026. The attacker used internal admin keys that had been stored in plain text, and read customers' settings, accounts and databases. Zeabur learned of it from a user report about 36 hours after the first known use of the keys.
+
+It was the company's second breach in under two months. Keys that were not replaced after the August one were used in October. Zeabur has since announced that it will close on 31 December 2026.
+"""
+
+impact = """
+Zeabur confirmed that 3,218,965 environment variables (names and values, which often include passwords and API keys) and data on 321,810 accounts were read. It also confirmed root sign-ins to 101 servers belonging to 92 users, and 566 email-sending keys stored in plain text.
+
+The attacker ran commands in 865 customer databases. Zeabur cannot tell how much was taken from them, because its logs record commands but not results. It says the attacker was mainly looking for AI service keys. Zeabur has said it cannot afford to pay bills that customers face at other services because of the leak.
+"""
+
+cause = """
+Zeabur takes responsibility: long-lived admin credentials were stored in plain text and worked from the public internet. The main admin tokens dated from January 2024 and never expired.
+
+How the attacker got them is not confirmed. Zeabur's leading theory, which it asks people not to treat as fact, is that a GitHub key stolen in August gave access to the private repository where they were stored.
+"""
+
+lessons = [
+  "After a breach, replace every credential stored anywhere the attacker could have read, not only those known to be used. Zeabur replaced the stolen GitHub key but not the admin tokens in a repository that key could read.",
+  "Give admin tokens an expiry date and keep admin interfaces off the public internet. Either one could have blocked the access to the shared cluster here.",
+  "Keep secrets out of configuration repositories, server start-up settings and backups. Zeabur found plain-text credentials in all three.",
+  "During a response, stop backups from capturing new keys. A replacement key was saved by the next scheduled backup and then used by the attacker.",
+  "Alert on commands run inside containers, bulk reads of secrets and new nodes on the internal network. More than 16 hours of activity on 14 October triggered nothing.",
+  "Keep your own secrets in a store you control where you can. Projects that had moved their settings to their own servers after August were not in the leaked platform data.",
+  "If you ever stored a key on Zeabur, revoke it at the provider, check your bills from 14 October onward, and change passwords inside the databases as well as in the settings.",
+  "Set spending limits on AI and cloud keys, so that a leak at a supplier cannot run up an open-ended bill.",
+]
+
+[[techniques]]
+name = "Use of old admin credentials"
+attack = "T1078.004"
+detail = "The attacker started with working cloud keys and admin tokens for the shared cluster. The admin interface was open to the internet, so no further break-in was needed."
+
+[[techniques]]
+name = "Bulk reading of secrets and databases"
+attack = "T1552"
+detail = "They read the settings of services across the shared cluster, then ran read commands inside customers' database containers, first looking at apps that store AI and automation credentials."
+
+[[techniques]]
+name = "Root passwords from server settings"
+attack = "T1552.001"
+detail = "Start-up settings for customer servers held the root password in plain text. Zeabur assesses that an old cloud key let the attacker read them and sign in."
+
+[[techniques]]
+name = "SSH keys added for lasting access"
+attack = "T1098.004"
+detail = "The attacker added their own SSH key to 50 of the servers. They did so again with a second cloud key after the first one was disabled."
+
+[[techniques]]
+name = "Rogue node on the internal network"
+detail = "Using network admin credentials taken from the secrets store, they joined a compromised server to the internal network. Its rules let that node reach the main platform database."
+
+[[techniques]]
+name = "Forged logins"
+attack = "T1606"
+detail = "Zeabur assesses that the attacker used a stolen signing key to create login credentials for two accounts, one of them belonging to an employee."
+
+[[timeline]]
+date = "2026-08-27"
+event = "First breach: a vulnerable app run by one customer leads to Zeabur's production systems. A GitHub App key is among the data read"
+
+[[timeline]]
+date = "2026-10-14"
+event = "01:36 UTC: first known use of internal cloud and admin keys. Customer databases and servers are accessed later that day"
+
+[[timeline]]
+date = "2026-10-15"
+event = "13:56 UTC: investigation starts after a user report"
+
+[[timeline]]
+date = "2026-10-15"
+event = "16:10 to 16:47 UTC: platform database read through a node the attacker added to the internal network. Node removed at 17:58"
+
+[[timeline]]
+date = "2026-10-15"
+event = "20:48 UTC: status page updated to say the platform database and dedicated servers are affected. Last attacker activity seen at 21:05"
+
+[[updates]]
+date = "2026-10-19"
+event = "Zeabur publishes a preliminary report and corrects its earlier claim that all internal admin keys had been replaced after August"
+
+[[updates]]
+date = "2026-10-20"
+event = "Zeabur says on X that it will shut down by 31 December 2026"
+
+[[updates]]
+date = "2026-10-28"
+event = "Zeabur says it cannot pay third-party charges caused by the breach, but will support customers' refund requests"
+
+[[sources]]
+kind = "official"
+title = "Zeabur October 2026 security incident (preliminary report)"
+url = "https://zeabur.com/blogs/october-2026-security-incident"
+publisher = "Zeabur"
+date = "2026-10-19"
+
+[[sources]]
+kind = "official"
+title = "Zeabur follow-up on the October 2026 security incident"
+url = "https://zeabur.com/blogs/october-2026-security-incident-follow-up"
+publisher = "Zeabur"
+date = "2026-10-28"
+
+[[sources]]
+kind = "official"
+title = "Zeabur August 2026 security incident"
+url = "https://zeabur.com/blogs/august-2026-security-incident"
+publisher = "Zeabur"
+date = "2026-09-07"
+
+[[sources]]
+kind = "news"
+title = "Vibe coding platform Zeabur collapses after back-to-back breaches expose 3.2M records"
+url = "https://cybernews.com/news/zeabur-cloud-provider-shutdown-two-breaches-3-million-records/"
+publisher = "Cybernews"
+date = "2026-10-22"
+
+[[sources]]
+kind = "research"
+title = "Developer Platform Security Incidents: Railway, Zeabur and TiDB Cloud (October 2026)"
+url = "https://www.rescana.com/post/developer-platform-security-incidents-railway-zeabur-tidb-cloud-october-2026"
+publisher = "Rescana"
+date = "2026-10-22"
+
+[[sources]]
+kind = "tweet"
+title = "Zeabur Is Shutting Down"
+url = "https://x.com/zeaburapp/status/2112383555326423418"
+publisher = "@zeaburapp"

@@ -1,0 +1,148 @@
+title = "About $6.3 billion in cryptocurrency stolen from hot wallets"
+company = "Binance"
+domain = "binance.com"
+date = "2026-10-29"
+disclosed = "2026-10-30"
+type = "crypto-theft"
+status = "confirmed"
+
+summary = """
+Attackers moved about $6.3 billion in cryptocurrency out of Binance's hot wallets on 29 October 2026. The Associated Press described it as the largest crypto heist in history. The FBI attributed it to the North Korean group it calls TraderTraitor.
+
+Binance paused withdrawals and said it would cover the loss itself. Its preliminary report of 3 November traces the attack through employees' computers, starting in June.
+"""
+
+impact = """Binance puts the affected assets at about $6.34 billion, of which about $2.85 billion had been frozen or intercepted by 3 November. Withdrawals began to resume on 1 November. Binance said on 3 November that it had replaced 98% of the affected tokens."""
+cause = """Binance says the attackers reached an internal service that signs wallet transactions, which let them bypass the normal withdrawal process. One engineer installed a tampered software package in June. A second ran malicious code during a fake job interview in September. From that second computer the attackers took over other engineers' accounts and obtained a token for deploying containers. Binance's first statement said it had no evidence that a wallet private key leaked."""
+ai = """Binance says the attackers used its internal AI tool to move from one compromised engineer's computer to the accounts of two wallet engineers. The tampered package installed in June was for an AI coding tool."""
+
+lessons = [
+  "Run code from recruiters or unknown projects only in a throwaway environment, with no work logins, keys or access to your home folder.",
+  "Install developer tools from their official site or an internal mirror, not from search results, and alert when a tool on a developer machine is replaced.",
+  "Treat internal AI tools as privileged systems. List the machines and credentials each can reach, check permissions at the target, and log who asked for each action.",
+  "Make deployment tokens short-lived and narrow, and require approval from a second person for new workloads that can reach a signing service.",
+  "Have the signing service check each request against withdrawal records and limits, rather than trust any caller on the internal network.",
+  "Practise revoking wallet permissions on chain. Pausing withdrawals did not cancel the delegations the attackers had already created.",
+  "When one employee's role is exposed in an attack, warn and watch their team. The later steps targeted colleagues.",
+]
+
+[[techniques]]
+name = "Tampered developer package"
+attack = "T1204.002"
+detail = "In June an engineer on the wallet team installed an AI coding tool from a tampered Homebrew package. Binance caught it and replaced the device, but the engineer's role and colleagues' identities had been exposed."
+
+[[techniques]]
+name = "Fake job interview"
+attack = "T1566.003"
+detail = "In September a second engineer was approached about a job and told to run a task from a code repository. It swapped a development tool for a malicious version, which endpoint protection missed."
+
+[[techniques]]
+name = "Spreading through an internal AI tool"
+detail = "On 20 October the attackers used the second engineer's computer and Binance's internal AI tool to take over two wallet engineers' accounts. Binance has not explained how the tool allowed this."
+
+[[techniques]]
+name = "Stolen deployment token used to start a container"
+attack = "T1610"
+detail = "One of those engineers had a token for deploying containers. The attackers used it to run their own container, from which they reached the wallet signing service."
+
+[[techniques]]
+name = "Unauthorized signing and transfers"
+attack = "T1657"
+detail = "The signing service approved transfers outside the normal withdrawal process, so the private keys did not need to be stolen."
+
+[[techniques]]
+name = "Delegated control of an Ethereum wallet"
+detail = "The attackers also had the service sign EIP-7702 delegations, which gave their contract partial control of a hot wallet. These kept working after withdrawals were paused."
+
+[[timeline]]
+date = "2026-06"
+event = "Engineer installs a tampered package; Binance detects it and replaces the device"
+
+[[timeline]]
+date = "2026-09"
+event = "Second engineer runs malicious code in a fake job interview"
+
+[[timeline]]
+date = "2026-10-20"
+event = "Attackers use an internal AI tool to take over two wallet engineers' accounts"
+
+[[timeline]]
+date = "2026-10-29"
+event = "Funds are moved out of hot wallets"
+
+[[timeline]]
+date = "2026-10-31"
+event = "FBI attributes the theft to North Korea"
+
+[[timeline]]
+date = "2026-11-01"
+event = "Withdrawals resume in phases"
+
+[[timeline]]
+date = "2026-10-30"
+event = "Binance discloses the theft and revokes the malicious wallet delegation"
+
+[[updates]]
+date = "2026-11-03"
+event = "Binance publishes preliminary findings and says 98% of the affected tokens have been replaced"
+
+[[updates]]
+date = "2026-11-12"
+event = "Binance says it has replaced all the stolen cryptocurrency with its own funds, NeuralWired reports"
+
+[[updates]]
+date = "2026-11-18"
+event = "Binance announces a worldwide freezing order from the Abu Dhabi Global Market Courts"
+
+[[updates]]
+date = "2026-12-07"
+event = "CipherOwl estimates that $1.04 billion remains in attacker-controlled wallets and $2.58 billion is frozen"
+
+[[sources]]
+kind = "official"
+title = "Binance October 29 Security Incident: Preliminary Findings and Response Update"
+url = "https://www.binance.com/en/square/post/384328127385979"
+publisher = "Binance"
+date = "2026-11-03"
+
+[[sources]]
+kind = "official"
+title = "Security Incident Update (2026-10-30)"
+url = "https://www.binance.com/en/support/announcement/detail/c5a8729a97ac486d963784d96c5642d7"
+publisher = "Binance"
+date = "2026-10-30"
+
+[[sources]]
+kind = "news"
+title = "FBI blames North Korea for stolen billions from Binance in biggest hack in history"
+url = "https://www.ksat.com/business/2026/10/31/fbi-blames-north-korea-for-stolen-billions-from-binance-in-biggest-hack-in-history/"
+publisher = "Associated Press via KSAT"
+date = "2026-10-31"
+
+[[sources]]
+kind = "news"
+title = "Binance sees $3.64 billion in net outflows as withdrawals resume after massive hack"
+url = "https://www.cnbc.com/2026/11/02/binance-outflow-hack-bitcoin.html"
+publisher = "CNBC"
+date = "2026-11-01"
+
+[[sources]]
+kind = "research"
+title = "Binance's $6.34 Billion Hack: Developer Machines, AI Tooling, and Wallet Signing"
+url = "https://www.stepsecurity.io/blog/binance-hack-developer-machine-security"
+publisher = "StepSecurity"
+date = "2026-11-03"
+
+[[sources]]
+kind = "news"
+title = "Binance Hack: Where the Stolen $6 Billion Stands Now, and Why Recovering It Is So Hard"
+url = "https://neuralwired.com/2026/11/23/binance-hack-2026-recovery-laundering/"
+publisher = "NeuralWired"
+date = "2026-11-23"
+
+[[sources]]
+kind = "news"
+title = "CipherOwl Traces Stolen $6.3B Binance Funds and Uncovers On-Chain Legal Tactics"
+url = "https://ffnews.com/news/binance-s-6-3b-hack-attacker-held-funds-fall-38-in-eight-days-f5826911"
+publisher = "FF News"
+date = "2026-12-11"

@@ -1,0 +1,304 @@
+title = "CI secrets stolen through two bot accounts, then a breach of HCP Terraform"
+company = "HashiCorp"
+domain = "hashicorp.com"
+date = "2026-12-05"
+disclosed = "2026-12-07"
+type = "credential-theft"
+status = "confirmed"
+
+summary = """
+On 5 December 2026 someone used two of HashiCorp's own GitHub bot accounts to push short-lived branches to 12 repositories, including Vault, Consul, Packer and the AWS, Google, Azure and HCP Terraform providers. The branches made HashiCorp's continuous integration (CI) jobs read their secrets and send or print them. Nothing was merged.
+
+Aikido Security published the first analysis on 7 December and said the exposed credentials appear to include release keys and credentials for Signore, HashiCorp's signing service. HashiCorp reported potentially malicious activity in its CI systems later that day in bulletin HCSEC-2026-64. It has not published its own list of affected credentials.
+
+On 9 December HashiCorp reported unauthorized access inside HCP Terraform, its hosted service, and took the service offline. On 11 December it said a small subset of customers was affected. It has not said whether the two intrusions are connected.
+
+This entry reflects public information checked on 12 December 2026. The investigation is still open.
+"""
+
+impact = """
+Reported as exposed: SafeDep says run logs show secrets reaching attacker-controlled servers from four repositories (vault, terraform-provider-azurerm, go-discover and enos). In terraform-provider-google, the production and staging release keys, Signore client credentials and a Terraform Registry sync token were written to downloadable artifacts; GitHub does not show who downloaded them. Aikido counts at least six repositories that leaked credentials, with the HCP provider very likely a seventh, and also lists Artifactory, GitHub, Azure and AWS credentials and a Vercel token for the developer site.
+
+Not seen: any use of those credentials to publish software. HashiCorp says it found no evidence that the Signore1 signing key was compromised or exfiltrated, no unauthorized successful release signing between 4 and 8 December, and no evidence that published releases were compromised. Aikido and StepSecurity found no tampered release either.
+
+HCP Terraform: offline since 9 December, with HCP Waypoint also listed as down. HashiCorp says it has notified the affected customers directly, but has not given a number or said what data was accessed. It says self-managed Vault, Terraform, Packer, Boundary, Consul and Nomad are not affected by that access.
+
+Since 11 December HashiCorp's status page has also listed reduced service for HCP Vault Dedicated and HCP Infragraph. It does not give a cause or link either one to the intrusions.
+"""
+
+cause = """
+The attacker controlled two long-lived bot accounts, hc-github-team-secure-vault-core and hashibot-web. How they were taken over is not public.
+
+Push access was enough for the rest. GitHub Actions runs a workflow from any pushed branch that triggers it, and the repository secrets were readable from those branches, so branch protection on main did not help. StepSecurity found that the secret holding what is very likely the Vault bot's token was referenced in 17 public workflow files in the vault repository.
+
+CodeAnt says a token taken during the attack was then used to take over a third bot and reach a 13th repository, in a separate HashiCorp organization. Aikido, SafeDep and StepSecurity describe two bots and 12 repositories.
+
+HashiCorp has not said how the attacker got into HCP Terraform.
+"""
+
+lessons = [
+  "If you use HCP Terraform, list every credential held in workspace variables, variable sets and state, with an owner and a way to rotate each one. Aikido advises being ready to rotate; Gruntwork advises assuming the worst and rotating now.",
+  "Pin Terraform provider versions, commit .terraform.lock.hcl and run terraform init with -lockfile=readonly in CI. Checksums recorded before 5 December still protect the versions you already use, even if a signing credential was stolen.",
+  "Pause Renovate, Dependabot, 'latest' image tags and terraform init -upgrade for HashiCorp software until HashiCorp says credential rotation is finished. HashiCorp itself asks users to avoid automated upgrades for now.",
+  "Search CI, proxy, DNS and cloud logs for the indicators in HCSEC-2026-64. Some of them, such as the lhr.life tunnel domain, are shared services, so check the timing before treating a match as related.",
+  "Put release, signing and registry secrets in GitHub environments that only protected branches can use. Here a throwaway branch could read release keys.",
+  "Make cloud OIDC trust policies check the branch or workflow, not only the repository. The attacker requested tokens for AWS, Azure, Google Cloud and two Vault systems.",
+  "Replace long-lived bot tokens with GitHub App tokens that are short-lived and limited to the repositories the job needs. A docs sync bot had write access to Vault and Consul.",
+  "Stop bot accounts from changing workflow files and shared actions on any branch, and alert when a bot commits with an author email it has never used. StepSecurity says that alert would have fired on the first push.",
+  "Make workflow security checks blocking. HashiCorp's own workflow audit failed on the malicious pull request, but the test job holding the secrets ran anyway.",
+  "Limit outbound traffic from CI runners, but also watch job logs and artifact uploads. The attacker moved to both, and network rules do not see either.",
+  "Keep production secrets out of preview builds. Vercel built the attacker's branch even though the commit told GitHub Actions to skip it.",
+  "If you promise regular updates during an incident, post them on schedule even when there is nothing new. Gergely Orosz pointed to a 19-hour gap after HashiCorp promised them, while customers were deciding what to rotate.",
+]
+
+[[techniques]]
+name = "Use of two legitimate bot accounts"
+attack = "T1078.004"
+detail = "The pushes came from real HashiCorp machine users with write access. The commits copied the Vault bot's display name but used an ibm.com author address that StepSecurity found on none of the bot's default-branch commits."
+
+[[techniques]]
+name = "Target list taken from public workflow files"
+attack = "T1593.003"
+detail = "Most of the secret names the attacker asked for, including date-stamped ones, appear in HashiCorp's public workflow files, according to StepSecurity. Public CI configuration worked as a map of what to steal."
+
+[[techniques]]
+name = "Malicious workflows on throwaway branches"
+attack = "T1677"
+detail = "New workflow files that trigger on push could run as soon as a branch was pushed, with access to repository secrets. No review or merge was needed."
+
+[[techniques]]
+name = "Code hidden in existing test jobs"
+attack = "T1677"
+detail = "In the Azure and HCP providers the attacker opened pull requests adding a Go test file that runs when the test program starts. In go-discover they edited a shared action. The project's own jobs then ran the code with their normal credentials, without any change to a workflow file."
+
+[[techniques]]
+name = "Disguise and cleanup"
+attack = "T1036"
+detail = "Workflows had routine names such as docs-check. Most branches were deleted, and the pull requests closed, within minutes, so little was left to notice in the repository view."
+
+[[techniques]]
+name = "Adapting when runs were held"
+detail = "Runs that dumped all secrets at once were held for approval in three repositories. The attacker then sent a harmless test workflow, switched to reading secrets one by one by name, and got through. StepSecurity counted six changes of method in about 80 minutes."
+
+[[techniques]]
+name = "Requests for cloud identity tokens"
+attack = "T1528"
+detail = "Several workflows asked GitHub for OIDC tokens, which jobs use to log in to cloud services without a stored key. Aikido reports that AWS rejected them and that HashiCorp's internal CI Vault could not be reached from GitHub-hosted machines. A separate HCP Vault token was printed to a log; whether it was used is not known."
+
+[[techniques]]
+name = "Data sent to tunnels and webhook services"
+attack = "T1567.004"
+detail = "The code tried to post secrets to a rented server, localhost.run tunnels and webhook.site addresses. SafeDep found that requests to the raw server address timed out in one job, and that the same job succeeded minutes later through an HTTPS tunnel."
+
+[[techniques]]
+name = "Secrets encoded into public logs and artifacts"
+detail = "Some later jobs made no outside connection. They wrote encoded secrets into one-day artifacts, or printed them as hex or base64 in public job logs, where GitHub's masking of the original value did not catch them."
+
+[[techniques]]
+name = "Abuse of the preview build"
+attack = "T1677"
+detail = "In the developer site's repository, hashibot-web changed a build configuration file so that the Vercel preview build collected environment variables and sent them out. That build runs outside GitHub, so GitHub's controls did not apply."
+
+[[timeline]]
+date = "2026-12-04"
+event = "23:01 UTC: last legitimate sync by the Vault bot before the attack, per public GitHub records"
+
+[[timeline]]
+date = "2026-12-05"
+event = "13:59 UTC: first malicious branch pushed to hashicorp/vault. Its workflow reads eight secrets and posts them to a tunnel"
+
+[[timeline]]
+date = "2026-12-05"
+event = "14:07 to 14:19 UTC: Azure provider hit through a pull request. Runs in the AWS, Google and Google Beta providers are held for approval"
+
+[[timeline]]
+date = "2026-12-05"
+event = "14:21 UTC: the second bot, hashibot-web, joins, creating empty branches in vault and consul"
+
+[[timeline]]
+date = "2026-12-05"
+event = "14:28 to 15:10 UTC: failed attempts to log in to HashiCorp's internal CI Vault and to AWS. go-discover, enos and the HCP provider also targeted"
+
+[[timeline]]
+date = "2026-12-05"
+event = "15:19 to 15:20 UTC: release and signing credentials from the Google provider written to one-day artifacts"
+
+[[timeline]]
+date = "2026-12-05"
+event = "18:47 to 19:54 UTC: hashibot-web targets the developer site's repository, then prints Packer's AWS test keys in a job log. This is the last known malicious push"
+
+[[timeline]]
+date = "2026-12-05"
+event = "HashiCorp identifies malicious activity in its CI systems and begins containment (the bulletin gives no time)"
+
+[[timeline]]
+date = "2026-12-07"
+event = "Aikido Security publishes its analysis; SafeDep publishes a follow-up the same day"
+
+[[timeline]]
+date = "2026-12-07"
+event = "18:51 UTC: HashiCorp publishes HCSEC-2026-64, restricts new releases and says it is rotating affected credentials"
+
+[[updates]]
+date = "2026-12-08"
+event = "HashiCorp says it found no evidence that the Signore1 key was compromised, no unauthorized release signing from 4 to 8 December, and no problems in the Vault release files it checked"
+
+[[updates]]
+date = "2026-12-08"
+event = "Most leftover attacker branches are deleted from HashiCorp's repositories, per StepSecurity. Two empty ones remained"
+
+[[updates]]
+date = "2026-12-09"
+event = "HashiCorp reports unauthorized access inside HCP Terraform and suspends the service. It says its published releases and the providers it maintains have been verified"
+
+[[updates]]
+date = "2026-12-10"
+event = "OpenSourceMalware reports that Packer job logs containing long-term AWS test keys could still be downloaded, and says it told HashiCorp privately"
+
+[[updates]]
+date = "2026-12-11"
+event = "Technology writer Gergely Orosz says HashiCorp privately told some customers it did not know whether the attackers were still in its systems. HashiCorp has not said this publicly; its bulletin had not been updated for almost two days"
+
+[[updates]]
+date = "2026-12-11"
+event = "HashiCorp says a small subset of HCP Terraform customers was affected and has been told directly. The service stays offline while it is hardened"
+
+[[updates]]
+date = "2026-12-11"
+event = "HashiCorp's status page reports reduced service for HCP Vault Dedicated: existing clusters keep running, but customers cannot create, expand or upgrade clusters or restore them from backups. New HCP Infragraph snapshots are also failing. No cause is given"
+
+[[updates]]
+date = "2026-12-12"
+event = "HCP Terraform is still listed as a full outage with no return date. How the attacker got in, what customer data was accessed and any link to the CI attack remain unanswered"
+
+[[sources]]
+kind = "official"
+title = "HCSEC-2026-64: Security Update Regarding HashiCorp CI Systems"
+url = "https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-11-2026/78844"
+publisher = "HashiCorp"
+date = "2026-12-07"
+
+[[sources]]
+kind = "official"
+title = "Status page incident: unauthorized access within the HCP Terraform environment"
+url = "https://status.hashicorp.com/incidents/01M9DS6RZCX399J3JDHHHVJ65W"
+publisher = "HashiCorp"
+date = "2026-12-09"
+
+[[sources]]
+kind = "official"
+title = "Status page incident: temporary degradation of service affecting certain HCP Vault Dedicated functions"
+url = "https://status.hashicorp.com/incidents/01M9K5WY0RV2QVQ3CG9ZPWTGAY"
+publisher = "HashiCorp"
+date = "2026-12-11"
+
+[[sources]]
+kind = "official"
+title = "Status page incident: temporary degradation of service affecting certain HCP Infragraph snapshots"
+url = "https://status.hashicorp.com/incidents/01M9K6NM06TM54JF4Z9VVEAK8V"
+publisher = "HashiCorp"
+date = "2026-12-11"
+
+[[sources]]
+kind = "tweet"
+title = "HashiCorp: a small subset of HCP Terraform customers were impacted and notified"
+url = "https://x.com/HashiCorp/status/2131513465030271069"
+publisher = "@HashiCorp"
+date = "2026-12-11"
+
+[[sources]]
+kind = "research"
+title = "Stolen HashiCorp release keys put Terraform and Vault users at risk"
+url = "https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk"
+publisher = "Aikido Security"
+date = "2026-12-07"
+
+[[sources]]
+kind = "tweet"
+title = "Aikido: two HashiCorp bot accounts pushed branches to 12 repos"
+url = "https://x.com/AikidoSecurity/status/2129867471049949671"
+publisher = "@AikidoSecurity"
+date = "2026-12-07"
+
+[[sources]]
+kind = "research"
+title = "Two HashiCorp Bots Pushed Secret-Stealing Code to 12 Repositories"
+url = "https://safedep.io/blog/hashicorp-ci-bot-secret-theft"
+publisher = "SafeDep"
+date = "2026-12-07"
+
+[[sources]]
+kind = "research"
+title = "Seven Payloads in 80 Minutes: How the HashiCorp CI Attacker Adapted When Their Workflows Were Held"
+url = "https://www.stepsecurity.io/blog/hashicorp-ci-bot-compromise-timeline"
+publisher = "StepSecurity"
+
+[[sources]]
+kind = "research"
+title = "HashiCorp suspends HCP Terraform after finding unauthorized access"
+url = "https://www.aikido.dev/blog/hcp-terraform-unauthorized-access"
+publisher = "Aikido Security"
+date = "2026-12-09"
+
+[[sources]]
+kind = "research"
+title = "Two Hacks in Four Days: HashiCorp's CI Security Debt Comes Due"
+url = "https://opensourcemalware.com/blog/hashicorp-suffers-multiple-hacks"
+publisher = "OpenSourceMalware"
+date = "2026-12-10"
+
+[[sources]]
+kind = "research"
+title = "HashiCorp CI Bot Compromise: The Bots That Handed Over Each Other's Keys"
+url = "https://codeant.ai/security-research/hashicorp-ci-bot-compromise-github-actions-secrets"
+publisher = "CodeAnt AI"
+date = "2026-12-10"
+
+[[sources]]
+kind = "research"
+title = "HashiCorp Breach: IOCs and What to Check Now"
+url = "https://www.kodemsecurity.com/resources/hashicorp-ci-breach"
+publisher = "Kodem"
+date = "2026-12-09"
+
+[[sources]]
+kind = "research"
+title = "HashiCorp GitHub Breach Reportedly Exposes Production Signing Keys (secondhand summary, written before HashiCorp commented)"
+url = "https://orca.security/resources/blog/hashicorp-github-breach-reportedly-exposes-production-signing-keys-threatening-terraform-and-vault-supply-chain/"
+publisher = "Orca Security"
+date = "2026-12-07"
+
+[[sources]]
+kind = "research"
+title = "HashiCorp Security Incident and IaC Ecosystem Impact"
+url = "https://www.gruntwork.io/blog/hashicorp-security-incident-iac-ecosystem-impact"
+publisher = "Gruntwork"
+date = "2026-12-09"
+
+[[sources]]
+kind = "tweet"
+title = "Gergely Orosz on the lack of status updates from HashiCorp"
+url = "https://x.com/GergelyOrosz/status/2130982508955410935"
+publisher = "@GergelyOrosz"
+date = "2026-12-10"
+
+[[sources]]
+kind = "tweet"
+title = "Gergely Orosz on what HashiCorp is telling some customers (unconfirmed)"
+url = "https://x.com/GergelyOrosz/status/2131369752366821563"
+publisher = "@GergelyOrosz"
+date = "2026-12-11"
+
+[[sources]]
+kind = "news"
+title = "HashiCorp's keys to the kingdom allegedly nicked in GitHub raid"
+url = "https://www.theregister.com/security/2026/12/07/hashicorps-keys-to-the-kingdom-allegedly-nicked-in-github-raid/5314969"
+publisher = "The Register"
+date = "2026-12-07"
+
+[[sources]]
+kind = "news"
+title = "HashiCorp Confirms HCP Terraform Breach Impacted Customers as Service Remains Offline"
+url = "https://thehackernews.com/2026/12/hashicorp-confirms-hcp-terraform-breach.html"
+publisher = "The Hacker News"
+date = "2026-12-12"

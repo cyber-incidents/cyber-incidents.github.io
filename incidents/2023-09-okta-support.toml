@@ -1,0 +1,110 @@
+title = "Support system breached, exposing customer session tokens"
+company = "Okta"
+domain = "okta.com"
+date = "2023-09-28"
+disclosed = "2023-10-20"
+type = "data-breach"
+status = "confirmed"
+
+summary = """
+An attacker used a stolen service account to get into Okta's customer support system and view files that customers had uploaded. Some were browser recordings (HAR files) containing live session tokens, which the attacker used to hijack sessions at five Okta customers. 1Password, BeyondTrust and Cloudflare each detected suspicious activity in their own Okta accounts. Okta disabled the service account on 17 October 2023, after BeyondTrust supplied an IP address that helped trace it.
+"""
+
+impact = """Okta said files belonging to 134 customers, less than 1 percent of its customer base, were accessed. In November it added that the attacker had also downloaded a report listing the names and email addresses of all users of that support system. Customers in its FedRAMP High and DoD IL4 environments and the Auth0 support system were not affected. 1Password and Cloudflare both said no customer data of theirs was affected."""
+cause = """The service account's credentials had been saved to an employee's personal Google profile, which was signed in to Chrome on an Okta-managed laptop. Okta believes the most likely route was a compromise of the employee's personal Google account or personal device."""
+
+lessons = [
+  "Remove cookies and tokens from HAR files before sending them to any vendor's support team, and end the recorded session afterwards.",
+  "Block personal browser profiles on work computers, so work passwords do not sync to personal accounts. Okta did this after the breach.",
+  "Do not leave service accounts with a plain username and password and broad access. Restrict where they can log in from and watch how they are used.",
+  "Tie administrator sessions to a network or device, so a stolen token fails elsewhere. Okta added this option for its own customers.",
+  "Monitor your identity provider's logs yourself. 1Password, BeyondTrust and Cloudflare all spotted the attack before Okta confirmed it.",
+  "Treat matching reports from several customers as a possible breach of your own systems. Okta first suspected malware at 1Password.",
+  "Test that logs cover every way to open a file. Okta missed downloads for 14 days because one route produced a different event.",
+]
+
+[[techniques]]
+name = "Credentials saved in a personal browser profile"
+detail = "The service account's password was stored in an employee's personal Google account. Okta thinks that account or a personal device was compromised, but has not presented this as certain."
+
+[[techniques]]
+name = "Login with a service account"
+attack = "T1078"
+detail = "The account had permission to view and update customer support cases."
+
+[[techniques]]
+name = "Collecting files from support cases"
+attack = "T1213.004"
+detail = "The attacker opened customer uploads, including HAR files, and ran a report listing all support users."
+
+[[techniques]]
+name = "Session hijacking with stolen tokens"
+attack = "T1550.004"
+detail = "Session tokens found in HAR files let the attacker enter customers' Okta accounts without a password or second factor."
+
+[[timeline]]
+date = "2023-09-28"
+event = "Attacker downloads a report of all support system users"
+
+[[timeline]]
+date = "2023-09-29"
+event = "1Password reports suspicious activity to Okta"
+
+[[timeline]]
+date = "2023-10-02"
+event = "BeyondTrust reports suspicious activity to Okta"
+
+[[timeline]]
+date = "2023-10-17"
+event = "Okta disables the service account"
+
+[[timeline]]
+date = "2023-10-20"
+event = "Okta discloses the breach"
+
+[[updates]]
+date = "2023-11-03"
+event = "Okta publishes the root cause and puts the number of customers with accessed files at 134"
+
+[[updates]]
+date = "2023-11-29"
+event = "Okta says names and email addresses of all users of the support system were also taken"
+
+[[updates]]
+date = "2024-02-08"
+event = "Okta closes the investigation after the outside firm Stroz Friedberg finds no further malicious activity"
+
+[[sources]]
+kind = "official"
+title = "Unauthorized Access to Okta's Support Case Management System: Root Cause and Remediation"
+url = "https://sec.okta.com/articles/2023/11/unauthorized-access-oktas-support-case-management-system-root-cause/"
+publisher = "Okta"
+date = "2023-11-03"
+
+[[sources]]
+kind = "official"
+title = "October Customer Support Security Incident - Update and Recommended Actions"
+url = "https://sec.okta.com/articles/october-security-incident-recommended-actions/"
+publisher = "Okta"
+date = "2023-11-29"
+
+[[sources]]
+kind = "research"
+title = "How Cloudflare mitigated yet another Okta compromise"
+url = "https://blog.cloudflare.com/how-cloudflare-mitigated-yet-another-okta-compromise/"
+publisher = "Cloudflare"
+date = "2023-10-20"
+
+[[sources]]
+kind = "research"
+title = "Okta Support System incident and 1Password"
+url = "https://1password.com/blog/okta-incident"
+publisher = "1Password"
+date = "2023-10-23"
+
+[[sources]]
+kind = "official"
+title = "Okta October 2023 Security Incident Investigation Closure"
+url = "https://sec.okta.com/articles/harfiles/"
+publisher = "Okta"
+date = "2024-02-08"

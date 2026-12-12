@@ -1,0 +1,110 @@
+title = "Bash Uploader script altered to steal CI secrets"
+company = "Codecov"
+domain = "codecov.io"
+date = "2021-01-31"
+disclosed = "2021-04-15"
+type = "supply-chain"
+status = "confirmed"
+
+summary = """
+An attacker repeatedly modified Codecov's Bash Uploader, a script customers run in their CI pipelines, so that it sent environment variables to a third-party server. Codecov counted 108 windows between 31 January and 1 April 2021 when the altered script was being served. A customer found it after noticing that the script's checksum did not match the one published on GitHub.
+"""
+
+impact = """Any credentials, tokens or keys available to a CI job that ran the altered script could have been exposed, along with git remote URLs. The Codecov GitHub Action, CircleCI Orb and Bitrise Step also used the script. HashiCorp rotated a release-signing key, Rapid7 said a small set of its source repositories was accessed, and Twilio said a small number of email addresses were likely taken. Reuters, citing unnamed sources, reported that hundreds of customer networks were accessed."""
+cause = """The attacker extracted a Google Cloud Storage service account key from an intermediate layer of Codecov's public self-hosted Docker image, then used it to change the script in storage."""
+
+lessons = [
+  "Do not pipe a script from the internet straight into a shell in CI. Verify it against a published checksum or signature first, which is how a customer found this.",
+  "Give each CI job only the secrets it needs. A coverage upload step does not need deployment or signing keys.",
+  "Restrict and log outbound connections from CI runners, so a script sending data to an unknown server stands out.",
+  "Scan every layer of public container images for credentials, not only the final file system.",
+  "If you serve a script to customers, monitor the live copy for changes that did not come from your release process.",
+]
+
+[[techniques]]
+name = "Credential left in a public image"
+attack = "T1552.001"
+detail = "A cloud storage key could be extracted from an intermediate layer of Codecov's public self-hosted Docker image."
+
+[[techniques]]
+name = "Tampering with a hosted script"
+attack = "T1195.002"
+detail = "The attacker used the key to alter the Bash Uploader in cloud storage, switching the malicious version on and off across 108 separate windows."
+
+[[techniques]]
+name = "Theft of CI environment variables"
+detail = "When a customer's pipeline ran the script, it sent environment variables and the repository address to a server outside Codecov."
+
+[[techniques]]
+name = "Use of stolen credentials at customers"
+attack = "T1078"
+detail = "Reuters, citing unnamed sources, reported that the stolen credentials opened the way into hundreds of customer networks. Rapid7 confirmed access to some of its source repositories."
+
+[[timeline]]
+date = "2021-01-31"
+event = "First unauthorized change to the Bash Uploader"
+
+[[timeline]]
+date = "2021-04-01"
+event = "A customer reports the checksum mismatch and Codecov fixes the script"
+
+[[timeline]]
+date = "2021-04-15"
+event = "Codecov discloses the incident"
+
+[[timeline]]
+date = "2021-04-22"
+event = "HashiCorp says it was affected"
+
+[[updates]]
+date = "2021-04-29"
+event = "Codecov publishes more detail and begins telling affected customers which variables may have leaked"
+
+[[updates]]
+date = "2021-05-13"
+event = "Rapid7 says some of its source code and internal credentials were accessed"
+
+[[updates]]
+date = "2021-06"
+event = "Codecov begins replacing the Bash Uploader, with retirement planned by February 2022"
+
+[[sources]]
+kind = "official"
+title = "Bash Uploader Security Update"
+url = "https://about.codecov.io/security-update/"
+publisher = "Codecov"
+date = "2021-04-15"
+
+[[sources]]
+kind = "official"
+title = "Post-Mortem / Root Cause Analysis (April 2021)"
+url = "https://about.codecov.io/apr-2021-post-mortem/"
+publisher = "Codecov"
+
+[[sources]]
+kind = "advisory"
+title = "Codecov Releases Security Update"
+url = "https://www.cisa.gov/ncas/current-activity/2021/04/22/codecov-releases-security-update"
+publisher = "CISA"
+date = "2021-04-22"
+
+[[sources]]
+kind = "news"
+title = "Codecov breach raises concerns about software supply chain"
+url = "https://www.techtarget.com/searchsecurity/news/252499956/Codecov-breach-raises-concerns-about-software-supply-chain"
+publisher = "TechTarget"
+date = "2021-04-28"
+
+[[sources]]
+kind = "news"
+title = "Rapid7 says attacker accessed its source code in Codecov supply chain hack"
+url = "https://cyberscoop.com/rapid7-codecov-supply-chain-bash-uploader/"
+publisher = "CyberScoop"
+date = "2021-05-13"
+
+[[sources]]
+kind = "news"
+title = "Codecov to sunset Bash Uploader following April supply chain attack"
+url = "https://www.cybersecuritydive.com/news/codecov-bash-uploader-supply-chain-attack/601757/"
+publisher = "Cybersecurity Dive"
+date = "2021-06-14"

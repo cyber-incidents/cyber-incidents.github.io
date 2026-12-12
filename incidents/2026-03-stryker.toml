@@ -1,0 +1,125 @@
+title = "Employee devices wiped in attack claimed by Iran-linked group"
+company = "Stryker"
+domain = "stryker.com"
+date = "2026-03-11"
+disclosed = "2026-03-11"
+type = "other"
+status = "confirmed"
+
+summary = """
+The medical device maker Stryker reported a cybersecurity incident on 11 March 2026 that disrupted its Microsoft environment worldwide. A group calling itself Handala claimed responsibility. News reports say the attackers remotely wiped employee devices.
+
+The US Justice Department said later that month that Iran's Ministry of Intelligence and Security operates Handala. Stryker reported in April that its systems were restored.
+"""
+
+impact = """Ordering, manufacturing and shipping were disrupted. Stryker told the SEC the incident had a material impact on its operations and first-quarter 2026 results, but that it did not expect a material effect on full-year guidance. Handala claimed it erased more than 200,000 systems; TechCrunch reported tens of thousands of employee devices."""
+cause = """Cybersecurity Dive reported that the attackers used Stryker's Microsoft Intune device management platform to send the wipe. Krebs on Security reported the same from an anonymous source. Stryker's first filing described a disruption of its Microsoft environment. How the attackers first got in has not been made public."""
+
+lessons = [
+  "Require a second administrator to approve device wipes and changes to apps, scripts and roles in Intune (Multi Admin Approval), as CISA advised after this attack.",
+  "Give each device management role only the actions and device groups it needs, so one account cannot wipe the whole fleet.",
+  "Protect administrator sign-ins with phishing-resistant MFA and conditional access.",
+  "Apply the same limits to any other endpoint management product. CISA says the risk is not specific to Intune.",
+  "Keep backups that the management platform and identity system cannot reach, and practise rebuilding both. Stryker had to recover its identity infrastructure and restore systems from older backups.",
+]
+
+[[techniques]]
+name = "Initial access not made public"
+detail = "Stryker has not said how the attackers first got in. Its responders, Unit 42, describe a compromise of the Entra ID environment, servers and workstations."
+
+[[techniques]]
+name = "Malicious file to run commands and hide activity"
+detail = "The investigation found a malicious file that let the attackers run commands while concealing what they did."
+
+[[techniques]]
+name = "Abuse of the device management platform"
+attack = "T1072"
+detail = "Cybersecurity Dive reported that the attackers turned Stryker's own Intune service against it. Managed devices obey such a platform, so no separate malware is needed on each one."
+
+[[techniques]]
+name = "Mass remote wipe"
+attack = "T1485"
+detail = "News reports say the platform's built-in wipe function erased employee devices. Counts differ: Handala claimed more than 200,000 systems, while news reports said thousands or tens of thousands."
+
+[[timeline]]
+date = "2026-03-11"
+event = "Stryker identifies the incident and files an 8-K; Handala claims the attack"
+
+[[timeline]]
+date = "2026-03-19"
+event = "FBI seizes two websites linked to Handala"
+
+[[timeline]]
+date = "2026-04-09"
+event = "Amended filing reports a material first-quarter impact and restored operations"
+
+[[timeline]]
+date = "2026-03-18"
+event = "CISA tells US organizations to harden endpoint management systems"
+
+[[updates]]
+date = "2026-06-29"
+event = "Employees drop their consolidated lawsuit, which can be filed again; Stryker had argued that it found no sign their personal data was taken"
+
+[[sources]]
+kind = "official"
+title = "Form 8-K, 11 March 2026"
+url = "https://www.sec.gov/Archives/edgar/data/310764/000119312526102460/d76279d8k.htm"
+publisher = "Stryker / SEC"
+date = "2026-03-11"
+
+[[sources]]
+kind = "official"
+title = "Form 8-K/A, 9 April 2026"
+url = "https://www.sec.gov/Archives/edgar/data/310764/000119312526149607/d112875d8ka.htm"
+publisher = "Stryker / SEC"
+date = "2026-04-09"
+
+[[sources]]
+kind = "news"
+title = "Iran-Backed Hackers Claim Wiper Attack on Medtech Firm Stryker"
+url = "https://krebsonsecurity.com/2026/03/iran-backed-hackers-claim-wiper-attack-on-medtech-firm-stryker/"
+publisher = "Krebs on Security"
+date = "2026-03-11"
+
+[[sources]]
+kind = "news"
+title = "US accuses Iran's government of operating hacktivist group that hacked Stryker"
+url = "https://techcrunch.com/2026/03/20/u-s-accuses-irans-government-of-operating-hacktivist-group-that-hacked-stryker/"
+publisher = "TechCrunch"
+date = "2026-03-20"
+
+[[sources]]
+kind = "news"
+title = "Stryker confirms cyberattack is contained and restoration underway"
+url = "https://www.cybersecuritydive.com/news/stryker-confirms-cyberattack-is-contained-and-restoration-underway/815427/"
+publisher = "Cybersecurity Dive"
+date = "2026-03-23"
+
+[[sources]]
+kind = "official"
+title = "Unit 42 letter, exhibit to Form 8-K of 23 March 2026"
+url = "https://www.sec.gov/Archives/edgar/data/310764/000119312526118634/d94012dex991.htm"
+publisher = "Stryker / SEC"
+date = "2026-03-20"
+
+[[sources]]
+kind = "advisory"
+title = "CISA Urges Endpoint Management System Hardening After Cyberattack Against US Organization"
+url = "https://www.cisa.gov/news-events/alerts/2026/03/18/cisa-urges-endpoint-management-system-hardening-after-cyberattack-against-us-organization"
+publisher = "CISA"
+date = "2026-03-18"
+
+[[sources]]
+kind = "news"
+title = "Stryker is fully operational after cyberattack"
+url = "https://www.medtechdive.com/news/stryker-is-fully-operational-one-month-after-cyberattack/817218/"
+publisher = "MedTech Dive"
+date = "2026-04-10"
+
+[[sources]]
+kind = "news"
+title = "Employees Drop Class Action Lawsuit Against Stryker Over Hamdala Cyberattack"
+url = "https://www.hipaajournal.com/employees-drop-class-action-lawsuit-against-stryker-cyberattack/"
+publisher = "The HIPAA Journal"
+date = "2026-07-03"

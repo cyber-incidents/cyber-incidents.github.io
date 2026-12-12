@@ -1,0 +1,117 @@
+title = "Canvas user data stolen and login pages defaced in extortion attack"
+company = "Instructure"
+domain = "instructure.com"
+date = "2026-04-29"
+disclosed = "2026-05"
+type = "extortion"
+status = "confirmed"
+
+summary = """
+Instructure, which makes the Canvas learning platform, detected unauthorized activity on 29 April 2026. The extortion group ShinyHunters claimed the theft. On 7 May the same attacker got in again and changed the pages some users saw at login, and Canvas was taken offline.
+
+On 11 May Instructure said it had reached an agreement with the attacker. It said the data had been returned, and that it had received logs showing the copies were destroyed. Inside Higher Ed reported this as a ransom payment of undisclosed size.
+"""
+
+impact = """Instructure lists usernames, email addresses, course names, enrollment information and messages, and says course content, submissions and credentials were not compromised. Its incident page gives no total. The hackers claimed data from almost 9,000 schools; TechCrunch reported their claim as 231 million people, while later reports say about 275 million. The Hacker News also reported that login pages were defaced at roughly 330 institutions."""
+cause = """Instructure says the attacker used its Free-for-Teacher accounts both times and exploited a vulnerability related to support tickets. The 7 May access used a second vulnerability. Free-for-Teacher has been permanently discontinued."""
+
+lessons = [
+  "Separate free or self-service accounts from paying customers' data. The attacker used Free-for-Teacher accounts both times.",
+  "Treat support tickets from free or public accounts as untrusted input, and keep that feature away from production data. A flaw in it was exploited here.",
+  "After a first intrusion, look for related weaknesses before declaring it contained. The same attacker returned about a week later through a second vulnerability.",
+  "If you run Canvas, rotate API keys, LTI tool credentials and single sign-on connectors, and review logs from 25 April to 8 May 2026, as US Federal Student Aid advised.",
+  "Do not count on a criminal's proof of deletion. Instructure itself said there is never complete certainty, so warn users about phishing that quotes real course names or messages.",
+  "Plan how exams and deadlines will run if the learning platform goes down. Many universities had to postpone them.",
+]
+
+[[techniques]]
+name = "Foothold through free accounts"
+detail = "The attacker used Free-for-Teacher accounts, a no-cost type open to individual teachers, in both intrusions."
+
+[[techniques]]
+name = "Exploiting the support ticket feature"
+attack = "T1190"
+detail = "Instructure says a vulnerability related to support tickets in the Free-for-Teacher environment was exploited. It has not published how the flaw worked."
+
+[[techniques]]
+name = "Theft of user records and messages"
+detail = "The attacker took usernames, emails, course names, enrollment information and messages. The exact extraction method has not been published."
+
+[[techniques]]
+name = "Defacing login pages"
+attack = "T1491.002"
+detail = "On 7 May the attacker used a second vulnerability to show extortion messages to some users at login. Instructure says it stopped this after about 10 minutes and that no more data was taken."
+
+[[techniques]]
+name = "Extortion with a public deadline"
+attack = "T1657"
+detail = "ShinyHunters threatened to publish the data on 12 May unless Instructure negotiated."
+
+[[timeline]]
+date = "2026-04-29"
+event = "Instructure detects unauthorized activity in Canvas"
+
+[[timeline]]
+date = "2026-05-07"
+event = "Login pages are defaced and Canvas goes into maintenance mode"
+
+[[timeline]]
+date = "2026-05-09"
+event = "Canvas is reported fully back online"
+
+[[timeline]]
+date = "2026-05-11"
+event = "Instructure announces an agreement with the attacker"
+
+[[updates]]
+date = "2026-06-01"
+event = "Instructure says the Free-for-Teacher service has been permanently discontinued"
+
+[[updates]]
+date = "2026-09-29"
+event = "Instructure says its review of the affected data is complete and the remaining institutions will receive theirs"
+
+[[updates]]
+date = "2026-11-23"
+event = "Motions to dismiss are filed in the combined US lawsuit, according to the tracking site Settlement Insight; no ruling had been made by 30 November"
+
+[[sources]]
+kind = "official"
+title = "Security Incident Update & FAQs"
+url = "https://www.instructure.com/incident_update"
+publisher = "Instructure"
+
+[[sources]]
+kind = "news"
+title = "Hackers deface school login pages after claiming another Instructure hack"
+url = "https://techcrunch.com/2026/05/07/hackers-deface-school-login-pages-after-claiming-another-instructure-hack/"
+publisher = "TechCrunch"
+date = "2026-05-07"
+
+[[sources]]
+kind = "news"
+title = "Instructure Pays Ransom to Canvas Hackers"
+url = "https://www.insidehighered.com/news/tech-innovation/administrative-tech/2026/05/11/instructure-pays-ransom-canvas-hackers"
+publisher = "Inside Higher Ed"
+date = "2026-05-11"
+
+[[sources]]
+kind = "news"
+title = "Instructure Reaches Ransom Agreement with ShinyHunters to Stop 3.65TB Canvas Leak"
+url = "https://thehackernews.com/2026/05/instructure-reaches-ransom-agreement.html"
+publisher = "The Hacker News"
+date = "2026-05-12"
+
+[[sources]]
+kind = "advisory"
+title = "Technology Security Alert - Ongoing Cybersecurity Incident Involving the Canvas Learning Management System"
+url = "https://fsapartners.ed.gov/knowledge-center/library/electronic-announcements/2026-05-12/technology-security-alert-ongoing-cybersecurity-incident-involving-canvas-learning-management-system-updated-may-29-2026"
+publisher = "US Federal Student Aid"
+date = "2026-05-12"
+
+[[sources]]
+kind = "news"
+title = "Instructure Data Breach: Kroll Letters, Utah Case, No Settlement"
+url = "https://settlementinsight.com/instructure-data-breach-lawsuit"
+publisher = "Settlement Insight"
+date = "2026-12-08"

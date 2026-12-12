@@ -1,0 +1,83 @@
+title = "Customer secrets stolen after malware hit an engineer's laptop"
+company = "CircleCI"
+domain = "circleci.com"
+date = "2022-12-16"
+disclosed = "2023-01-04"
+type = "credential-theft"
+status = "confirmed"
+
+summary = """
+Malware on a CircleCI engineer's laptop stole a login session that had already passed two-factor authentication. The attacker used it to reach production systems and copied customer data on 22 December 2022. CircleCI began investigating after a customer reported suspicious GitHub OAuth activity on 29 December, and on 4 January 2023 it told all customers to rotate their secrets.
+"""
+
+impact = """Customer environment variables, tokens and keys for third-party systems were taken. The data was encrypted at rest, but the attacker extracted encryption keys from a running process. When its report was published, CircleCI said fewer than five customers had told it of unauthorized access to third-party systems as a result."""
+cause = """The malware was not detected by antivirus software. It stole a single sign-on session cookie, which let the attacker impersonate the engineer remotely. The engineer could generate production access tokens as part of their job, so the attacker could too."""
+
+lessons = [
+  "Store fewer long-lived secrets in CI. CircleCI recommends short-lived OIDC tokens where possible.",
+  "Accept deployment credentials only from known CI addresses, so a stolen key is useless elsewhere. CircleCI offers fixed IP ranges for this.",
+  "Keep an inventory of every secret stored with a CI provider, so you can replace them all in hours if it is breached.",
+  "Tie sessions for production access to a specific device and ask for authentication again for sensitive steps. A stolen cookie otherwise bypasses two-factor login.",
+  "Do not give engineers standing ability to create production tokens. Grant it for a short time when needed.",
+  "Do not count on encryption at rest alone. The attacker took the keys from the memory of a running process.",
+]
+
+[[techniques]]
+name = "Malware on an engineer's laptop"
+detail = "Information-stealing malware ran on the laptop without being caught by antivirus software. CircleCI's report does not say how it got there."
+
+[[techniques]]
+name = "Session cookie theft"
+attack = "T1539"
+detail = "The malware copied a single sign-on cookie issued after two-factor authentication had been completed."
+
+[[techniques]]
+name = "Session reuse from another location"
+attack = "T1550.004"
+detail = "The attacker used the cookie remotely to act as the engineer."
+
+[[techniques]]
+name = "Creating production access tokens"
+detail = "The engineer's role allowed generating production tokens, which gave the attacker access to some databases."
+
+[[techniques]]
+name = "Extracting encryption keys from memory"
+detail = "The attacker pulled keys from a running process, which could unlock the encrypted customer secrets they had copied."
+
+[[timeline]]
+date = "2022-12-16"
+event = "Engineer's laptop compromised"
+
+[[timeline]]
+date = "2022-12-22"
+event = "Customer data copied; last recorded attacker activity"
+
+[[timeline]]
+date = "2022-12-29"
+event = "A customer reports suspicious GitHub OAuth activity"
+
+[[timeline]]
+date = "2023-01-04"
+event = "CircleCI cuts off the compromised account and alerts customers"
+
+[[timeline]]
+date = "2023-01-12"
+event = "Incident report published"
+
+[[updates]]
+date = "2023-01-16"
+event = "SecurityWeek reports that Datadog, a CircleCI customer, found an old package-signing key was exposed but saw no sign of misuse"
+
+[[sources]]
+kind = "official"
+title = "CircleCI Jan 4, 2023 security incident report"
+url = "https://circleci.com/blog/jan-4-2023-incident-report"
+publisher = "CircleCI"
+date = "2023-01-12"
+
+[[sources]]
+kind = "news"
+title = "CircleCI Hacked via Malware on Employee Laptop"
+url = "https://www.securityweek.com/circleci-hacked-malware-employee-laptop/"
+publisher = "SecurityWeek"
+date = "2023-01-16"

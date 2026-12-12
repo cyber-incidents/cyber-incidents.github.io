@@ -1,0 +1,170 @@
+title = "Backdoor planted in Orion software updates"
+company = "SolarWinds"
+domain = "solarwinds.com"
+date = "2020-12-12"
+disclosed = "2020-12-13"
+type = "supply-chain"
+status = "confirmed"
+
+summary = """
+Attackers compromised the build system for SolarWinds' Orion monitoring software and added a backdoor, later called SUNBURST, to updates released between March and June 2020. The code was not present in the source repository. SolarWinds says a FireEye executive told its CEO about the problem on 12 December 2020, and customers were notified the next day. The US government later attributed the campaign to Russia's foreign intelligence service, the SVR.
+"""
+
+impact = """SolarWinds told the SEC that about 33,000 Orion customers were notified and that it believed fewer than 18,000 had installed an affected update. Far fewer were actively broken into: in February 2021 the White House put the number at nine federal agencies and about 100 private companies."""
+cause = """Malware known as SUNSPOT inserted the backdoor while Orion was being built. The resulting component was signed with SolarWinds' legitimate certificate. The US Government Accountability Office says the attackers first breached SolarWinds' network in September 2019."""
+
+lessons = [
+  "Treat build servers as production systems. Compare what the build produces with what is in source control, because here the source was clean and the shipped product was not.",
+  "Do not rely on a valid vendor signature as proof that an update is safe. The backdoored component carried SolarWinds' own certificate.",
+  "Block outbound internet access from monitoring and management servers except to addresses they need. Mandiant advised cutting off internet egress from Orion servers.",
+  "Limit what management tools can reach and the accounts they hold, especially for domain controllers and identity systems.",
+  "Alert when one account logs in to many machines, when scheduled tasks are briefly changed and restored, and when remote logins come from unexpected places.",
+  "Preserve forensic evidence before upgrading or rebuilding an affected server.",
+]
+
+[[techniques]]
+name = "Build process tampering"
+attack = "T1195.002"
+detail = "Malware called SUNSPOT watched the build server for an Orion build starting. It swapped one source file for a backdoored copy just before compilation and put the original back afterwards, so developers saw nothing wrong."
+
+[[techniques]]
+name = "Signed malicious update"
+attack = "T1553.002"
+detail = "The backdoored library was built and signed through SolarWinds' normal process, then delivered to customers as an ordinary update."
+
+[[techniques]]
+name = "Delayed start and environment checks"
+attack = "T1497.003"
+detail = "SUNBURST waited up to two weeks before contacting its operators and held off while it found certain security or analysis tools running."
+
+[[techniques]]
+name = "Hidden command traffic"
+attack = "T1071.004"
+detail = "It used DNS lookups to generated subdomains to find its control server, then sent web traffic made to look like Orion's own telemetry."
+
+[[techniques]]
+name = "Hands-on access with legitimate credentials"
+attack = "T1078"
+detail = "At the targets they chose, the attackers moved around with valid accounts and kept malware to a minimum."
+
+[[techniques]]
+name = "Forged single sign-on tokens"
+attack = "T1606.002"
+detail = "CISA reported abuse of SAML tokens, including use of a compromised signing certificate, which lets an attacker reach cloud services without a password."
+
+[[timeline]]
+date = "2019-09"
+event = "Attackers begin breaching SolarWinds' network, according to the GAO"
+
+[[timeline]]
+date = "2020-03"
+event = "First Orion updates containing the backdoor are released"
+
+[[timeline]]
+date = "2020-12-12"
+event = "FireEye tells SolarWinds' CEO about the backdoor"
+
+[[timeline]]
+date = "2020-12-13"
+event = "SolarWinds notifies customers and CISA issues Emergency Directive 21-01"
+
+[[timeline]]
+date = "2021-04-15"
+event = "CISA updates its alert to record the US government's attribution to the SVR"
+
+[[updates]]
+date = "2021-02-17"
+event = "White House says nine federal agencies and about 100 private companies were compromised"
+
+[[updates]]
+date = "2022-10-28"
+event = "SolarWinds agrees to pay 26 million dollars to settle a shareholder lawsuit, without admitting fault and subject to court approval"
+
+[[updates]]
+date = "2023-10-30"
+event = "The SEC sues SolarWinds and its security chief, alleging they misled investors about its security"
+
+[[updates]]
+date = "2024-07-18"
+event = "A judge dismisses most of the SEC's claims"
+
+[[updates]]
+date = "2025-11-20"
+event = "The SEC drops the remaining claims for good"
+
+[[sources]]
+kind = "official"
+title = "SolarWinds Security Advisory"
+url = "https://www.solarwinds.com/sa-overview/securityadvisory"
+publisher = "SolarWinds"
+date = "2021-04-06"
+
+[[sources]]
+kind = "official"
+title = "Form 8-K, 14 December 2020"
+url = "https://www.sec.gov/Archives/edgar/data/1739942/000162828020017451/swi-20201214.htm"
+publisher = "SolarWinds, via SEC"
+date = "2020-12-14"
+
+[[sources]]
+kind = "official"
+title = "Form 8-K, 17 December 2020"
+url = "https://www.sec.gov/Archives/edgar/data/1739942/000162828020017620/swi-20201217.htm"
+publisher = "SolarWinds, via SEC"
+date = "2020-12-17"
+
+[[sources]]
+kind = "advisory"
+title = "Advanced Persistent Threat Compromise of Government Agencies, Critical Infrastructure, and Private Sector Organizations (AA20-352A)"
+url = "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a"
+publisher = "CISA"
+date = "2020-12-17"
+
+[[sources]]
+kind = "research"
+title = "SolarWinds Cyberattack Demands Significant Federal and Private-Sector Response"
+url = "https://www.gao.gov/blog/solarwinds-cyberattack-demands-significant-federal-and-private-sector-response-infographic"
+publisher = "US GAO"
+date = "2021-04-22"
+
+[[sources]]
+kind = "news"
+title = "White House: 100 companies compromised in SolarWinds hack"
+url = "https://www.techtarget.com/cybersecurity/news/252496566/White-House-100-companies-compromised-in-SolarWinds-hack"
+publisher = "TechTarget"
+date = "2021-02-18"
+
+[[sources]]
+kind = "research"
+title = "SUNSPOT: An Implant in the Build Process"
+url = "https://www.crowdstrike.com/en-us/blog/sunspot-malware-technical-analysis/"
+publisher = "CrowdStrike"
+date = "2021-01-11"
+
+[[sources]]
+kind = "research"
+title = "Highly Evasive Attacker Leverages SolarWinds Supply Chain to Compromise Multiple Global Victims With SUNBURST Backdoor"
+url = "https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor"
+publisher = "Mandiant (FireEye)"
+date = "2020-12-13"
+
+[[sources]]
+kind = "official"
+title = "Form 8-K on the shareholder settlement"
+url = "https://www.sec.gov/Archives/edgar/data/1739942/000173994222000091/swi-20221028.htm"
+publisher = "SolarWinds, via SEC"
+date = "2022-11-03"
+
+[[sources]]
+kind = "official"
+title = "SolarWinds Corp. and Timothy G. Brown, Litigation Release No. 26423"
+url = "https://www.sec.gov/enforcement-litigation/litigation-releases/lr-26423"
+publisher = "SEC"
+date = "2025-11-20"
+
+[[sources]]
+kind = "research"
+title = "SolarWinds Dismissed: What the SEC's U-turn Signals for Cyber Enforcement"
+url = "https://corpgov.law.harvard.edu/2025/12/07/solarwinds-dismissed-what-the-secs-u-turn-signals-for-cyber-enforcement/"
+publisher = "Harvard Law School Forum on Corporate Governance"
+date = "2025-12-07"

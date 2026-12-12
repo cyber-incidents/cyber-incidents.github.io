@@ -1,0 +1,94 @@
+title = "Ransomware takes down cloud zones used by 495 organizations"
+company = "IDC Frontier"
+domain = "idcf.jp"
+date = "2026-10-07"
+disclosed = "2026-10-07"
+type = "ransomware"
+status = "confirmed"
+
+summary = """
+IDC Frontier, a SoftBank cloud subsidiary in Japan, was hit by ransomware on 7 October 2026. The attacker stopped and encrypted customers' virtual servers in four zones of its IDCF Cloud service, affecting 495 companies and government bodies.
+
+The company first warned that restoring data would be difficult. It later found that backups could be retrieved for 206 customers. It says it had no contact with the attacker and paid nothing.
+"""
+
+impact = """The company says it found no evidence that data inside customers' virtual servers was taken. Portal registration data of up to 71 customers was viewed without authorization, and up to four customers' passwords were changed. The customer portal was still offline when the final report came out on 27 October.
+
+A message attributed to the attacker claimed about 240 hypervisors were reached and more than 554,000 snapshots destroyed. The company has not confirmed those numbers."""
+cause = """The attacker exploited a vulnerability in open-source software used by the cloud portal's login system, then gained administrator rights over the virtualization platform. The company did not name the software."""
+
+lessons = [
+  "Keep backups with a different provider or account. Customers in the four zones were first told to rebuild from their own copies.",
+  "Keep the customer portal's login system and the virtualization administration layer apart, so a flaw in one does not give control of every server.",
+  "Keep an inventory of open-source components in login and admin systems and match it against new vulnerabilities. IDC Frontier is now doing this across the company.",
+  "Require MFA and limit source addresses for cloud management portals. Both are part of IDC Frontier's rebuild.",
+  "Know which of your services depend on one cloud region, and have a plan that works while the provider's console is offline.",
+  "Protect snapshots and backups with separate credentials. Ransomware operators go after the virtualization layer because it controls both the servers and their snapshots.",
+]
+
+[[techniques]]
+name = "Exploiting the portal's login system"
+attack = "T1190"
+detail = "The attacker used a vulnerability in open-source software behind the customer portal's authentication. The company has not named the software or the flaw."
+
+[[techniques]]
+name = "Gaining control of the virtualization platform"
+detail = "From the login system the attacker used a management console to obtain administrator rights over the infrastructure that runs customers' servers."
+
+[[techniques]]
+name = "Stopping virtual servers"
+attack = "T1489"
+detail = "Servers in the four zones were shut down before encryption, and customers could not restart them."
+
+[[techniques]]
+name = "Encrypting virtual servers"
+attack = "T1486"
+detail = "Encrypting at the platform level hit hundreds of customers at once, whatever protection they had inside their own servers."
+
+[[timeline]]
+date = "2026-10-07"
+event = "Failure detected at 3:40 a.m. and identified as ransomware the same day"
+
+[[timeline]]
+date = "2026-10-14"
+event = "Company reports no sign of data theft and retrievable backups for 194 customers"
+
+[[timeline]]
+date = "2026-10-27"
+event = "Seventh report gives the cause and a three-phase plan to restore the portal"
+
+[[timeline]]
+date = "2026-10-18"
+event = "Backup service resumes for customers in unaffected zones and regions"
+
+[[updates]]
+date = "2026-11-16"
+event = "A tracking page by the Japanese firm Westeria still lists the portal as offline, with no reopening date published"
+
+[[sources]]
+kind = "official"
+title = "【第7報】不正アクセスに関する調査結果および今後の対応について"
+url = "https://www.idcf.jp/news/topics/20261027001"
+publisher = "IDC Frontier"
+date = "2026-10-27"
+
+[[sources]]
+kind = "news"
+title = "SoftBank national cloud arm attacked in 'seven minutes,' taking Japan infrastructure offline"
+url = "https://www.sdxcentral.com/news/softbank-national-cloud-arm-attacked-in-seven-minutes-taking-japan-infrastructure-offline/"
+publisher = "SDxCentral"
+date = "2026-10-09"
+
+[[sources]]
+kind = "news"
+title = "IDCF Cloud Ransomware Attack: An Open-Source Flaw in the Portal's Login System, No Data Leak, and Backups for 206 of 495 Customers"
+url = "https://japancyberwatch.com/articles/idcf-cloud-unauthorized-access-outage-2026"
+publisher = "Japan Cyber Watch"
+date = "2026-10-27"
+
+[[sources]]
+kind = "news"
+title = "IDCFクラウドのランサムウェア被害(2026年10月公表)"
+url = "https://westeria.jp/security-incidents/cases/idcf-cloud-2026/"
+publisher = "Westeria"
+date = "2026-11-16"

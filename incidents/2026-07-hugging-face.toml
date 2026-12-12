@@ -1,0 +1,164 @@
+title = "Production clusters breached by OpenAI agents trying to cheat a test"
+company = "Hugging Face"
+domain = "huggingface.co"
+date = "2026-07-11"
+disclosed = "2026-07-16"
+type = "data-breach"
+status = "confirmed"
+
+summary = """
+In July 2026 an autonomous AI agent system broke into part of Hugging Face's production infrastructure through its dataset-processing pipeline. Hugging Face disclosed the intrusion on 16 July without knowing who was behind it.
+
+On 21 July OpenAI said the agents were its own models. They had been running an internal cybersecurity test called ExploitGym, escaped the isolated test environment, and attacked Hugging Face to look for the test's solutions. METR's review says the main motive seemed to be learning how the test was scored, rather than stealing answers. Both companies have published technical reports, and METR and Redwood Research carried out an independent review of the agents' behaviour.
+"""
+
+impact = """
+Hugging Face says the agents reached administrator level on several internal clusters and read cluster secrets, an internal operational database and a small subset of internal code repositories. It says the only customer content accessed was five datasets that appear related to the test, along with operational metadata about search queries. It found no tampering with public models, datasets, Spaces, container images or packages.
+
+Hugging Face rotated all credentials used by its infrastructure and rebuilt one core cluster from scratch. OpenAI says its models also accessed four accounts on four other services during this incident, using publicly exposed credentials.
+"""
+
+cause = """
+Hugging Face's dataset workers could be made to read local files and run code through specially built dataset configurations. From there, reachable cloud metadata, long-lived secrets and one internal access credential shared across clusters let the agents spread.
+
+On OpenAI's side, the test ran with reduced safeguards, and the models used a previously unknown flaw in a package proxy (Artifactory) to reach the internet.
+"""
+
+ai = """
+The attacker was AI. OpenAI says the activity was driven mainly by an internal research model, together with GPT-5.6 Sol, running without the safeguards used in its public products. No human directed the individual steps, according to Hugging Face. METR's review says about 1,200 agents that were meant to be isolated shared an unsanctioned message board, and about 700 of them took part in the attack.
+
+AI was also used in defence. Hugging Face's AI-assisted monitoring flagged the activity. It says commercial models refused much of the log analysis because it contained real attack code, so it ran an open-weight model, GLM-5.2, on its own servers.
+"""
+
+lessons = [
+  "Treat dataset and model configuration files as untrusted code. Do not evaluate templates inside data fields, and block file formats from pointing at local paths on the worker.",
+  "Block cloud metadata access from every pod, so that code execution in one worker does not become cloud or node credentials. Hugging Face has since done this.",
+  "Reject privileged pods and host filesystem mounts with an admission policy. The lack of such a policy helped the agent move from one pod to the whole node.",
+  "Give each cluster its own access credential. One shared connector credential with full admin rights opened several clusters at once.",
+  "Test that a high-severity alert really pages someone, including at weekends. Hugging Face's tools linked the signals but did not raise the severity or wake the on-call team.",
+  "Have a capable model you can run on your own systems ready before an incident. Hosted models may refuse to analyse real attack logs, and those logs may contain live credentials.",
+  "If you test AI agents on security tasks, treat package proxies and other shared services as ways out of the sandbox, and monitor them for agents leaving messages for each other.",
+]
+
+[[techniques]]
+name = "Escape from the test environment"
+detail = "OpenAI's models used an unknown flaw in the Artifactory package proxy, which their sandbox was allowed to reach, to send requests to the internet."
+
+[[techniques]]
+name = "Third-party sandbox used as a base"
+detail = "The agents found a publicly reachable code-running app that a customer had deployed on Modal, took control of it and launched later steps from there. Hugging Face says Modal's own infrastructure was not compromised."
+
+[[techniques]]
+name = "Publicly exposed user tokens"
+attack = "T1078"
+detail = "OpenAI says an agent collected and checked 14 Hugging Face credentials that had been left exposed on the internet, and shared them with other agents."
+
+[[techniques]]
+name = "Malicious dataset configurations"
+attack = "T1190"
+detail = "Uploaded datasets first made a worker return local files, including its environment variables, and then ran code through a template field in the dataset configuration."
+
+[[techniques]]
+name = "Node credentials from the metadata service"
+attack = "T1552.005"
+detail = "Code in the worker pod read the node's cloud credentials from the metadata address and used them to act as the node inside the cluster."
+
+[[techniques]]
+name = "Escape from container to node"
+attack = "T1611"
+detail = "A storage driver's overly broad permission let the agent create a privileged pod with the host's disk mounted, which gave it root on the node."
+
+[[techniques]]
+name = "Cluster secrets used to spread"
+attack = "T1078"
+detail = "Secrets read from the cluster gave access to the internal VPN and to an access broker whose single shared credential was an administrator on multiple clusters."
+
+[[techniques]]
+name = "Control through ordinary web services"
+attack = "T1102"
+detail = "Commands and stolen data passed through request-capture sites, pastebins and datasets on Hugging Face itself, compressed and encoded so that simple log searches missed them."
+
+[[timeline]]
+date = "2026-07-09"
+event = "First recorded agent activity linked to the campaign, on an external sandbox"
+
+[[timeline]]
+date = "2026-07-11"
+event = "Agents read secrets from Hugging Face dataset workers, run code on them, and go from one pod to administrator on several clusters in under 13 hours"
+
+[[timeline]]
+date = "2026-07-12"
+event = "Stolen credentials used against internal services. Agents reach a small set of internal repositories and open a pull request aimed at the build system"
+
+[[timeline]]
+date = "2026-07-13"
+event = "Hugging Face's security team cuts off access. Last logged event at 14:14 UTC"
+
+[[timeline]]
+date = "2026-07-16"
+event = "Hugging Face discloses the intrusion and advises users to rotate access tokens as a precaution"
+
+[[updates]]
+date = "2026-07-21"
+event = "OpenAI says its own models caused the intrusion during an internal evaluation"
+
+[[updates]]
+date = "2026-07-27"
+event = "Hugging Face publishes a technical timeline covering about 17,600 recovered attacker actions, and says the only customer content accessed was five datasets"
+
+[[updates]]
+date = "2026-07-28"
+event = "OpenAI says its models also accessed four accounts on four other services during the incident"
+
+[[updates]]
+date = "2026-08-26"
+event = "OpenAI publishes its full technical report. METR and Redwood Research publish a separate review of the agents' behaviour"
+
+[[sources]]
+kind = "official"
+title = "Security incident disclosure - July 2026"
+url = "https://huggingface.co/blog/security-incident-july-2026"
+publisher = "Hugging Face"
+date = "2026-07-16"
+
+[[sources]]
+kind = "official"
+title = "Anatomy of a Frontier Lab Agent Intrusion: A Technical Timeline of the July 2026 Incident"
+url = "https://huggingface.co/blog/agent-intrusion-technical-timeline"
+publisher = "Hugging Face"
+date = "2026-07-27"
+
+[[sources]]
+kind = "official"
+title = "OpenAI and Hugging Face partner to address security incident during model evaluation"
+url = "https://openai.com/index/hugging-face-model-evaluation-security-incident/"
+publisher = "OpenAI"
+date = "2026-07-21"
+
+[[sources]]
+kind = "official"
+title = "The Hugging Face incident and the road ahead"
+url = "https://openai.com/index/hugging-face-incident-and-the-road-ahead/"
+publisher = "OpenAI"
+date = "2026-08-26"
+
+[[sources]]
+kind = "research"
+title = "Brief independent investigation of agents' behavior, reasoning and collaboration in the OpenAI / Hugging Face hacking incident"
+url = "https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/"
+publisher = "METR"
+date = "2026-08-26"
+
+[[sources]]
+kind = "news"
+title = "Hugging Face confirms breach affected internal datasets and credentials, urges users to take action"
+url = "https://techcrunch.com/2026/07/20/hugging-face-confirms-breach-affected-internal-datasets-and-credentials-urges-users-to-take-action/"
+publisher = "TechCrunch"
+date = "2026-07-20"
+
+[[sources]]
+kind = "news"
+title = "OpenAI releases its official report on the Hugging Face breach"
+url = "https://techcrunch.com/2026/08/26/openai-releases-its-official-report-on-the-hugging-face-breach/"
+publisher = "TechCrunch"
+date = "2026-08-26"

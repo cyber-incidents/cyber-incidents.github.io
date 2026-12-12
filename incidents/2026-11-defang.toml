@@ -1,0 +1,90 @@
+title = "Production keys copied through the build system, then user database downloaded"
+company = "Defang"
+domain = "defang.io"
+date = "2026-11-12"
+disclosed = "2026-11-23"
+type = "data-breach"
+status = "confirmed"
+
+summary = """
+On 12 November 2026 an attacker got into the build system of Defang, whose tool deploys apps to customers' cloud accounts. They copied its production credentials and downloaded its main database, which covers everyone with a Defang Portal account.
+
+Defang found out on 23 November, when a routine scan flagged suspicious activity in its repositories. It replaced the credentials, emailed affected users that day and published a detailed account the next.
+"""
+
+impact = """
+The database held names, email addresses, GitHub or GitLab usernames and organizations, sign-up answers, names of connected repositories and cloud account identifiers. It also held copies of deployment state from 12 October to 19 November, which can contain customers' database passwords.
+
+The stolen credentials could have been used until 23 November to act in the repositories of users who had installed the Defang GitHub App, and to read billing details at Stripe, including the last four card digits. Defang says it holds no account passwords, full card numbers or customer cloud credentials. It later found no sign that the GitHub App credentials were used against users' repositories.
+"""
+
+cause = """
+A GitHub App meant only for development and testing had too many permissions on two of Defang's own repositories. Acting as that app, the attacker pushed a commit and tagged it as a release, and the production environment trusted release tags. Defang has not explained how the attacker came to control the app.
+"""
+
+lessons = [
+  "Do not let a tag alone unlock production. Limit who can create release tags, and require a person to approve jobs that can read production secrets.",
+  "Give development and test apps the fewest permissions possible, and keep them off repositories that deploy to production.",
+  "Use short-lived cloud credentials in CI instead of stored keys. The copied ones worked for 11 days.",
+  "Alert on new release tags and changed deployment settings from unusual accounts. The attack left traces in the repositories on 12 November, but nobody saw them until the 23rd.",
+  "Do not keep copies of customers' deployment state, which often contains passwords. Defang has stopped and deleted its copies.",
+  "Store the key that decrypts user tokens away from the database and the build system. Defang's tokens were encrypted, but the key was taken too.",
+  "If you used the Defang GitHub App, check your repositories and cloud logs from 11 November onward, and limit the deploy role to the branch you deploy from. Defang lists the steps in its post.",
+]
+
+[[techniques]]
+name = "Probing from new accounts"
+attack = "T1595"
+detail = "The day before, a group of linked, newly created GitHub accounts installed the app, signed up and spent hours trying to get other users' tokens. Defang says every attempt was rejected."
+
+[[techniques]]
+name = "Abuse of an over-privileged development app"
+attack = "T1078.004"
+detail = "The attacker acted as a GitHub App made for local testing. It could push code and change deployment settings in two of Defang's repositories."
+
+[[techniques]]
+name = "Malicious release tag"
+attack = "T1677"
+detail = "They tagged their own commit as a release. The production environment accepted the tag, so their code ran in CI with production credentials available and copied them."
+
+[[techniques]]
+name = "Database copied with the stolen credentials"
+attack = "T1213"
+detail = "About 90 minutes after taking the production credentials, the attacker downloaded the main database in 13 minutes."
+
+[[timeline]]
+date = "2026-11-11"
+event = "New, linked GitHub accounts probe Defang's build system and API without success"
+
+[[timeline]]
+date = "2026-11-12"
+event = "06:05 UTC: development and staging credentials copied. 06:26: production credentials copied"
+
+[[timeline]]
+date = "2026-11-12"
+event = "07:57 to 08:10 UTC: main database downloaded"
+
+[[timeline]]
+date = "2026-11-23"
+event = "A routine scan finds suspicious activity. Defang confirms the theft, replaces credentials and emails affected users"
+
+[[timeline]]
+date = "2026-11-24"
+event = "Defang publishes its account of the incident"
+
+[[updates]]
+date = "2026-12-01"
+event = "Defang finishes reviewing GitHub App activity from 11 to 23 November and finds no sign that the stolen app credentials were used against users' repositories"
+
+[[sources]]
+kind = "official"
+title = "Security incident: November 2026"
+url = "https://defang.io/blog/post/security-incident-november-2026/"
+publisher = "Defang"
+date = "2026-11-24"
+
+[[sources]]
+kind = "discussion"
+title = "Defang Security Incident"
+url = "https://news.ycombinator.com/item?id=50648035"
+publisher = "Hacker News"

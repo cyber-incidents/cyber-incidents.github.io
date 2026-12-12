@@ -1,0 +1,93 @@
+title = "Home lab Git server hijacked to mine cryptocurrency"
+company = "Phunky Cafe (home lab)"
+domain = "phunky.cafe"
+date = "2026-08-07"
+disclosed = "2026-08-10"
+type = "vulnerability"
+status = "confirmed"
+cves = ["CVE-2026-60004"]
+
+summary = """
+The owner of a home lab found that their self-hosted Forgejo server, a place to keep code, had been hacked and was mining cryptocurrency. An automated attack had registered an account, created a repository and triggered a known flaw within seconds.
+
+High processor use gave it away about a day later. The owner restored the server from a backup and published a post-mortem, which is the only first-hand account of this incident.
+"""
+
+impact = """
+The server ran a cryptocurrency miner for about 24 hours at roughly 50% processor use. The owner found no sign in network logs of remote control or of the attacker moving to other machines, and the host and other containers appeared clean. They had shut the infected container down before examining it, so it could not be fully investigated.
+"""
+
+cause = """
+The flaw, CVE-2026-60004, is in Gitea, the project Forgejo is based on. It lets anyone who can write to a repository run commands on the server. Two things made this server reachable: open sign-up was on, although the owner thought it was off, and Forgejo was still on version 13, which had stopped receiving updates in January 2026.
+"""
+
+lessons = [
+  "Turn off open registration on self-hosted Git servers, then check by loading the sign-up page while logged out. The owner believed it was already off.",
+  "If you run Gitea, update to 1.27.1 or later. If you run Forgejo, move to a supported version that includes the fix.",
+  "Track end-of-life dates for software pinned to a version. Forgejo has no 'latest' tag, so the owner's update tool never reported that version 13 was out of support.",
+  "Set an alert on sustained processor use. It is how this attack was found.",
+  "Restrict outgoing connections per container. The miner was downloaded from an outside server, which a Git server rarely needs to contact.",
+  "Keep daily backups that the server itself cannot change. They made recovery a simple rollback.",
+  "Pause or copy a suspicious container before deleting it, so you can still find out what happened.",
+  "Put services like this behind a VPN or single sign-on. The owner now allows sign-in only through a separate login service.",
+]
+
+[[techniques]]
+name = "Scan for vulnerable servers"
+attack = "T1595.002"
+detail = "The attacker's address loaded the site's front page 45 minutes before the attack. The owner presumes this was to check the version."
+
+[[techniques]]
+name = "Account created through open sign-up"
+attack = "T1136"
+detail = "A script registered an account and created a repository, which gave it the write access the flaw requires."
+
+[[techniques]]
+name = "Code execution through the patch feature"
+attack = "T1190"
+detail = "The diffpatch feature could be abused to plant a Git hook, a script that Git runs by itself. The requests matched a public proof of concept, according to the owner."
+
+[[techniques]]
+name = "Miner downloaded and hidden"
+attack = "T1496.001"
+detail = "A script picked the right program for the processor, tried to stop security tools and other heavy processes, started the miner and deleted the file so that it ran only from memory."
+
+[[timeline]]
+date = "2026-08-07"
+event = "08:04 (time zone not stated): the attacker's address first visits the site"
+
+[[timeline]]
+date = "2026-08-07"
+event = "08:49: account created, repository added and flaw triggered within seconds. The miner is downloaded about two minutes later"
+
+[[timeline]]
+date = "2026-08-08"
+event = "The owner sees processor alerts, finds an unknown account and shuts the container down. It is later restored from backup and updated to version 16"
+
+[[timeline]]
+date = "2026-08-10"
+event = "Post-mortem published"
+
+[[updates]]
+date = "2026-08-25"
+event = "The US agency CISA adds CVE-2026-60004 to its list of flaws known to be exploited in attacks"
+
+[[sources]]
+kind = "official"
+title = "My Homelab Got Hacked - A Postmortem"
+url = "https://phunky.cafe/my-homelab-got-hacked/"
+publisher = "Phunky Cafe"
+date = "2026-08-10"
+
+[[sources]]
+kind = "advisory"
+title = "Remote Code Execution via diffpatch Git Hook Installation (GHSA-rcr6-4jqh-j84m)"
+url = "https://github.com/go-gitea/gitea/security/advisories/GHSA-rcr6-4jqh-j84m"
+publisher = "Gitea"
+
+[[sources]]
+kind = "research"
+title = "Gitea vulnerability CVE-2026-60004: find impacted assets"
+url = "https://www.runzero.com/blog/gitea/"
+publisher = "runZero"
+date = "2026-08-25"

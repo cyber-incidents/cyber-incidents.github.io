@@ -1,0 +1,112 @@
+title = "Backdoor found in compression library releases"
+company = "XZ Utils"
+domain = "tukaani.org"
+date = "2024-03-29"
+type = "supply-chain"
+status = "confirmed"
+cves = ["CVE-2024-3094"]
+
+summary = """
+Release files for versions 5.6.0 and 5.6.1 of XZ Utils, a compression library included in most Linux distributions, contained a hidden backdoor. A developer noticed that SSH logins on Debian's unstable branch were using too much CPU, traced the problem to the library and reported it publicly on 29 March 2024. It was caught before most distributions had shipped the affected versions in stable releases.
+"""
+
+impact = """On some systems the code hooked into the OpenSSH server before login, and the developer who found it suspected it could allow unauthorized access or remote code execution. Affected distributions included Debian unstable, Fedora Rawhide and the Fedora 40 beta, openSUSE Tumbleweed and MicroOS, Kali Linux and some Arch Linux images. Stable branches of most major distributions were not affected."""
+cause = """The project's original maintainer says both release files were created and signed by a co-maintainer using the name Jia Tan. Rapid7 notes that this contributor had worked on the project for several years. Who was behind the name has not been established publicly in the sources listed here."""
+
+lessons = [
+  "Build from the version control repository, or check that release archives match it. The code that switched the backdoor on was only in the release archives.",
+  "Look into small unexplained slowdowns and tool errors. This was found because logins used too much CPU and a memory checker complained.",
+  "Keep fast-moving distributions away from production and internet-facing servers. Stable releases were mostly unaffected.",
+  "Reduce what security-critical programs load. The SSH server was exposed only because some distributions linked it to a library that pulled in xz.",
+  "Support maintainers of small but critical projects. Here a lone maintainer was pressed to hand over control, and a stranger gained it.",
+  "Rebuild container images from current bases and scan old ones. Affected images were still public more than a year later.",
+]
+
+[[techniques]]
+name = "Building trust over two years"
+detail = "An account named Jia Tan sent harmless patches from October 2021. Other accounts pressed the maintainer to hand over control, and Jia Tan had commit access by the end of 2022 and was making releases by March 2023."
+
+[[techniques]]
+name = "Payload hidden in test files"
+attack = "T1027"
+detail = "The backdoor was stored inside binary test files that looked like ordinary sample data."
+
+[[techniques]]
+name = "Altered release archives"
+attack = "T1195.002"
+detail = "A modified build script existed only in the published archives. It unpacked the hidden code during builds of Debian and RPM packages on x86-64 Linux."
+
+[[techniques]]
+name = "Hooking into SSH login"
+attack = "T1554"
+detail = "On systems where the SSH server loads the library indirectly, the code replaced a function used to check login keys. Later analysis found that only someone with a particular private key could use it to run commands."
+
+[[techniques]]
+name = "Pushing distributions to upgrade"
+detail = "The same person and other new accounts asked distributions to adopt the affected versions quickly."
+
+[[timeline]]
+date = "2021-10-29"
+event = "Jia Tan sends a first, harmless patch"
+
+[[timeline]]
+date = "2024-02-24"
+event = "Version 5.6.0 is released with the backdoor"
+
+[[timeline]]
+date = "2024-03-09"
+event = "Version 5.6.1 is released with an updated backdoor"
+
+[[timeline]]
+date = "2024-03-28"
+event = "The developer who found it privately alerts Debian and other distributions"
+
+[[timeline]]
+date = "2024-03-29"
+event = "Backdoor reported on the oss-security mailing list"
+
+[[timeline]]
+date = "2024-04-09"
+event = "The XZ repositories become available on GitHub again"
+
+[[timeline]]
+date = "2024-05-29"
+event = "Project publishes its review of the affected code and clean releases"
+
+[[updates]]
+date = "2025-08-12"
+event = "Binarly reports 35 Docker Hub images that still contain the backdoor. Debian chose to keep its old images as a historical record and considers exploitation in containers extremely unlikely"
+
+[[sources]]
+kind = "official"
+title = "XZ Utils backdoor"
+url = "https://tukaani.org/xz-backdoor/"
+publisher = "Tukaani Project"
+
+[[sources]]
+kind = "discussion"
+title = "backdoor in upstream xz/liblzma leading to ssh server compromise"
+url = "https://www.openwall.com/lists/oss-security/2024/03/29/4"
+publisher = "oss-security"
+date = "2024-03-29"
+
+[[sources]]
+kind = "research"
+title = "Backdoored XZ Utils (CVE-2024-3094)"
+url = "https://www.rapid7.com/blog/post/2024/04/01/etr-backdoored-xz-utils-cve-2024-3094/"
+publisher = "Rapid7"
+date = "2024-04-01"
+
+[[sources]]
+kind = "research"
+title = "Timeline of the xz open source attack"
+url = "https://research.swtch.com/xz-timeline"
+publisher = "Russ Cox"
+date = "2024-04-01"
+
+[[sources]]
+kind = "news"
+title = "Researchers Spot XZ Utils Backdoor in Dozens of Docker Hub Images, Fueling Supply Chain Risks"
+url = "https://thehackernews.com/2025/08/researchers-spot-xz-utils-backdoor-in.html"
+publisher = "The Hacker News"
+date = "2025-08-12"

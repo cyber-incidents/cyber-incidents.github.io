@@ -1,0 +1,112 @@
+title = "Stolen OAuth tokens used to take data from customers' Salesforce accounts"
+company = "Klue"
+domain = "klue.com"
+date = "2026-06-11"
+disclosed = "2026-06-18"
+type = "credential-theft"
+status = "confirmed"
+
+summary = """
+An attacker added code to the integration service of Klue, a market research company, and collected the OAuth tokens that connect it to customers' other tools. The tokens were then used to take data from connected accounts, including Salesforce. Salesforce alerted Klue on 12 June 2026.
+
+A group calling itself Icarus claimed the attack and demanded a ransom. Klue later told customers that Icarus said it was deleting the data, and that a second group was trying to extort them directly.
+"""
+
+impact = """Klue has not said how many customers were affected. The second group claimed 195. TechCrunch listed Gong, Jamf, HackerOne, Huntress, Insurity, LastPass, OneTrust, Recorded Future, Snyk, Sprout Social and Tanium as confirmed. Klue says it found no evidence that content stored in its own platform was affected."""
+cause = """Klue says the attacker used a compromised GitHub personal access token, and that CrowdStrike could not determine how it was obtained. A spokesperson told TechCrunch the credential had been given to a third party in 2022 for a limited pilot."""
+
+lessons = [
+  "Give every pilot or prototype credential an expiry date and an owner. The one used here dated from 2022 and still worked.",
+  "Replace long-lived GitHub personal access tokens with GitHub Apps or short-lived credentials. Klue has since blocked personal tokens across its organization.",
+  "Require review for code changes to services that hold customer tokens, and alert on unexpected deployments.",
+  "List the vendor apps connected to your Salesforce, limit the objects each can read, and alert on bulk exports or unfamiliar client names.",
+  "When a connected vendor is breached, revoke its active sessions and tokens as well as disabling the integration, then check your own logs.",
+  "Avoid opening leaked archives to check your exposure. Huntress warns they may contain malware.",
+]
+
+[[techniques]]
+name = "Use of a forgotten access token"
+attack = "T1550.001"
+detail = "The attacker used a GitHub personal access token that had been compromised earlier. Klue says it was given to a third party in 2022 for a limited pilot. TechCrunch reported that it was not revoked afterwards."
+
+[[techniques]]
+name = "Malicious change to the integration service"
+detail = "With that access the attacker added code to the service that connects Klue to customers' tools."
+
+[[techniques]]
+name = "Collecting customers' OAuth tokens"
+attack = "T1528"
+detail = "The added code gathered third-party credentials, including Salesforce access and refresh tokens."
+
+[[techniques]]
+name = "Bulk export from customers' Salesforce accounts"
+attack = "T1213.004"
+detail = "The stolen tokens were used to query customers' systems directly. Huntress saw bulk exports of everything the token could read, with odd or blank client names in the requests."
+
+[[techniques]]
+name = "Extortion of the downstream victims"
+attack = "T1657"
+detail = "Huntress staff received extortion emails, and Icarus published data from Huntress and others."
+
+[[timeline]]
+date = "2026-06-11"
+event = "Attacker injects code into Klue's integration service"
+
+[[timeline]]
+date = "2026-06-12"
+event = "Salesforce alerts Klue, which disables the credentials"
+
+[[timeline]]
+date = "2026-06-16"
+event = "Huntress staff receive extortion emails"
+
+[[timeline]]
+date = "2026-06-22"
+event = "Icarus publishes data from Huntress and other companies"
+
+[[updates]]
+date = "2026-06-23"
+event = "Klue tells TechCrunch that the credential came from a limited pilot in 2022"
+
+[[updates]]
+date = "2026-06-25"
+event = "Klue is reported to have told customers that Icarus says it is deleting the data, while a second group makes its own threats"
+
+[[updates]]
+date = "2026-07-01"
+event = "Klue publishes the results of CrowdStrike's investigation and its security changes"
+
+[[sources]]
+kind = "official"
+title = "An Update on the Recent Klue Security Incident"
+url = "https://klue.com/blog/an-update-on-recent-klue-security-incident"
+publisher = "Klue"
+date = "2026-06-18"
+
+[[sources]]
+kind = "official"
+title = "CrowdStrike Investigation Summary and Security Improvements"
+url = "https://klue.com/blog/crowdstrike-investigation-summary-and-security-improvements"
+publisher = "Klue"
+date = "2026-07-01"
+
+[[sources]]
+kind = "news"
+title = "Klue says hackers stole credential from 2022 that led to customer data breaches"
+url = "https://techcrunch.com/2026/06/23/klue-says-hackers-stole-credential-from-2022-that-led-to-customer-data-breaches/"
+publisher = "TechCrunch"
+date = "2026-06-23"
+
+[[sources]]
+kind = "news"
+title = "Hacked Klue says criminals are deleting stolen customer data, but now other hackers are making threats"
+url = "https://techcrunch.com/2026/06/25/hacked-klue-says-criminals-are-deleting-stolen-customer-data-but-now-other-hackers-are-making-threats/"
+publisher = "TechCrunch"
+date = "2026-06-25"
+
+[[sources]]
+kind = "research"
+title = "Cybercrime Breaches Klue: Salesforce Data Impacted for Many Victims, including Huntress"
+url = "https://www.huntress.com/blog/klue-breach-investigation"
+publisher = "Huntress"
+date = "2026-06-18"

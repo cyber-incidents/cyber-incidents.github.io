@@ -1,0 +1,168 @@
+title = "84 malicious versions of 42 npm packages published through its own release workflow"
+company = "TanStack"
+domain = "tanstack.com"
+date = "2026-05-11"
+disclosed = "2026-05-11"
+type = "supply-chain"
+status = "confirmed"
+cves = ["CVE-2026-45321"]
+
+summary = """
+On 11 May 2026 an attacker published 84 malicious versions of 42 @tanstack npm packages in about six minutes. The packages came out of TanStack's real GitHub Actions release workflow, so they carried valid provenance. A StepSecurity researcher reported the problem about 20 minutes later. TanStack deprecated the versions the same evening and npm removed the files. Only the Router/Start repository was affected; Query, Table, Form, Virtual and Store were not.
+"""
+
+impact = """
+The malware ran at install time and looked for AWS, GCP, Kubernetes, Vault, npm, GitHub and SSH credentials. It could also republish other packages the victim maintains. Snyk lists Mistral AI and UiPath packages among those hit next, and counted at least 170 affected packages by the end of the day. OpenAI said two employee devices were affected and limited credential material was taken from internal repositories. Nx later traced its own incident back to this one, and GitHub traced a breach to the malicious Nx Console extension that followed.
+"""
+
+cause = """
+TanStack describes three chained weaknesses: a pull_request_target workflow that built code from a fork, GitHub Actions cache poisoning that carried attacker files into the release job, and theft of the job's OIDC token from runner memory. TanStack says no npm tokens were stolen. StepSecurity, as cited by Snyk, attributes the attack to the group TeamPCP.
+"""
+
+lessons = [
+  "Do not build or run code from forks in pull_request_target workflows. TanStack removed the trigger from its CI and says it will handle fork results through a separate, sandboxed job if it needs to.",
+  "Do not let release jobs restore caches that pull request jobs can write. TanStack turned off caching in its release pipeline.",
+  "Give publish permission only to the job that publishes, tie trusted publishing to one workflow and branch, and require a person to approve each release.",
+  "Do not treat valid provenance as proof that a package is safe. Here it correctly described a build that had been poisoned.",
+  "Set a minimum release age in your package manager so new versions wait before they are installed. These were reported within 26 minutes. Check that your version supports the setting: an Nx contributor was caught because an older pnpm silently ignored it.",
+  "Block install scripts by default, and flag dependencies that resolve to a git commit instead of the npm registry.",
+  "Alert on every publish of your own packages, above all during a failed workflow run. Both release runs here failed, yet packages came out. TanStack had no alert and heard about it from an outside researcher.",
+  "Pin GitHub Actions to full commit hashes and scan workflows with a tool such as zizmor, as TanStack decided to do.",
+  "If a machine installed a bad version, isolate it and remove the malware before revoking tokens. A report in the GitHub issue says it watches the stolen token and may delete the home directory once the token is revoked. Then rotate every credential the machine could reach.",
+]
+
+[[techniques]]
+name = "Running fork code in a trusted workflow"
+attack = "T1677"
+detail = "The attacker opened a pull request from a fork. A pull_request_target workflow, which runs with the main repository's context, checked out and built the fork's code. Limiting the workflow to read-only contents did not stop it from writing to the cache."
+
+[[techniques]]
+name = "Build cache poisoning"
+detail = "The attacker's code saved a tampered pnpm store under the cache key the release workflow would look for. The pull request was then reset and closed, but the poisoned cache stayed. The next release runs restored it about eight hours later."
+
+[[techniques]]
+name = "Reading the publishing token from runner memory"
+attack = "T1003.007"
+detail = "Inside the release job, the malware read the memory of the GitHub Actions runner process and took the short-lived OIDC token. npm trusted publishing accepts that token in place of a password."
+
+[[techniques]]
+name = "Publishing under the project's own identity"
+attack = "T1195.002"
+detail = "The code published straight to npm with the stolen token, skipping the workflow's normal publish step. The releases carried valid SLSA provenance because they really did come from TanStack's release workflow."
+
+[[techniques]]
+name = "Malicious optional dependency that runs at install"
+detail = "Each bad version listed an extra optional dependency that pointed to a commit in a fork instead of an npm package. Its prepare script ran an obfuscated file of about 2.3 MB during installation."
+
+[[techniques]]
+name = "Credential theft from developer and CI machines"
+attack = "T1552.001"
+detail = "The payload collected AWS, GCP, Kubernetes, Vault, npm, GitHub and SSH credentials and sent them out through the Session messenger's file upload network. TanStack notes that this left no attacker-owned server to block."
+
+[[techniques]]
+name = "Self-propagation"
+attack = "T1195.002"
+detail = "The malware looked up other packages its victim could publish and released infected versions of them, which carried the attack to other projects."
+
+[[timeline]]
+date = "2026-05-10"
+event = "Attacker creates a fork of the TanStack Router repository and adds a malicious commit"
+
+[[timeline]]
+date = "2026-05-11"
+event = "Pull request opened at about 10:49 UTC; its code runs in CI and the poisoned cache is saved at 11:29"
+
+[[timeline]]
+date = "2026-05-11"
+event = "Two release runs restore the cache; malicious versions are published at 19:20 and 19:26 UTC"
+
+[[timeline]]
+date = "2026-05-11"
+event = "A StepSecurity researcher reports the packages at 19:46 UTC; TanStack starts its response at about 20:00"
+
+[[timeline]]
+date = "2026-05-11"
+event = "All 84 versions are deprecated by 21:03 UTC, and npm removes the files between 22:13 and 23:55"
+
+[[timeline]]
+date = "2026-05-15"
+event = "TanStack finishes a three-day security sweep and says every available version is safe to install"
+
+[[updates]]
+date = "2026-05-12"
+event = "TanStack publishes its hardening plan: no pull_request_target, no release caches, pinned actions, no SMS two-factor codes, and pnpm 11 for its install cooldown"
+
+[[updates]]
+date = "2026-05-13"
+event = "OpenAI says two employee devices were affected and that it is replacing its code-signing certificates; macOS users must update their apps"
+
+[[updates]]
+date = "2026-05-21"
+event = "Nx says a contributor's GitHub token, stolen through a TanStack package on 11 May, was used to publish a malicious Nx Console extension"
+
+[[updates]]
+date = "2026-12-10"
+event = "GitHub's final report on the breach that followed from Nx Console puts the number of copied internal repositories at about 4,300"
+
+[[sources]]
+kind = "official"
+title = "Postmortem: TanStack npm supply-chain compromise"
+url = "https://tanstack.com/blog/npm-supply-chain-compromise-postmortem"
+publisher = "TanStack"
+date = "2026-05-11"
+
+[[sources]]
+kind = "advisory"
+title = "Malware in @tanstack/* packages exfiltrates cloud credentials, GitHub tokens, and SSH keys"
+url = "https://github.com/advisories/GHSA-g7cv-rxg3-hmpx"
+publisher = "GitHub Advisory Database"
+date = "2026-05-11"
+
+[[sources]]
+kind = "research"
+title = "TanStack npm packages compromised inside the Mini Shai-Hulud supply chain attack"
+url = "https://snyk.io/blog/tanstack-npm-packages-compromised/"
+publisher = "Snyk"
+date = "2026-05-11"
+
+[[sources]]
+kind = "official"
+title = "Our response to the TanStack npm supply chain attack"
+url = "https://openai.com/index/our-response-to-the-tanstack-npm-supply-chain-attack/"
+publisher = "OpenAI"
+date = "2026-05-13"
+
+[[sources]]
+kind = "official"
+title = "Postmortem: Nx Console v18.95.0 supply-chain compromise"
+url = "https://nx.dev/blog/nx-console-v18-95-0-postmortem"
+publisher = "Nx"
+date = "2026-05-21"
+
+[[sources]]
+kind = "discussion"
+title = "Several npm latest releases were compromised (issue #7383)"
+url = "https://github.com/TanStack/router/issues/7383"
+publisher = "GitHub"
+date = "2026-05-11"
+
+[[sources]]
+kind = "official"
+title = "Hardening TanStack After the npm Compromise"
+url = "https://tanstack.com/blog/incident-followup"
+publisher = "TanStack"
+date = "2026-05-12"
+
+[[sources]]
+kind = "official"
+title = "Update on the May 2026 GitHub security incident"
+url = "https://blog.github.com/security/update-on-the-may-2026-github-security-incident/"
+publisher = "GitHub"
+date = "2026-12-10"
+
+[[sources]]
+kind = "research"
+title = "Mini Shai-Hulud: Where SLSA's Boundaries Fall"
+url = "https://openssf.org/blog/2026/06/10/mini-shai-hulud-where-slsas-boundaries-fall/"
+publisher = "OpenSSF"
+date = "2026-06-10"

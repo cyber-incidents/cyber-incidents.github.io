@@ -1,0 +1,93 @@
+title = "Instagram accounts taken over through an AI support assistant"
+company = "Meta"
+domain = "meta.com"
+date = "2026-04-17"
+disclosed = "2026-06-01"
+type = "account-takeover"
+status = "confirmed"
+
+summary = """
+Attackers used Meta's AI support assistant to take over Instagram accounts. They asked it to link an account they did not own to their own email address, and the password reset then went to them. The Obama White House account and that of the US Space Force's top enlisted leader were briefly defaced at the end of May 2026.
+
+Meta fixed the problem and reported it to the Maine attorney general. The filing, as quoted by the press, counts 20,225 people affected and dates the breach from 17 April to its discovery on 31 May.
+"""
+
+impact = """
+20,225 people were affected, according to the filing. Meta said it did not know what personal information, if any, was actually viewed. Attackers may have been able to see contact details, dates of birth, profile information, direct messages, account history and linked services.
+
+Attackers also claimed to have taken short, valuable usernames. Krebs on Security reported that claim without confirming it.
+"""
+
+cause = """
+Meta told the Maine attorney general that the support tool, High Touch Support, worked as intended, but that a bug in a separate code path did not check whether the email address given in a reset request matched the one on the account. The reset link went to the unrecognised address instead of being refused.
+"""
+
+ai = """
+The AI assistant was the way in: it handled account recovery conversations and could trigger a password reset. Meta disputes that the AI was at fault and says backend checks failed, not the agent itself. Press reports describe the attackers as persuading the assistant to add a new email address.
+"""
+
+lessons = [
+  "Check ownership in the code that performs the reset, not in the assistant that asks for it. Meta's own explanation is that the backend did not compare the new email with the one on file.",
+  "Treat an AI assistant that can change logins as a privileged system. Limit what it can do on its own, and send a new recovery address through a check on a channel the owner already controls.",
+  "Alert the existing email address and phone number, and add a waiting period, when a recovery address is added and then used for a reset straight away.",
+  "Do not count a login location near the owner's home as proof of identity. The attackers used VPNs to appear close to the target.",
+  "Turn on two-factor authentication for Instagram. The people who published the method said it failed on accounts that had it.",
+  "Review other recovery routes for the same missing check. Abuse ran for about six weeks before Meta found it.",
+]
+
+[[techniques]]
+name = "Location matching through a VPN"
+attack = "T1090"
+detail = "Attackers connected from an address near the target's usual location so that the recovery request looked normal, according to a video they published."
+
+[[techniques]]
+name = "Account recovery through the AI assistant"
+detail = "They started a password reset, chose to chat with the support assistant and asked it to link the account to an email address they controlled."
+
+[[techniques]]
+name = "Reset sent to an unverified address"
+detail = "The backend did not check the address against the account, so the code or link went to the attacker, who set a new password and took over the account."
+
+[[timeline]]
+date = "2026-04-17"
+event = "Start of the breach, according to Meta's filing as reported by Gizmodo"
+
+[[timeline]]
+date = "2026-05-31"
+event = "Instructions spread on Telegram, and well-known accounts are defaced over the weekend. Meta identifies the flaw, disables the tool and cancels outstanding reset links"
+
+[[timeline]]
+date = "2026-06-01"
+event = "Krebs on Security reports the method. A Meta spokesperson says the issue is resolved"
+
+[[updates]]
+date = "2026-06-05"
+event = "Meta files a breach notice with the Maine attorney general, giving a total of 20,225 people affected"
+
+[[sources]]
+kind = "tweet"
+title = "Meta's Andy Stone: issue resolved, impacted accounts being secured"
+url = "https://x.com/andymstone/status/2061486724199379186"
+publisher = "@andymstone"
+date = "2026-06-01"
+
+[[sources]]
+kind = "news"
+title = "Meta Says Thousands of Instagram Accounts Were Breached Through Its AI Support Assistant"
+url = "https://gizmodo.com/meta-says-thousands-of-instagram-accounts-were-breached-through-its-ai-support-assistant-2000768770"
+publisher = "Gizmodo"
+date = "2026-06-08"
+
+[[sources]]
+kind = "news"
+title = "Hackers Used Meta's AI Support Bot to Seize Instagram Accounts"
+url = "https://krebsonsecurity.com/2026/06/hackers-used-metas-ai-support-bot-to-seize-instagram-accounts/"
+publisher = "Krebs on Security"
+date = "2026-06-01"
+
+[[sources]]
+kind = "news"
+title = "Meta reveals over 20,000 Instagram accounts hacked and stolen using AI support bot"
+url = "https://www.techradar.com/pro/security/meta-reveals-over-20-000-instagram-accounts-hacked-and-stolen-using-ai-support-bot"
+publisher = "TechRadar"
+date = "2026-06-08"

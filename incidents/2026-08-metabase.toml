@@ -1,0 +1,122 @@
+title = "Zero-day in cloud service exposes customer data at Framework and others"
+company = "Metabase"
+domain = "metabase.com"
+date = "2026-08-03"
+disclosed = "2026-08-06"
+type = "vulnerability"
+status = "confirmed"
+cves = ["CVE-2026-72898"]
+
+summary = """
+Attackers used a previously unknown flaw to break into Metabase Cloud, a hosted analytics service, and reach data belonging to its customers. Metabase disclosed the attack on 6 August 2026, patched its cloud service and told people running their own copies to upgrade.
+
+The laptop maker Framework said the breach affected all of its customers. n8n, Tally, Kilo Code, Checkly and Cypress also reported exposed data.
+"""
+
+impact = """Framework lost customer names, email addresses, phone numbers, physical addresses and login IP addresses, but says payment and order records were not accessed. Tally reported email addresses and password hashes, and Kilo Code reported names, emails and Slack access tokens. n8n said 136 customer records were taken, five of them with hashed passwords."""
+cause = """An SQL injection flaw in the password reset endpoint let an attacker without an account gain administrator access. It affected versions 58 and above. CISA added it to its list of known exploited vulnerabilities."""
+ai = """Metabase believes the attack needed significant help from large language models. It says some early requests carried text that looked like an attempt to override an AI model's safety rules. This is the company's assessment."""
+
+lessons = [
+  "If you host Metabase yourself on version 58 or later, upgrade to a fixed release, delete all active sessions, remove unknown API keys and rotate the credentials of connected databases.",
+  "Search logs for the sign Metabase published: a failed password reset request (400) followed by a successful current-user request (200).",
+  "Do not expose analytics tools to the open internet. Put them behind a VPN or single sign-on proxy.",
+  "Send analytics tools only the columns they need, with secrets and personal data removed. Checkly said its analytics setup held more sensitive data and broader access than it needed.",
+  "Give the analytics tool a narrow, read-only database account, so that taking over the tool does not expose everything.",
+  "When validating API input, reject unknown fields instead of ignoring them. Extra fields passed through to the database layer made this attack possible.",
+]
+
+[[techniques]]
+name = "SQL injection before login"
+attack = "T1190"
+detail = "The password reset endpoint accepted unexpected extra fields and passed them on. One of them reached the database layer and was treated as raw SQL, with no account needed."
+
+[[techniques]]
+name = "Forging an administrator session"
+detail = "The injected SQL added a session for the first administrator account, so no password was stolen or guessed."
+
+[[techniques]]
+name = "Creating API keys for bulk access"
+detail = "On some instances the attacker used the session to create an API key and download whole tables. A key created outside working hours is what a customer noticed."
+
+[[techniques]]
+name = "Querying connected data warehouses"
+attack = "T1213"
+detail = "The tool's stored connections gave the attacker access to customers' own data. Checkly measured about 26 minutes of read-only queries against its warehouse."
+
+[[timeline]]
+date = "2026-07-31"
+event = "Exploitation begins, according to Cypress"
+
+[[timeline]]
+date = "2026-08-02"
+event = "Attack lasts about four hours, according to Kilo Code's account"
+
+[[timeline]]
+date = "2026-08-06"
+event = "Metabase discloses the attack and releases fixes"
+
+[[timeline]]
+date = "2026-08-11"
+event = "CISA lists the flaw as exploited, with a 14 August deadline for US agencies"
+
+[[timeline]]
+date = "2026-08-03"
+event = "A customer reports a suspicious API key; Metabase finds and patches the flaw in its cloud service"
+
+[[updates]]
+date = "2026-08-12"
+event = "Metabase ships a first set of wider security changes"
+
+[[updates]]
+date = "2026-08-27"
+event = "Metabase publishes its account of the attack and says under 3% of cloud customers were compromised"
+
+[[sources]]
+kind = "official"
+title = "Security update available for Metabase - Please upgrade now"
+url = "https://www.metabase.com/blog/security-update-6-aug-2026"
+publisher = "Metabase"
+date = "2026-08-06"
+
+[[sources]]
+kind = "news"
+title = "Computer maker Framework notifies 'all customers' of a data breach"
+url = "https://techcrunch.com/2026/08/07/computer-maker-framework-notifies-all-customers-of-a-data-breach/"
+publisher = "TechCrunch"
+date = "2026-08-07"
+
+[[sources]]
+kind = "news"
+title = "Metabase Zero-Day Exploited in Wild Allows Admin Access Without Authentication"
+url = "https://thehackernews.com/2026/08/metabase-zero-day-exploited-in-wild.html"
+publisher = "The Hacker News"
+date = "2026-08-08"
+
+[[sources]]
+kind = "news"
+title = "Metabase zero-day exploited to access Framework customer data"
+url = "https://www.helpnetsecurity.com/2026/08/10/metabase-zero-day-framework-tally-kilo-code/"
+publisher = "Help Net Security"
+date = "2026-08-10"
+
+[[sources]]
+kind = "official"
+title = "August 2026 Security Vulnerability: What happened?"
+url = "https://www.metabase.com/blog/vulnerability-what-happened"
+publisher = "Metabase"
+date = "2026-08-27"
+
+[[sources]]
+kind = "official"
+title = "Metabase Security Incident"
+url = "https://www.checklyhq.com/blog/metabase-security-incident/"
+publisher = "Checkly"
+date = "2026-08-10"
+
+[[sources]]
+kind = "official"
+title = "Cypress Security Incident: Status and Response"
+url = "https://www.cypress.io/blog/cypress-security-incident-status-and-response"
+publisher = "Cypress"
+date = "2026-08-13"

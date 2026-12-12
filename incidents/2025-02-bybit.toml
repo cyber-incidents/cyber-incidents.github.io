@@ -1,0 +1,153 @@
+title = "About $1.5 billion in Ethereum stolen from a cold wallet"
+company = "Bybit"
+domain = "bybit.com"
+date = "2025-02-21"
+type = "crypto-theft"
+status = "confirmed"
+
+summary = """
+Attackers took more than 400,000 ETH and stETH from the crypto exchange Bybit during what looked like a routine transfer out of a cold wallet. The signing page showed the right details, but the transaction underneath handed over control of the wallet. The FBI attributed the theft to North Korea and tracks the activity as TraderTraitor.
+"""
+
+impact = """Bybit first put the loss at more than 1.5 billion dollars, though the notice on its site now says more than 1.4 billion. The FBI says approximately 1.5 billion. Bybit said client funds and its other cold wallets were not affected. By August 2026 it had recovered 48.4 million dollars, about 3 percent."""
+cause = """Sygnia, which investigated for Bybit, cites a preliminary Mandiant report that the attackers compromised a developer's Mac at Safe{Wallet}, the third-party wallet service Bybit used, and then reached Safe's AWS account. On 19 February they altered JavaScript served by Safe's website so that it would change transactions from one specific Bybit wallet. Safe{Wallet} confirmed that a developer's machine had been compromised."""
+
+lessons = [
+  "Check what a hardware wallet is actually signing on a separate device, and decode the transaction independently. Do not trust the web page that prepared it.",
+  "Refuse or manually review multi-signature transactions that use a delegate call or change the wallet's own contract.",
+  "Use an allow list of destinations, delays and limits for large cold wallet transfers, so one bad signature cannot empty the wallet.",
+  "If you serve a signing interface, monitor the live JavaScript for changes that did not come from your release pipeline, and limit who can write to the storage that serves it.",
+  "Keep cloud sessions short and tied to a device. Stolen active session tokens let the attackers skip multi-factor login.",
+  "Run unfamiliar code projects, such as coding tests or sample Docker projects, only on isolated machines with no work credentials.",
+]
+
+[[techniques]]
+name = "Social engineering of a wallet developer"
+attack = "T1204.002"
+detail = "A Safe{Wallet} developer's Mac was compromised through a Docker project in the downloads folder. Sygnia considers social engineering likely."
+
+[[techniques]]
+name = "Stolen cloud session tokens"
+attack = "T1550.001"
+detail = "The attackers used the developer's active AWS session tokens to enter Safe's cloud account, which avoided a new multi-factor check."
+
+[[techniques]]
+name = "Altered website code"
+attack = "T1565.001"
+detail = "They changed JavaScript stored in the bucket that served Safe's web interface."
+
+[[techniques]]
+name = "Targeted trigger"
+attack = "T1480"
+detail = "The added code did nothing unless the transaction came from one specific Bybit wallet or from a second address that Sygnia thinks belonged to the attackers, so other users saw no change."
+
+[[techniques]]
+name = "Disguised transaction"
+detail = "Signers saw normal details, but approved a delegate call that replaced the wallet's contract with one the attackers controlled."
+
+[[techniques]]
+name = "Theft and cleanup"
+attack = "T1657"
+detail = "The attackers swept the funds, and the website code was changed back about two minutes after the malicious transaction ran."
+
+[[timeline]]
+date = "2025-02-04"
+event = "A Safe{Wallet} developer's workstation is compromised"
+
+[[timeline]]
+date = "2025-02-19"
+event = "Malicious code is added to Safe{Wallet}'s web interface"
+
+[[timeline]]
+date = "2025-02-21"
+event = "Funds are stolen and Bybit discloses it the same day. Bybit put the time at about 12:30 UTC; Sygnia places the malicious transaction at 14:13 UTC"
+
+[[timeline]]
+date = "2025-02-26"
+event = "FBI attributes the theft to North Korea"
+
+[[updates]]
+date = "2026-06-18"
+event = "Bybit sues North Korea and the Lazarus Group in a US federal court. It tells the court that 90.2 percent of the stolen assets can no longer be traced"
+
+[[updates]]
+date = "2026-07-30"
+event = "The court partly grants a preliminary injunction; the case is unsealed on 6 August"
+
+[[updates]]
+date = "2026-08-07"
+event = "Bybit says it has recovered 48.4 million dollars and that more than 30.5 million is frozen at exchanges and custodians"
+
+[[sources]]
+kind = "official"
+title = "Incident Update: Unauthorized Activity Involving ETH Cold Wallet"
+url = "https://announcements.bybitglobal.com/en/article/incident-update-unauthorized-activity-involving-eth-cold-wallet-blt292c0454d26e9140/"
+publisher = "Bybit"
+date = "2025-02-21"
+
+[[sources]]
+kind = "official"
+title = "Bybit Incident Update: Unauthorized Activity Involving ETH Cold Wallet (reposted statement)"
+url = "https://mondovisione.com/media-and-resources/news/bybit-incident-update-unauthorized-activity-involving-eth-cold-wallet-2025223/"
+publisher = "Bybit, via Mondo Visione"
+date = "2025-02-21"
+
+[[sources]]
+kind = "advisory"
+title = "North Korea Responsible for $1.5 Billion Bybit Hack"
+url = "https://www.ic3.gov/PSA/2025/PSA250226"
+publisher = "FBI"
+date = "2025-02-26"
+
+[[sources]]
+kind = "research"
+title = "Bybit - What We Know So Far"
+url = "https://www.sygnia.co/blog/sygnia-investigation-bybit-hack/"
+publisher = "Sygnia"
+date = "2025-03-16"
+
+[[sources]]
+kind = "news"
+title = "Bybit Hack Traced to Safe{Wallet} Supply Chain Attack Exploited by North Korean Hackers"
+url = "https://thehackernews.com/2025/02/bybit-hack-traced-to-safewallet-supply.html"
+publisher = "The Hacker News"
+date = "2025-02-27"
+
+[[sources]]
+kind = "tweet"
+title = "Bybit's first statement on the attack"
+url = "https://x.com/Bybit_Official/status/1892965292931702929"
+publisher = "@Bybit_Official"
+
+[[sources]]
+kind = "tweet"
+title = "Safe{Wallet} statement on the compromised developer machine"
+url = "https://x.com/safe/status/1894768522720350673"
+publisher = "@safe"
+
+[[sources]]
+kind = "research"
+title = "Bybit Heist Case Study: When Billions Vanish"
+url = "https://www.sygnia.co/case-study/bybit-heist-case-study/"
+publisher = "Sygnia"
+
+[[sources]]
+kind = "news"
+title = "Bybit Has Recovered $48.4 Million From Its $1.5 Billion Lazarus Hack"
+url = "https://financefeeds.com/bybit-has-recovered-48-4-million-from-its-1-5-billion-lazarus-hack/"
+publisher = "FinanceFeeds"
+date = "2026-08-11"
+
+[[sources]]
+kind = "news"
+title = "Bybit wins U.S. court support to trace $1.5B hack funds"
+url = "https://crypto.news/bybit-wins-u-s-court-support-to-trace-1-5b-hack-funds/"
+publisher = "crypto.news"
+date = "2026-08-09"
+
+[[sources]]
+kind = "news"
+title = "Bybit Confirms Record-Breaking $1.5 Billion Crypto Heist in Sophisticated Cold Wallet Attack"
+url = "https://thehackernews.com/2025/02/bybit-confirms-record-breaking-146.html"
+publisher = "The Hacker News"
+date = "2025-02-22"

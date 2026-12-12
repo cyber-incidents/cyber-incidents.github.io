@@ -1,0 +1,117 @@
+title = "Stolen GitHub token seeded an npm worm that spread to hundreds of packages"
+company = "Keyv"
+domain = "keyv.org"
+date = "2026-08-04"
+disclosed = "2026-08-04"
+type = "supply-chain"
+status = "confirmed"
+
+summary = """
+On 4 August 2026 an attacker used a maintainer's GitHub token to push malicious code to the open source projects Keyv, Cacheable and Ecto. The projects' own release workflows then published it to npm with valid provenance. Eleven packages were poisoned first, including keyv, flat-cache and file-entry-cache. The malware was a worm, named ChainDrop by StepSecurity, that used credentials stolen from victims to infect other packages.
+"""
+
+impact = """
+StepSecurity counted 444 packages and 2,212 malicious versions; Aikido counted at least 444 packages and 1,381 versions. The worm stole npm, GitHub, cloud, Kubernetes and Vault credentials. The maintainer says Keyv and Cacheable together have more than 2 billion downloads a month, and that npm and GitHub stopped the spread within about 7 hours.
+"""
+
+cause = """
+The maintainer says he left an old GitHub token with full access active on a machine that was infected, and believes the attacker used that token. He thought it had already been replaced.
+"""
+
+ai = """
+AI coding tools were a target. StepSecurity found that the worm planted a Claude Code startup hook and a VS Code task in repositories so that its code would run again, and looked for credential files of Claude, Codex and Gemini tools.
+"""
+
+lessons = [
+  "List every access token you own, with its permissions and expiry date, and delete the ones you no longer need. The maintainer thought this one had already been replaced and now plans a review every 90 days.",
+  "Separate building from releasing. The maintainer is moving to a setup where CI stages a release and a person promotes it with two-factor authentication after checking the exact package contents.",
+  "Do not rely on provenance alone. It shows which commit was built, not that the commit was authorized.",
+  "Protect branches and tags, and require review for workflow files and package scripts, even for the owner's account.",
+  "Block install scripts and set a minimum release age. The maintainer now uses seven days.",
+  "Limit outbound connections from CI runners. This attack first had to download a runtime.",
+  "Review changes to .claude and .vscode folders like code, because settings there can run commands when a project is opened.",
+  "Before revoking a stolen GitHub token, remove the watcher the worm installs. StepSecurity warns that revoking the token can trigger another payload.",
+]
+
+[[techniques]]
+name = "Use of a forgotten GitHub token"
+attack = "T1550.001"
+detail = "The maintainer believes the attacker found an old full-access token on an infected machine. Passkeys and two-factor sign-in did not limit what an existing token could do."
+
+[[techniques]]
+name = "Publishing through the real release workflow"
+attack = "T1195.002"
+detail = "The attacker pushed malicious commits and created releases. The projects' own workflows built and published them through npm trusted publishing, so the packages had valid provenance."
+
+[[techniques]]
+name = "Install script that downloads a runtime"
+detail = "A script that ran before installation downloaded the legitimate Bun JavaScript runtime and used it to run a large obfuscated file."
+
+[[techniques]]
+name = "Reading secrets from runner memory"
+attack = "T1003.007"
+detail = "On GitHub Actions the malware read the runner process's memory to recover secrets that never appear in logs."
+
+[[techniques]]
+name = "Server address hidden on a blockchain"
+attack = "T1102.001"
+detail = "The malware looked up its control server through an Ethereum contract, so the operator could change the address without updating the malware."
+
+[[techniques]]
+name = "Startup hooks for AI tools and editors"
+attack = "T1546"
+detail = "The worm added Claude Code and VS Code settings to repositories it could reach. Opening the project could then run the malware again, with no package installed."
+
+[[techniques]]
+name = "Self-propagation"
+attack = "T1195.002"
+detail = "With stolen tokens, the worm published infected versions of every package a victim could release. StepSecurity counted 433 packages infected in this second wave."
+
+[[timeline]]
+date = "2026-08-04"
+event = "First request with the stolen token at 08:34 UTC; malicious commit to Keyv at 09:02"
+
+[[timeline]]
+date = "2026-08-04"
+event = "keyv 6.0.0 is published at 09:35 UTC; infected packages outside the project appear from 09:38"
+
+[[timeline]]
+date = "2026-08-04"
+event = "Nine Cacheable packages are published between 10:09 and 10:14 UTC, and ecto at 10:28"
+
+[[timeline]]
+date = "2026-08-04"
+event = "First public warning at 10:17 UTC; npm starts removing versions at about 10:39"
+
+[[timeline]]
+date = "2026-08-04"
+event = "Last attacker activity at 12:00 UTC; clean versions of all eleven original packages are back by 18:10"
+
+[[updates]]
+date = "2026-08-05"
+event = "Aikido raises its count to at least 444 packages"
+
+[[updates]]
+date = "2026-08-31"
+event = "The maintainer publishes a post-mortem naming the old token as the likely entry point"
+
+[[sources]]
+kind = "official"
+title = "Keyv and Cacheable - Chaindrop Worm"
+url = "https://jaredwray.com/blog/keyv-and-cacheable-chaindrop-worm"
+publisher = "Keyv maintainer"
+date = "2026-08-31"
+
+[[sources]]
+kind = "research"
+title = "ChainDrop npm Worm: Bun-loaded CI/CD credential harvester with Ethereum dead-drop C2"
+url = "https://www.stepsecurity.io/blog/chaindrop-npm-worm"
+publisher = "StepSecurity"
+date = "2026-08-04"
+
+[[sources]]
+kind = "research"
+title = "Keyv and friends compromised in active Shai-Hulud supply chain attack"
+url = "https://www.aikido.dev/blog/keyv-and-friends-compromised-in-npm-supply-chain-attack"
+publisher = "Aikido"
+date = "2026-08-04"

@@ -1,0 +1,152 @@
+title = "Malicious VS Code extension update led to theft of GitHub's internal repositories"
+company = "Nx"
+domain = "nx.dev"
+date = "2026-05-18"
+disclosed = "2026-05-18"
+type = "supply-chain"
+status = "confirmed"
+cves = ["CVE-2026-48027"]
+
+summary = """
+On 18 May 2026 an attacker published version 18.95.0 of Nx Console, a VS Code extension with more than 2 million installs. It stole developer credentials and could reach users through automatic updates. A maintainer noticed an unexpected publishing email and removed it within minutes. One of the affected users was a GitHub employee, and the attacker used that person's token to copy internal GitHub repositories.
+"""
+
+impact = """
+Nx says the version was live for about 18 minutes on the Visual Studio Marketplace and 36 minutes on Open VSX. The marketplaces reported 28 and 41 downloads, but Nx's own analytics recorded about 6,000 activations. GitHub first reported about 3,800 stolen repositories and raised that to about 4,300 in December. It found no evidence of access to customer repositories, though some internal repositories held limited customer-provided information.
+"""
+
+cause = """
+An Nx contributor installed a malicious TanStack package on 11 May, which exposed their GitHub CLI token. The attacker used the token to run workflows on the Nx Console repository, where one person could publish a release without a second approval.
+"""
+
+lessons = [
+  "Require a second person to approve every release. Nx now needs two administrators, and says its main repositories had this control but Nx Console did not.",
+  "Manage editor extensions like dependencies: allow only approved ones and control automatic updates. GitHub now does this on employee devices.",
+  "Keep GitHub command-line tokens out of plain files. Nx now supplies them from a secret manager only when needed.",
+  "Check that security settings take effect. The project the Nx contributor was working on had set a minimum package age, but its pnpm version was too old to support it and gave no warning.",
+  "Alert on deleted workflow runs and bulk repository downloads. Signs of the attacker sat in Nx's audit logs for a week.",
+  "Plant canary tokens in internal repositories. They alerted GitHub when the attacker tried stolen secrets.",
+  "Treat every secret in a copied repository or exposed workflow as stolen, even without proof of use.",
+  "To revoke a leaked Slack app token, uninstall the app completely. GitHub found that deactivating or reinstalling it leaves the token unchanged.",
+]
+
+[[techniques]]
+name = "Token theft through a poisoned package"
+attack = "T1195.001"
+detail = "A contributor installed a malicious TanStack package. Its install script copied the GitHub command-line token, which the tool stored in a file that any program run by that user could read."
+
+[[techniques]]
+name = "Use of the stolen token"
+attack = "T1550.001"
+detail = "Over about five days the attacker used the token on Nx repositories, deleted workflow runs and pushed a commit under a false author name."
+
+[[techniques]]
+name = "Malicious extension release"
+attack = "T1176.002"
+detail = "The attacker published a tampered extension as the contributor. Nx's pipeline let one person release without a second approval, and editors installed the update automatically."
+
+[[techniques]]
+name = "Credential theft from developer machines"
+attack = "T1552.001"
+detail = "When the extension started, it collected tokens for GitHub, npm, AWS, Kubernetes and Vault, SSH keys and environment files. It also left a backdoor that kept running."
+
+[[techniques]]
+name = "Secret extraction through workflows at GitHub"
+attack = "T1677"
+detail = "With a GitHub employee's token, and then bot credentials obtained with it, the attacker ran workflows in 11 internal repositories that exposed the secrets available to them."
+
+[[techniques]]
+name = "Deleting workflow logs"
+attack = "T1070"
+detail = "The attacker deleted the workflow runs to remove their logs. GitHub's detection flagged those deletions along with the bulk downloads."
+
+[[techniques]]
+name = "Bulk download of source code"
+attack = "T1213.003"
+detail = "In about an hour the attacker downloaded 3,566 private internal repositories from GitHub. Further cloning brought the total to about 4,300."
+
+[[timeline]]
+date = "2026-05-11"
+event = "A contributor installs a malicious TanStack package and their GitHub token is stolen"
+
+[[timeline]]
+date = "2026-05-16"
+event = "Last recorded use of the stolen token on Nx repositories"
+
+[[timeline]]
+date = "2026-05-18"
+event = "Nx Console 18.95.0 goes live at about 12:30 UTC; it is removed from the Visual Studio Marketplace at 12:47 and from Open VSX at 13:09"
+
+[[timeline]]
+date = "2026-05-18"
+event = "The extension takes a GitHub employee's token at about 15:21 UTC; bulk downloads run from 16:48 to 17:47"
+
+[[timeline]]
+date = "2026-05-18"
+event = "Nx publishes a security advisory at 17:01 UTC; GitHub revokes the employee's token"
+
+[[timeline]]
+date = "2026-05-20"
+event = "GitHub pauses production deployments for about eight hours while it replaces high-risk credentials"
+
+[[timeline]]
+date = "2026-05-23"
+event = "GitHub confirms its incident is contained"
+
+[[updates]]
+date = "2026-05-21"
+event = "Nx publishes a post-mortem and traces the entry point to the TanStack compromise"
+
+[[updates]]
+date = "2026-05-28"
+event = "CISA issues an alert on the Nx Console and GitHub incidents"
+
+[[updates]]
+date = "2026-12-10"
+event = "GitHub publishes its final update, raises the count from about 3,800 to about 4,300 repositories and contacts customers whose information was in them"
+
+[[sources]]
+kind = "official"
+title = "Postmortem: Nx Console v18.95.0 supply-chain compromise"
+url = "https://nx.dev/blog/nx-console-v18-95-0-postmortem"
+publisher = "Nx"
+date = "2026-05-21"
+
+[[sources]]
+kind = "advisory"
+title = "Compromised Nx Console version 18.95.0"
+url = "https://github.com/nrwl/nx-console/security/advisories/GHSA-c9j4-9m59-847w"
+publisher = "Nx"
+date = "2026-05-18"
+
+[[sources]]
+kind = "official"
+title = "Update on the May 2026 GitHub security incident"
+url = "https://blog.github.com/security/update-on-the-may-2026-github-security-incident/"
+publisher = "GitHub"
+date = "2026-12-10"
+
+[[sources]]
+kind = "advisory"
+title = "Supply Chain Compromises Impact Nx Console and GitHub Repositories"
+url = "https://www.cisa.gov/news-events/alerts/2026/05/28/supply-chain-compromises-impact-nx-console-and-github-repositories"
+publisher = "CISA"
+date = "2026-05-28"
+
+[[sources]]
+kind = "research"
+title = "Nx Console VS Code Extension Compromised"
+url = "https://www.stepsecurity.io/blog/nx-console-vs-code-extension-compromised"
+publisher = "StepSecurity"
+
+[[sources]]
+kind = "tweet"
+title = "GitHub discloses the breach of its internal repositories"
+url = "https://x.com/github/status/2056949168208552080"
+publisher = "@github"
+
+[[sources]]
+kind = "tweet"
+title = "Nx CEO Jeff Cross on the number of affected installs"
+url = "https://x.com/jeffbcross/status/2057069440374894797"
+publisher = "@jeffbcross"

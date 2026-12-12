@@ -1,0 +1,150 @@
+title = "Trivy scanner releases and GitHub Actions replaced with credential stealers"
+company = "Aqua Security"
+domain = "aquasec.com"
+date = "2026-03-19"
+type = "supply-chain"
+status = "confirmed"
+cves = ["CVE-2026-33634"]
+
+summary = """
+On 19 March 2026 attackers published a malicious release of Trivy, Aqua Security's open source vulnerability scanner, and moved most version tags of two related GitHub Actions to malicious commits. Pipelines that referenced the actions by tag ran a credential stealer before the normal scan. Malicious Trivy images also appeared on Docker Hub on 22 March.
+"""
+
+impact = """
+Trivy 0.69.4 was available for about 3 hours, the poisoned trivy-action tags for about 12 hours, and Docker Hub images 0.69.5 and 0.69.6 for about 10 hours. Aqua says every secret available to an affected runner must be considered exposed. Stolen npm tokens were used to spread a worm called CanisterWorm, and 44 internal Aqua repositories were made public. Aqua says there is no indication its commercial products were affected. LiteLLM believes its own compromise days later came through Trivy.
+"""
+
+cause = """
+Attackers had extracted a privileged token in late February through a misconfigured GitHub Actions environment. Aqua rotated credentials after that, but not all at once, so a token that was still valid gave the attackers continued access. The malware calls itself "TeamPCP Cloud stealer". Aqua considers attribution to TeamPCP plausible but notes the label could be a false flag.
+"""
+
+lessons = [
+  "Pin GitHub Actions to full commit hashes instead of version tags. Aqua warns that even GitHub's Immutable badge on a release did not protect against moved tags.",
+  "When you respond to a breach, revoke all old credentials at once before issuing new ones. Aqua says a surviving token could have exposed the new secrets here.",
+  "Treat security scanners like any other dependency: pin the version and checksum, and do not install the latest release automatically.",
+  "Give a scanning job no secrets it does not need, and run it apart from jobs that can deploy or publish.",
+  "Restrict where CI runners can connect, so that stolen secrets cannot easily leave.",
+  "Search your GitHub organization for repositories whose names start with tpcp-docs. Aqua says they may mean that data was uploaded.",
+  "Check for unsigned commits behind tags that used to be signed, and for commits dated earlier than their parent. Both gave away the altered Trivy tags.",
+]
+
+[[techniques]]
+name = "Token theft through a misconfigured workflow"
+attack = "T1528"
+detail = "In late February the attackers used a weakness in Trivy's GitHub Actions setup to extract a privileged access token."
+
+[[techniques]]
+name = "Reuse of access after incomplete rotation"
+attack = "T1550.001"
+detail = "Aqua replaced its credentials on 1 March, but did not revoke all the old ones at the same moment. Aqua says a token that still worked could have exposed the new secrets."
+
+[[techniques]]
+name = "Moving version tags to malicious commits"
+attack = "T1195.002"
+detail = "The attackers force-pushed existing tags of trivy-action and setup-trivy to new commits. Any pipeline that referred to a moved tag fetched the malicious code with no change on its side."
+
+[[techniques]]
+name = "Imitating the original commits"
+attack = "T1036"
+detail = "The new commits copied the author, date and message of the real ones, and only the start script was different. The real scan still ran afterwards, so jobs looked normal."
+
+[[techniques]]
+name = "Secret theft from CI runners"
+attack = "T1003.007"
+detail = "The malware read secrets from the memory of the runner process and searched for cloud, SSH, Kubernetes, Docker and database credentials."
+
+[[techniques]]
+name = "Exfiltration to public repositories"
+attack = "T1567.001"
+detail = "Stolen data was encrypted and sent to the attackers. If that failed and a GitHub token was available, the malware created a public repository in the victim's own account and uploaded the data there."
+
+[[techniques]]
+name = "Worm built on stolen npm tokens"
+attack = "T1195.002"
+detail = "Publishing tokens taken from victims were used to spread a self-propagating worm through npm packages."
+
+[[timeline]]
+date = "2026-02"
+event = "Attackers extract a privileged token from Trivy's GitHub Actions environment late in the month"
+
+[[timeline]]
+date = "2026-03-01"
+event = "Trivy team discloses the earlier incident and rotates credentials"
+
+[[timeline]]
+date = "2026-03-19"
+event = "Poisoned action tags appear at about 17:43 UTC and Trivy 0.69.4 at 18:22; the malicious release is removed at about 21:42"
+
+[[timeline]]
+date = "2026-03-20"
+event = "The last poisoned trivy-action tags are removed at about 05:40 UTC"
+
+[[timeline]]
+date = "2026-03-21"
+event = "Security advisory published"
+
+[[timeline]]
+date = "2026-03-22"
+event = "Malicious images pushed to Docker Hub and internal Aqua repositories made public"
+
+[[timeline]]
+date = "2026-03-23"
+event = "The malicious Docker Hub images are removed at about 01:40 UTC"
+
+[[updates]]
+date = "2026-03-24"
+event = "LiteLLM is compromised and says it believes the attack came through Trivy"
+
+[[updates]]
+date = "2026-04-01"
+event = "Aqua says its investigation, carried out with security firm Sygnia, is nearly finished"
+
+[[updates]]
+date = "2026-04-02"
+event = "CERT-EU says with high confidence that a breach of the European Commission's cloud accounts began with an AWS key stolen through Trivy on 19 March; up to 71 clients of its web hosting service were affected"
+
+[[updates]]
+date = "2026-08-27"
+event = "Two men charged in Australia as alleged TeamPCP members appear in court; the charges do not name any specific compromised project"
+
+[[sources]]
+kind = "official"
+title = "Update: Ongoing Investigation and Continued Remediation"
+url = "https://www.aquasec.com/blog/trivy-supply-chain-attack-what-you-need-to-know/"
+publisher = "Aqua Security"
+date = "2026-04-01"
+
+[[sources]]
+kind = "advisory"
+title = "Trivy ecosystem supply chain temporarily compromised"
+url = "https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23"
+publisher = "Aqua Security"
+date = "2026-03-21"
+
+[[sources]]
+kind = "news"
+title = "Trivy Hack Spreads Infostealer via Docker, Triggers Worm and Kubernetes Wiper"
+url = "https://thehackernews.com/2026/03/trivy-hack-spreads-infostealer-via.html"
+publisher = "The Hacker News"
+date = "2026-03-23"
+
+[[sources]]
+kind = "official"
+title = "Security Update: Suspected Supply Chain Incident"
+url = "https://docs.litellm.ai/blog/security-update-march-2026"
+publisher = "LiteLLM"
+date = "2026-03-24"
+
+[[sources]]
+kind = "advisory"
+title = "European Commission cloud breach: a supply-chain compromise"
+url = "https://cert.europa.eu/blog/european-commission-cloud-breach-trivy-supply-chain"
+publisher = "CERT-EU"
+date = "2026-04-02"
+
+[[sources]]
+kind = "news"
+title = "Alleged TeamPCP Hackers Charged in Australia Over Major Supply Chain Attacks"
+url = "https://thehackernews.com/2026/08/alleged-teampcp-hackers-charged-in.html"
+publisher = "The Hacker News"
+date = "2026-08-27"

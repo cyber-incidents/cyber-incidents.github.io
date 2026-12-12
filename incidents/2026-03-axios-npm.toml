@@ -1,0 +1,126 @@
+title = "Hijacked maintainer account published npm releases with a remote access trojan"
+company = "Axios"
+domain = "axios-http.com"
+date = "2026-03-31"
+disclosed = "2026-03-31"
+type = "supply-chain"
+status = "confirmed"
+
+summary = """
+On 31 March 2026 attackers published axios 1.14.1 and 0.30.4 to npm from the lead maintainer's account. Axios is a JavaScript HTTP library with roughly 100 million weekly downloads. The releases added a dependency that installed a remote access trojan on macOS, Windows and Linux. Community members noticed and opened issues, which the attacker deleted using the hijacked account. npm removed the versions after about three hours.
+"""
+
+impact = """
+Huntress saw at least 135 machines among its customers contact the attackers' server, the first 89 seconds after publication. OpenAI said a workflow that signs its macOS apps ran the bad version. It considers theft of the signing certificate unlikely but replaced it, and found no evidence that user data was accessed.
+"""
+
+cause = """
+The maintainer says his PC was compromised through a targeted social engineering campaign and remote access malware, which gave the attacker his npm credentials. Google attributes the attack to UNC1069, a financially motivated group it links to North Korea.
+"""
+
+lessons = [
+  "Never install software or run a command to fix a meeting. Other maintainers met the same trick on fake Teams and streaming sites, and those who refused were not compromised.",
+  "Publish only from CI with OIDC, not from a personal account. The maintainer lists this among his main lessons, along with immutable releases.",
+  "Do not count on two-factor authentication alone for high-impact accounts. Use a separate, clean device for publishing.",
+  "Alert on publishes that do not come from your release workflow. Axios had no such alert and depended on users noticing.",
+  "Set a minimum release age in your package manager. These versions were online for about three hours, and the first infection Huntress saw came 89 seconds after release.",
+  "Block install scripts by default and review new indirect dependencies. An unknown package added in a patch release was the main warning sign here.",
+  "Pin the actions and tools used in signing jobs to exact versions. OpenAI's signing workflow used a floating tag and no minimum release age.",
+  "Treat any machine that installed a bad version as compromised, and rebuild it. Evidence in the package folder was erased, so check lock files and network logs.",
+]
+
+[[techniques]]
+name = "Fake company and Slack workspace"
+attack = "T1566.003"
+detail = "The attackers posed as the founder of a real company and invited the maintainer to a Slack workspace with the company's branding, believable channels and fake team profiles."
+
+[[techniques]]
+name = "Fake update during a video call"
+attack = "T1204"
+detail = "In a Microsoft Teams meeting the maintainer was told that something on his system was out of date. The item he installed was a remote access trojan."
+
+[[techniques]]
+name = "Publishing with the maintainer's account"
+attack = "T1195.002"
+detail = "With control of the PC, the attackers used the maintainer's npm credentials. He had two-factor authentication turned on, but says it offers little protection once malware controls the machine."
+
+[[techniques]]
+name = "Hidden malicious dependency"
+attack = "T1195.001"
+detail = "The axios code itself was not changed. The two releases added a new package, plain-crypto-js, whose install script fetched a trojan for macOS, Windows or Linux."
+
+[[techniques]]
+name = "Covering tracks"
+attack = "T1070.004"
+detail = "The installer deleted itself and put back a clean package file. The attackers also used the hijacked account to delete GitHub issues that warned about the attack."
+
+[[techniques]]
+name = "Remote access trojan"
+detail = "The malware contacted its server every 60 seconds and could run scripts, load programs and list files."
+
+[[timeline]]
+date = "2026-03-30"
+event = "Attackers publish plain-crypto-js 4.2.0 at 05:57 UTC, then 4.2.1, the version used in the attack, at 23:59"
+
+[[timeline]]
+date = "2026-03-31"
+event = "axios 1.14.1 is published at 00:21 UTC and 0.30.4 at about 01:00"
+
+[[timeline]]
+date = "2026-03-31"
+event = "Users open issues that the attacker deletes; a collaborator contacts npm at 01:38 UTC"
+
+[[timeline]]
+date = "2026-03-31"
+event = "npm removes the axios versions at about 03:15 UTC and plain-crypto-js at 03:29"
+
+[[updates]]
+date = "2026-04-01"
+event = "Google attributes the attack to UNC1069, a group it links to North Korea"
+
+[[updates]]
+date = "2026-04-02"
+event = "The maintainer publishes a post-mortem and describes the social engineering"
+
+[[updates]]
+date = "2026-04-03"
+event = "The Hacker News reports that maintainers of other major JavaScript projects, including Lodash, Fastify and mocha, were targeted the same way without success"
+
+[[updates]]
+date = "2026-04-10"
+event = "OpenAI says its macOS signing workflow ran the bad version and that it is replacing the certificate"
+
+[[sources]]
+kind = "official"
+title = "Post Mortem: axios npm supply chain compromise"
+url = "https://github.com/axios/axios/issues/10636"
+publisher = "axios"
+date = "2026-04-02"
+
+[[sources]]
+kind = "research"
+title = "North Korea-Nexus Threat Actor Compromises Widely Used Axios NPM Package in Supply Chain Attack"
+url = "https://cloud.google.com/blog/topics/threat-intelligence/north-korea-threat-actor-targets-axios-npm-package"
+publisher = "Google Threat Intelligence Group"
+date = "2026-04-01"
+
+[[sources]]
+kind = "research"
+title = "Supply Chain Compromise of axios npm Package"
+url = "https://www.huntress.com/blog/supply-chain-compromise-axios-npm-package"
+publisher = "Huntress"
+date = "2026-03-31"
+
+[[sources]]
+kind = "official"
+title = "Our response to the Axios developer tool compromise"
+url = "https://openai.com/index/axios-developer-tool-compromise/"
+publisher = "OpenAI"
+date = "2026-04-10"
+
+[[sources]]
+kind = "news"
+title = "UNC1069 Social Engineering of Axios Maintainer Led to npm Supply Chain Attack"
+url = "https://thehackernews.com/2026/04/unc1069-social-engineering-of-axios.html"
+publisher = "The Hacker News"
+date = "2026-04-03"
