@@ -234,7 +234,6 @@ def about_page():
     return page("About | cyber-incidents", "What this registry is and how to add to it.", "/about/", f"""<h1>About</h1>
 <p>This is an open registry of security incidents that have already been reported in public, from large companies to small startups and home labs.</p>
 <p>Every entry needs at least one public source. Claims that have not been confirmed by the affected company are described as claims. Entries do not include stolen data, or links to it.</p>
-<p>The point is to learn from them. Entries describe the techniques used, mapped to <a href="https://attack.mitre.org/">MITRE ATT&amp;CK</a> where one fits, and what you can do to protect yourself.</p>
 <p>Status: <b>confirmed</b> means the affected company, project or an authority has acknowledged the incident; individual details may still be claims. <b>claimed</b> means it has not. <b>disputed</b> means the company denies it.</p>
 <p>To add an incident or fix a mistake, <a href="{REPO}/blob/main/CONTRIBUTING.md">send a pull request</a> or <a href="{REPO}/issues">open an issue</a>. Each incident is one text file.</p>
 <p>Logos and names belong to their owners and are used only to identify the company. Being listed is not a judgement: often the company was the victim, or disclosed the incident itself.</p>""")
