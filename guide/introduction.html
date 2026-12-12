@@ -1,12 +1,12 @@
 <h1>Introduction</h1>
-<p>A security guide for devs who run the infra at a startup. Short pages, and things you can do this week.</p>
+<p>A security guide for devs who run the infra at a startup.</p>
 
 <h2>How attackers get in</h2>
 <p>Almost nobody breaks straight into production. They get one small thing: a stolen login, a bad package, a key in a repo or an unpatched admin panel. Then they use whatever that thing can reach.</p>
 <p>So ask one question about every account, machine, key and job: if someone lands here, what can they reach next? This guide makes that answer short.</p>
 
-<h2>The pages, and the first thing to do on each</h2>
-<p>Infra comes first, people and laptops later.</p>
+<h2>Sections</h2>
+<p>Infra, people and laptops the guide includes all aspects of infra security.</p>
 <ol class="items">
 <li><a href="/guide/cloud/">Cloud resources</a>. Lock the root account and give production its own account.</li>
 <li><a href="/guide/network/">Network</a>. Open port 443 only, and put admin panels behind SSO.</li>
@@ -26,4 +26,3 @@
 <li><a href="/guide/response/">Incident response</a>. Decide who leads before you need it.</li>
 <li><a href="/guide/reproducible-builds/">Long-term: prove and reproduce</a>. Rebuild everything from code, and prove what runs in production.</li>
 </ol>
-<p>Short on time? Every page ends with "Check yourself". Start there.</p>
