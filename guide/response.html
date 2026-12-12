@@ -1,0 +1,59 @@
+<h1>Incident response</h1>
+<p>An alert fired, or a key turned up where it should not be. This is the order to work in, so you remove the attacker without destroying evidence or locking yourself out.</p>
+
+<h2>Before it happens</h2>
+<ul class="items">
+<li>Decide who leads and who can take production down. Keep their phone numbers somewhere that works without SSO and chat.</li>
+<li>Set up a second chat on a different service. If your chat is compromised, the attacker reads your plans.</li>
+<li>Keep a list of every secret and how to rotate it.</li>
+<li>Test your <a href="/guide/accounts/">emergency logins</a> once a quarter.</li>
+</ul>
+
+<h2>The first hour</h2>
+<ol class="items">
+<li><b>Name one lead.</b> That person decides.</li>
+<li><b>Start a timeline.</b> A shared doc with UTC times: what you saw, what you did, who did it.</li>
+<li><b>Work out the reach.</b> Which login or machine is involved, and what can it access? Assume the attacker read all of it.</li>
+<li><b>Save logs that expire.</b> <a href="/guide/detection/">Logs and alerts</a> lists the time limits.</li>
+<li><b>Cut them off.</b> Do it before you fully understand what happened.</li>
+</ol>
+
+<h2>Cut them off</h2>
+<ul class="items">
+<li><b>Kill sessions, not only passwords.</b> A password reset leaves sessions and tokens alive. Suspend the user, revoke the cloud role's sessions and disable leaked keys.</li>
+<li><b>Kill tokens.</b> Revoke OAuth grants and personal tokens. GitHub lets you revoke a leaked token that is not yours, with no login. <small><a href="#ref-1">[1]</a></small></li>
+<li><b>Cut machines off the network, and keep them running.</b> Take a disk snapshot before you rebuild. A wiped machine cannot tell you what was taken.</li>
+<li><b>Pause deploys and package publishing</b> until you know the build system is clean.</li>
+<li><b>Look for what they left.</b> New users, keys, SSH keys, OAuth apps, deploy keys, scheduled jobs, mail forwarding rules.</li>
+</ul>
+<p>A short outage is cheaper than another hour for the attacker.</p>
+
+<h2>Rotate in the right order</h2>
+<ol class="items">
+<li>Close the way in first. Otherwise the attacker reads the new secret too.</li>
+<li>Rotate what guards other secrets: admin logins, cloud admin credentials, the secrets store, CI.</li>
+<li>Rotate everything those could read, whether or not you saw it used. <a href="/incidents/2026-10-zeabur/">Zeabur</a> replaced a stolen key and left admin tokens that the key could read. Those tokens were used in a second breach less than two months later.</li>
+<li>Prove each old secret is dead. <a href="/incidents/2026-02-cline-cli-npm/">Cline</a> deleted the wrong npm token, and the exposed one worked for eight more days.</li>
+</ol>
+<p><a href="/guide/secrets/">Secrets</a> shows how to rotate one.</p>
+
+<h2>Tell people and recover</h2>
+<ul class="items">
+<li>Tell affected customers what was exposed and what they should do now.</li>
+<li>Check legal deadlines on day one. Under GDPR, you report a personal data breach to the regulator within 72 hours of learning of it. <small><a href="#ref-2">[2]</a></small></li>
+<li>Rebuild compromised machines from a clean source. Restore data from a <a href="/guide/data/">backup</a> taken before the break-in.</li>
+<li>Within two weeks, write up how they got in and why nobody noticed. Give each fix an owner and a date.</li>
+</ul>
+
+<h2>Check yourself</h2>
+<ul class="items">
+<li>If chat and SSO were down right now, could you reach the three people you need?</li>
+<li>Can you list every credential a given laptop or CI job could read?</li>
+<li>Do you know how to end all sessions for one user in your login provider, cloud and code host?</li>
+</ul>
+
+<h2>References</h2>
+<ol class="items">
+<li id="ref-1"><a href="https://docs.github.com/en/rest/credentials/revoke" rel="noopener">Revocation</a>, GitHub REST API. It takes the token itself and no login.</li>
+<li id="ref-2"><a href="https://gdpr-info.eu/art-33-gdpr/" rel="noopener">Art. 33 GDPR: Notification of a personal data breach to the supervisory authority</a>, gdpr-info.eu. The 72-hour rule.</li>
+</ol>

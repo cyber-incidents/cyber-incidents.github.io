@@ -1,0 +1,62 @@
+<h1>Accounts</h1>
+<p>The easiest way in is to log in as one of you. Attackers use a fake login page, a phone call, a job offer or a login nobody removed.</p>
+
+<h2>One login, with passkeys</h2>
+<ul class="items">
+<li>Sign in to everything through one account, usually the workspace account you already pay for. You then have one place to switch a person off.</li>
+<li>Require passkeys or security keys. A fake login page can pass a six-digit code on to the real site. <small><a href="#ref-1">[1]</a></small> A passkey only answers the real domain.</li>
+<li>Turn off SMS codes.</li>
+<li>Give each person a spare hardware key.</li>
+<li>Check that everyone has enrolled before you enforce it. GitHub, for example, blocks members until they enrol and removes outside collaborators. <small><a href="#ref-2">[2]</a></small></li>
+</ul>
+
+<h2>Admin accounts</h2>
+<ul class="items">
+<li>Give each admin a second account for admin work only. No email and no browsing on it.</li>
+<li>Have two or three owners. With one, a lost phone locks the company out.</li>
+<li>Keep one emergency login per critical system that skips SSO. Store its long random password and security key in a safe, and alert on every use.</li>
+</ul>
+
+<h2>Resets and phone calls</h2>
+<p>If a reset only needs a convincing phone call, attackers call. They pose as an employee who lost a phone, or as a coworker who needs you to read out a code. <small><a href="#ref-3">[3]</a></small> <a href="/incidents/2026-02-odido/">Odido</a> says its attacker contacted the service team while posing as a coworker.</p>
+<ul class="items">
+<li>Do resets on a video call with someone who knows the person.</li>
+<li>Nobody on your team ever asks for a code, a password or a tool install on a call. If someone does, hang up and call back on a number you already have.</li>
+</ul>
+
+<h2>Strangers' code</h2>
+<p>A fake recruiter sends a take-home repo. A new contact says the video call is blocked and sends a script to fix it. <small><a href="#ref-4">[4]</a></small> Binance says an engineer ran malicious code in a fake job interview, weeks before its <a href="/incidents/2026-10-binance/">October 2026 theft</a>.</p>
+<ul class="items">
+<li>Run interview tasks and unknown repos in a throwaway VM with no logins. See <a href="/guide/laptops/">Laptops</a>.</li>
+</ul>
+
+<h2>People who leave</h2>
+<ul class="items">
+<li>Give every person their own account. You cannot remove one person from a shared login.</li>
+<li>Offboard the same day. Suspend the main account first, then end open sessions. Then remove tokens, SSH keys and access to the apps outside SSO, and change shared passwords.</li>
+<li>Give contractor accounts an end date when you create them.</li>
+</ul>
+
+<h2>Domain and DNS</h2>
+<p>Whoever controls your registrar or DNS account can redirect your mail and get valid certificates for your domain. <small><a href="#ref-5">[5]</a></small> Your password resets then land in their inbox.</p>
+<ul class="items">
+<li>Register both to a shared address that two people read, with security keys.</li>
+<li>Turn on the transfer lock and auto-renew.</li>
+</ul>
+
+<h2>Check yourself</h2>
+<ul class="items">
+<li>Can anyone still sign in to email, the code host or the cloud with a password and an SMS code?</li>
+<li>If your only admin lost their laptop and phone today, who else could get in?</li>
+<li>Take the last person who left. Are they still in the code host, the cloud, the registrar or the password manager?</li>
+<li>Could a caller who knows a colleague's name get that colleague's second factor reset?</li>
+</ul>
+
+<h2>References</h2>
+<ol class="items">
+<li id="ref-1"><a href="https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf" rel="noopener">Implementing Phishing-Resistant MFA</a>, CISA. Codes and push prompts can be phished. FIDO/WebAuthn resists it.</li>
+<li id="ref-2"><a href="https://docs.github.com/en/organizations/keeping-your-organization-secure/managing-two-factor-authentication-for-your-organization/requiring-two-factor-authentication-in-your-organization" rel="noopener">Requiring two-factor authentication in your organization</a>, GitHub Docs. What happens to people who have not enrolled.</li>
+<li id="ref-3"><a href="https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a" rel="noopener">Scattered Spider (AA23-320A)</a>, FBI, CISA and partner agencies. Callers who pose as employees to get a reset, and as company staff to get a code.</li>
+<li id="ref-4"><a href="https://www.ic3.gov/PSA/2024/PSA240903" rel="noopener">North Korea Aggressively Targeting Crypto Industry with Well-Disguised Social Engineering Attacks</a>, FBI. Fake job tests that run code, and scripts offered to unblock a video call.</li>
+<li id="ref-5"><a href="https://www.cisa.gov/news-events/directives/ed-19-01-mitigate-dns-infrastructure-tampering" rel="noopener">ED 19-01: Mitigate DNS Infrastructure Tampering</a>, CISA. Attackers with a DNS account redirected web and mail traffic and obtained valid certificates.</li>
+</ol>

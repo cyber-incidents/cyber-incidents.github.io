@@ -1,0 +1,60 @@
+<h1>Agentic coding</h1>
+<p>You run agents with approvals off, a few at once, on your own laptop. One day an agent will run the wrong command. This page makes that day cheap.</p>
+
+<h2>Keep prod out of reach</h2>
+<ul class="items">
+<li>Keep production credentials off the machine the agent runs on. It cannot break what it cannot log in to.</li>
+<li>Make your everyday cloud and database logins read-only. Take write access for one task, in a terminal the agent does not use.</li>
+<li>Never paste a live key into a prompt.</li>
+</ul>
+
+<h2>Block the few commands you never want</h2>
+<p>A line in a prompt or rules file is a request. A deny rule or hook in the tool's settings is enforced. In Claude Code, deny rules block in every mode, including the one that skips prompts. <small><a href="#ref-1">[1]</a></small></p>
+<ul class="items">
+<li>Deny the short list: force push, <code>git reset --hard</code>, <code>terraform destroy</code>, dropping a database, publishing a package, reading <code>.env</code> files.</li>
+<li>Keep a short rules file in the repo. Add one line each time the agent gets something wrong.</li>
+</ul>
+
+<h2>Make everything easy to undo</h2>
+<ul class="items">
+<li>Work on a branch. Protect main: pull request and green checks only.</li>
+<li>Tell the agent to commit small and often, and to stage files by name.</li>
+<li>Agents commit whatever is in the folder, so scan for secrets before every push. <a href="/guide/code/">Source code</a> shows how. <a href="/incidents/2026-11-together-ai/">Together AI</a> says a coding agent committed a credential to a public repository. Someone copied it before the commit was reverted.</li>
+</ul>
+
+<h2>Tests are how you trust code you did not read</h2>
+<ul class="items">
+<li>Ask for tests that check what the feature does, not how the code is written.</li>
+<li>Run them in CI as a required check. The agent cannot skip them there.</li>
+<li>Read the test diff first. Watch for a deleted test, a skipped test or a weaker assert.</li>
+<li>Test that user A cannot read user B's data.</li>
+<li>Run the app and use the feature.</li>
+<li>Read these yourself: login and permissions, database migrations, CI files, new dependencies.</li>
+</ul>
+
+<h2>What it reads can steer it</h2>
+<p>An agent can follow text in an issue or web page as if you wrote it. Connect only what the task needs, read-only where you can.</p>
+
+<h2>Keep the transcripts</h2>
+<p>When something breaks or leaks, the transcript shows every command the agent ran.</p>
+<ul class="items">
+<li>Claude Code deletes transcripts after 30 days by default. Set <code>cleanupPeriodDays</code> to a large number such as <code>3650</code> in <code>settings.json</code>. <small><a href="#ref-2">[2]</a></small></li>
+<li>Codex documents no age limit. Leave <code>history.persistence</code> at <code>save-all</code> and do not set <code>history.max_bytes</code>, which drops the oldest entries. <small><a href="#ref-3">[3]</a></small></li>
+<li>Back the folder up on a schedule, somewhere private. Transcripts are plain text and hold file contents and command output, secrets included. <small><a href="#ref-4">[4]</a></small></li>
+</ul>
+
+<h2>Check yourself</h2>
+<ul class="items">
+<li>From the terminal your agent uses, can you write to the production database or deploy?</li>
+<li>Ask your agent to force push in a scratch repo. Does the tool block it, or does the agent just say no?</li>
+<li>Open the last pull request an agent wrote. Was any test deleted, skipped or weakened?</li>
+<li>Can you open an agent session from three months ago?</li>
+</ul>
+
+<h2>References</h2>
+<ol class="items">
+<li id="ref-1"><a href="https://code.claude.com/docs/en/permission-modes" rel="noopener">Permission modes</a>, Claude Code documentation. Deny rules block in every mode, including <code>bypassPermissions</code>. One tool's example; check the same for yours.</li>
+<li id="ref-2"><a href="https://code.claude.com/docs/en/settings-reference#cleanupperioddays" rel="noopener">cleanupPeriodDays</a>, Claude Code settings reference. Default 30 days, minimum 1, and the advice to use a large value for long retention.</li>
+<li id="ref-3"><a href="https://learn.chatgpt.com/docs/config-file/config-reference" rel="noopener">Configuration reference</a>, Codex documentation. <code>history.persistence</code> and <code>history.max_bytes</code>. Read on 12 December 2026, it lists no setting that deletes sessions by age.</li>
+<li id="ref-4"><a href="https://code.claude.com/docs/en/claude-directory#cleaned-up-automatically" rel="noopener">Claude directory reference</a>, Claude Code documentation. Which files the cleanup deletes, and that transcripts are plain text that holds whatever passed through a tool.</li>
+</ol>

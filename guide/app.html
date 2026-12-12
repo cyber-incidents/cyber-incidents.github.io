@@ -1,0 +1,54 @@
+<h1>Your app</h1>
+<p>The bugs in your own code that hand over every customer's data or your infra.</p>
+
+<h2>Check access to every object</h2>
+<p>The classic bug: the code checks that the user is logged in, then loads whatever ID the request names. Change the ID and you read another customer's record.</p>
+<ul class="items">
+<li>Put one check in a shared layer: may this user, in this organisation, do this to this object? An endpoint with no rule fails.</li>
+<li>Random IDs do not replace the check. <small><a href="#ref-1">[1]</a></small></li>
+<li>For each endpoint, write a test that signs in as another organisation's user and expects a refusal.</li>
+<li>Do not copy request JSON straight onto a model, or a caller sets <code>role</code> or <code>org_id</code>. Accept a named list of fields.</li>
+<li>Add a second layer in the <a href="/guide/data/">database</a>.</li>
+</ul>
+<p>At <a href="/incidents/2026-11-dosu/">Dosu</a>, a rule for invitations did not check that the inviter belonged to the organisation. The company says it had passed several penetration tests.</p>
+
+<h2>URLs your server fetches</h2>
+<p>Webhooks, "import from URL", link previews and PDF renderers make your server fetch a URL the user picks. An attacker points it at an internal tool or the <a href="/guide/cloud/">cloud metadata address</a>.</p>
+<ul class="items">
+<li>Resolve the hostname and reject private, loopback and link-local addresses. Then connect to the address you checked. <small><a href="#ref-2">[2]</a></small> Follow no redirects.</li>
+<li>Better: run these fetches in a separate worker with no route to your internal network and no cloud role.</li>
+</ul>
+
+<h2>Admin tools, resets and sessions</h2>
+<ul class="items">
+<li>Serve admin tools from a separate host behind SSO. "Log in as this customer" needs a reason, a time limit and a log entry.</li>
+<li>Review password reset and email change as hard as login. Reset tokens work once, expire fast and go only to an address already on the account.</li>
+<li>Set session cookies to <code>Secure</code>, <code>HttpOnly</code> and <code>SameSite</code>. Issue a new session ID at login, and end the session on the server at logout.</li>
+<li>Rate limit login, reset, sign-up and export, per account as well as per IP address.</li>
+<li>Offer passkeys or two-factor sign-in. Rate limits do nothing against a password stolen from another site.</li>
+</ul>
+
+<h2>Input</h2>
+<ul class="items">
+<li>Use parameterised queries everywhere, including the one report that builds SQL by hand.</li>
+<li>Never pass user input to a shell or a template engine.</li>
+<li>Store uploads on a separate domain under names you generate, with a size limit.</li>
+<li>Verify the signature on every webhook you receive, over the raw body. Reject old timestamps so nobody can replay one. <small><a href="#ref-3">[3]</a></small></li>
+<li>Turn debug mode off in production and fail the deploy if it is on. Django's <code>check --deploy</code> only warns about it, so pass <code>--fail-level</code>. <small><a href="#ref-4">[4]</a></small></li>
+</ul>
+
+<h2>Check yourself</h2>
+<ul class="items">
+<li>Sign in as customer A and request customer B's object on five endpoints. Do all five refuse?</li>
+<li>Send <code>"role": "admin"</code> in a profile update. Is it ignored?</li>
+<li>Give a URL-fetching feature <code>http://169.254.169.254/</code>. Is it refused?</li>
+<li>Post an unsigned request to your webhook endpoint. Does it fail?</li>
+</ul>
+
+<h2>References</h2>
+<ol class="items">
+<li id="ref-1"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" rel="noopener">Authorization Cheat Sheet</a>, OWASP. Deny by default, and why IDs that are hard to guess are not enough.</li>
+<li id="ref-2"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html" rel="noopener">Server-Side Request Forgery Prevention Cheat Sheet</a>, OWASP. Why a check on the name alone fails, and redirects.</li>
+<li id="ref-3"><a href="https://docs.stripe.com/webhooks" rel="noopener">Receive Stripe events in your webhook endpoint</a>, Stripe. Raw-body verification and a default tolerance of five minutes.</li>
+<li id="ref-4"><a href="https://docs.djangoproject.com/en/stable/howto/deployment/checklist/" rel="noopener">Deployment checklist</a>, Django. The debug finding is a warning, and the command fails only on errors unless you pass <code>--fail-level</code>.</li>
+</ol>

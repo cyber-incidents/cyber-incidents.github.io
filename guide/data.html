@@ -1,0 +1,64 @@
+<h1>Databases</h1>
+<p>Who can connect, how much one login can take, and whether you can restore after an attack.</p>
+
+<h2>Who can connect</h2>
+<ul class="items">
+<li>Give the database a private address only, and let only the app's subnet connect. On a managed database, turn off the public endpoint. Do the same for caches, search and queues, and check that each one asks for a password.</li>
+<li>Give each service its own database role with only its tables. The app's role is never a superuser and never owns the tables. Migrations run as a separate role.</li>
+<li>People connect as themselves through SSO, read-only on a replica. Grant write access for one task, and log their queries.</li>
+<li>Reporting tools get a read-only role on views that leave out sensitive columns.</li>
+</ul>
+
+<h2>Keep customers apart in the database</h2>
+<p>One forgotten <code>WHERE tenant_id = ?</code> shows one customer another's data. Row-level security makes the database apply the filter. In PostgreSQL:</p>
+<pre>ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE invoices FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_only ON invoices
+  USING (tenant_id = current_setting('app.tenant_id')::uuid);</pre>
+<ul class="items">
+<li>A table with row security on and no policy returns no rows. <small><a href="#ref-1">[1]</a></small> Ship both in one migration, or your app shows empty pages.</li>
+<li>Set <code>app.tenant_id</code> with <code>SET LOCAL</code> in each transaction. A plain <code>SET</code> stays on a pooled connection and leaks into the next request.</li>
+<li>Superusers and <code>BYPASSRLS</code> roles skip policies. So does the table owner without the <code>FORCE</code> line. <small><a href="#ref-1">[1]</a></small></li>
+<li>If browsers talk to the database directly, as with Supabase, these rules are all you have. <small><a href="#ref-2">[2]</a></small> Researchers reported that any visitor could read and change <a href="/incidents/2026-01-moltbook/">Moltbook</a>'s database because the rules were not set.</li>
+</ul>
+
+<h2>Make bulk reads hard</h2>
+<ul class="items">
+<li>Cap page sizes on every list endpoint and internal tool.</li>
+<li>Make bulk export a separate permission and log each use.</li>
+<li>Set a statement timeout on app roles.</li>
+</ul>
+
+<h2>Copies are the same data</h2>
+<ul class="items">
+<li>Staging gets generated or masked data, never production data.</li>
+<li>Exports go to one bucket with an expiry rule, not to laptops.</li>
+<li>Filter passwords, tokens and session IDs out of logs. More people can read logs than the database.</li>
+<li>Delete data you no longer need. Nobody can steal it then.</li>
+</ul>
+
+<h2>Backups an attacker cannot delete</h2>
+<p>Many ransomware strains look for backups they can reach and delete or encrypt them. <small><a href="#ref-3">[3]</a></small> Assume the attacker holds your production admin role.</p>
+<ul class="items">
+<li>Copy backups to a separate cloud account or another provider. Production can add new backups there and cannot delete old ones.</li>
+<li>Lock them for a set period. The clouds have a lock that nobody can remove early, the account owner included. <small><a href="#ref-4">[4]</a></small> You pay for the storage until the period ends, so start short.</li>
+<li>Snapshots in the same account do not count.</li>
+<li>Once a quarter, restore the latest backup into an empty environment and time it. That is your real recovery time.</li>
+</ul>
+<p>When ransomware hit <a href="/incidents/2026-10-idc-frontier/">IDC Frontier</a>'s cloud, it could retrieve backups for 206 of 495 affected customers.</p>
+
+<h2>Check yourself</h2>
+<ul class="items">
+<li>From a laptop off the VPN, does a connection to your database time out?</li>
+<li>Which tables with customer data have no row security?</li>
+<li>With the production admin role, could you delete last week's backup?</li>
+<li>When did you last restore one, and how long did it take?</li>
+</ul>
+
+<h2>References</h2>
+<ol class="items">
+<li id="ref-1"><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html" rel="noopener">Row Security Policies</a>, PostgreSQL. Default deny, and who skips policies.</li>
+<li id="ref-2"><a href="https://supabase.com/docs/guides/database/postgres/row-level-security" rel="noopener">Row Level Security</a>, Supabase Docs. Set both grants and policies on every exposed table.</li>
+<li id="ref-3"><a href="https://www.cisa.gov/stopransomware/ransomware-guide" rel="noopener">#StopRansomware Guide</a>, CISA. Ransomware seeks out reachable backups.</li>
+<li id="ref-4"><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html" rel="noopener">Locking objects with Object Lock</a>, AWS. See also <a href="https://docs.cloud.google.com/storage/docs/bucket-lock" rel="noopener">Bucket Lock</a>, Google Cloud, and <a href="https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview" rel="noopener">immutable storage for blob data</a>, Microsoft Learn.</li>
+</ol>
