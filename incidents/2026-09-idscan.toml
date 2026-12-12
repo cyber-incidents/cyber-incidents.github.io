@@ -1,0 +1,140 @@
+title = "Intruder had access to a cloud ID-scanning platform for five months"
+company = "IDScan.net"
+domain = "idscan.net"
+date = "2026-09-01"
+disclosed = "2026-09-04"
+type = "data-breach"
+status = "confirmed"
+
+summary = """
+IDScan.net, whose VeriScan platform lets businesses scan and store customers' identity documents, says an unauthorized third party had access to part of its cloud environment between 4 April and 2 September 2026. It says the incident was limited to VeriScan.
+
+The breach came to light on 1 September, when KrebsOnSecurity reported that a dark web service was selling scans of what it said were more than 153 million US and Canadian driver's licenses. The reporter traced the scans to IDScan.net by matching their timestamps to places where people had shown their ID, and said the FBI had opened an investigation.
+
+The current version of IDScan.net's notice does not mention that service or confirm its figures. The company reported 13 million affected people to the state of Oregon.
+"""
+
+impact = """
+Confirmed by IDScan.net: the information could include names, contact details, dates of birth, and driver's license, passport or other government ID numbers. It varies with what each business chose to collect. The notice does not say whether images of IDs were taken, and says the company is not aware of any misuse.
+
+Number of people: Oregon's public breach list shows 13,000,000, reported by the company on 18 September. The notice itself gives no total.
+
+Claimed by the sellers: more than 153 million driver's licenses, 10 million identification cards, 3 million travel documents and 579,000 medical cards. KrebsOnSecurity judged the license figure plausible from the number of search results, and found records with front, back, infrared and ultraviolet images. These are records, not people, and neither the company nor an authority has confirmed the count.
+"""
+
+cause = """
+IDScan.net has not said how the intruder got in.
+
+Sources disagree on when it began. The company's notice says 4 April 2026, Oregon's list says 1 April, and the sellers claimed they had been taking data for over a year.
+"""
+
+lessons = [
+  "If you scan IDs only to check age or identity, do not keep the scan. VeriScan's documentation says new accounts collect everything and keep all records by default.",
+  "If you use VeriScan, open the Data settings, choose what is collected and set automatic deletion. The documentation lists periods from 8 hours to one year.",
+  "Delete old scans as well as changing the setting for new ones, and ask the vendor to confirm what remains in backups.",
+  "Treat infrared and ultraviolet ID images as more sensitive than a photo. They show security features that document readers check, so a stolen set could help forgers.",
+  "Alert on slow, repeated reads of stored ID records as well as on large one-time exports. The access lasted about five months, and the company says it learned of the problem from information it received.",
+  "If a business scanned your ID, do not wait for a letter. IDScan.net offers free credit monitoring through the phone number in its notice, and US residents can freeze their credit.",
+]
+
+[[techniques]]
+name = "Long-running access to stored ID data"
+detail = "IDScan.net says an unauthorized third party had access to part of its cloud environment from 4 April to 2 September 2026. It has not described the method."
+
+[[techniques]]
+name = "Repeated collection of new scans"
+detail = "KrebsOnSecurity saw the number of licenses on sale grow by nearly 400,000 in about a day, which suggested that new scans were still being taken. IDScan.net has not commented on this."
+
+[[techniques]]
+name = "Sale of individual records through a search service"
+detail = "The sellers ran a searchable site with redacted previews, according to KrebsOnSecurity. That would let a buyer look up one person. The site went offline shortly after the report."
+
+[[timeline]]
+date = "2026-04-04"
+event = "Unauthorized access begins, according to IDScan.net. Oregon's breach list says 1 April"
+
+[[timeline]]
+date = "2026-09-01"
+event = "IDScan.net receives information about possible unauthorized access. KrebsOnSecurity publishes its report and says the FBI has opened an investigation"
+
+[[timeline]]
+date = "2026-09-02"
+event = "Unauthorized access ends, according to IDScan.net"
+
+[[timeline]]
+date = "2026-09-04"
+event = "IDScan.net posts a notice on its website. BleepingComputer later reports that the page was set to stay out of search engines"
+
+[[updates]]
+date = "2026-09-04"
+event = "BleepingComputer reports that several lawsuits have been filed in Louisiana"
+
+[[updates]]
+date = "2026-09-18"
+event = "IDScan.net reports 13,000,000 affected people to the Oregon Department of Justice"
+
+[[updates]]
+date = "2026-09-21"
+event = "Canada's Privacy Commissioner opens an investigation into the company's safeguards and its notices to affected people"
+
+[[updates]]
+date = "2026-09-29"
+event = "IDScan.net updates its notice with the dates of access and says only VeriScan was involved"
+
+[[updates]]
+date = "2026-11-23"
+event = "Six members of the US Congress write to IDScan.net and four other ID verification companies about how they store, share and delete ID data"
+
+[[sources]]
+kind = "official"
+title = "Notification of Data Security Incident (updated 29 September)"
+url = "https://idscan.net/notification-data-security-incident/"
+publisher = "IDScan.net"
+date = "2026-09-04"
+
+[[sources]]
+kind = "official"
+title = "Data Security Breaches: public list of reports"
+url = "https://justice.oregon.gov/consumer/databreach"
+publisher = "Oregon Department of Justice"
+
+[[sources]]
+kind = "official"
+title = "Privacy Commissioner of Canada launches investigation into a data breach involving stolen identification details"
+url = "https://www.priv.gc.ca/en/opc-news/news-and-announcements/2026/nr-c_260921/"
+publisher = "Office of the Privacy Commissioner of Canada"
+date = "2026-09-21"
+
+[[sources]]
+kind = "official"
+title = "How can I control what visitor data is collected and retained? (VeriScan documentation)"
+url = "https://support.idscan.net/veriscan-cloud-portal/data-collection-and-retention"
+publisher = "IDScan.net"
+
+[[sources]]
+kind = "research"
+title = "FBI Probes Service Selling 153M+ Drivers Licenses"
+url = "https://krebsonsecurity.com/2026/09/fbi-probes-service-selling-153m-drivers-licenses/"
+publisher = "KrebsOnSecurity"
+date = "2026-09-01"
+
+[[sources]]
+kind = "news"
+title = "IDScan sued over alleged data breach affecting 153 million drivers"
+url = "https://www.bleepingcomputer.com/news/security/idscan-sued-over-alleged-data-breach-affecting-153-million-drivers/"
+publisher = "BleepingComputer"
+date = "2026-09-04"
+
+[[sources]]
+kind = "news"
+title = "IDScan confirms breach tied to 153 million stolen driver's licenses"
+url = "https://www.bleepingcomputer.com/news/security/idscan-confirms-breach-tied-to-153-million-stolen-drivers-licenses/"
+publisher = "BleepingComputer"
+date = "2026-09-10"
+
+[[sources]]
+kind = "news"
+title = "Lawmakers Probe Data Security at ID Verification Firms"
+url = "https://krebsonsecurity.com/2026/12/lawmakers-probe-data-security-at-id-verification-firms/"
+publisher = "KrebsOnSecurity"
+date = "2026-12-02"

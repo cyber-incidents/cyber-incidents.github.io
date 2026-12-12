@@ -1,0 +1,138 @@
+title = "Systems reached through a compromised data platform provider"
+company = "Expedia Group"
+domain = "expedia.com"
+date = "2026-11-03"
+disclosed = "2026-11-12"
+type = "supply-chain"
+status = "confirmed"
+
+summary = """
+Expedia Group confirmed on 12 November 2026 that attackers had reached its systems. It said they compromised a third-party data platform provider and used that provider's trusted access to get into several companies. It did not name the provider or say what data was taken.
+
+An extortion group called n0n had claimed the theft on 3 November and says it holds hundreds of millions of loyalty, account and traveler records. Expedia has not confirmed those figures.
+
+Press reports connect the breach to Qubole, a data platform that Skift describes as a onetime Expedia vendor. Wiz and Sentra documented the abuse of Qubole credentials against many customers in October, but their reports do not name Expedia, although Security Affairs cites them as the source of the link. Expedia has not confirmed it.
+
+This entry reflects public information checked on 12 December 2026.
+"""
+
+impact = """
+Confirmed: access to Expedia's systems. The company has not published a number of affected people, the types of data or which of its brands are involved. It says it contained the issue and that its platforms are safe to use.
+
+Claimed by n0n: more than 830 million rows of loyalty program data from 35 programs, 58 million traveler profiles, 333 million account and credential records with password-like tokens, nearly 2.5 million card spending records tied to hashed email addresses, and about 500,000 guest records. These are rows, not people, and one customer can appear many times.
+
+Seen by others: Cyber Daily reported on 12 November that an apparent extract had been published, with hundreds of thousands of email addresses linked to log-in details, hotel stays and loyalty points. It said date ranges in several files suggest that some of the data may be old.
+"""
+
+cause = """
+Expedia says the attackers used the trusted access of a compromised data platform provider. It has not named the provider or explained how that access worked.
+
+If the provider was Qubole, the method is documented: Wiz saw an attacker use credentials from Qubole's AWS account between 14 and 26 October 2026 to enter customers' AWS accounts through roles those customers had created for Qubole. How the credentials were stolen is not public. Qubole had not answered BleepingComputer's questions as of 20 November.
+"""
+
+lessons = [
+  "When you stop using a vendor, delete the cloud roles and keys you created for it. Sentra found Qubole roles still working long after companies had stopped using the product.",
+  "Limit vendor roles to the vendor's published network addresses. Wiz says a source IP condition alone would have blocked every role assumption it saw in the Qubole campaign.",
+  "Do not treat an AWS External ID as a secret or as your only check. The attacker supplied a valid one with every request Wiz attributed to them.",
+  "If you ever connected Qubole to AWS, review CloudTrail from 1 October 2026 for the indicators Wiz published. Rotate every secret the role could read and revoke its active sessions.",
+  "Turn on S3 data events or access logs for buckets that hold customer data. Without them, several victims of the Qubole campaign could not tell which files were read.",
+  "Travelers: if you get a message about a booking, refund or points balance, open the Expedia, Hotels.com or Vrbo app yourself instead of following its link. The claimed data would make such messages convincing.",
+]
+
+[[techniques]]
+name = "Entry through a trusted vendor"
+attack = "T1199"
+detail = "Expedia says the attackers compromised a data platform provider and used its trusted access to reach systems at several companies, including Expedia."
+
+[[techniques]]
+name = "Use of customer roles that trusted the vendor (Qubole campaign)"
+attack = "T1078.004"
+detail = "In the campaign that press reports connect to Expedia, Wiz saw the attacker use Qubole's credentials to assume roles in customers' AWS accounts. Most of those roles were otherwise unused. Expedia has not confirmed that this is how it was breached."
+
+[[techniques]]
+name = "Collecting secrets from cloud accounts (Qubole campaign)"
+attack = "T1555.006"
+detail = "Sentra saw the attacker read passwords and keys in bulk from AWS Secrets Manager, and also from stored parameters and function settings. It is not known whether this happened at Expedia."
+
+[[techniques]]
+name = "Bulk download from cloud storage (Qubole campaign)"
+attack = "T1530"
+detail = "Wiz says the attacker listed whatever storage buckets each role could reach and downloaded from them, sometimes taking whole buckets. It is not known whether this happened at Expedia."
+
+[[techniques]]
+name = "Extortion by threat of publication"
+attack = "T1657"
+detail = "n0n listed Expedia on its leak site and threatened to publish the data unless the company reached a settlement."
+
+[[timeline]]
+date = "2026-10-14"
+event = "First activity Wiz observed in the Qubole campaign, which ran until 26 October. Whether Expedia was a victim of it is unconfirmed"
+
+[[timeline]]
+date = "2026-11-03"
+event = "n0n claims to have taken more than one terabyte of Expedia data, according to Cyber Daily"
+
+[[timeline]]
+date = "2026-11-09"
+event = "Wiz and Sentra publish their findings on the Qubole campaign without naming the affected customers"
+
+[[timeline]]
+date = "2026-11-12"
+event = "Expedia confirms that attackers reached its systems through a third-party provider and says it has contained the issue"
+
+[[updates]]
+date = "2026-11-20"
+event = "BleepingComputer reports that Chase, Visa and Mastercard have confirmed incidents at third-party providers. Qubole is suspected, but had not responded"
+
+[[updates]]
+date = "2026-12-12"
+event = "No statement from Expedia was found that names the provider, the data or the number of people affected"
+
+[[sources]]
+kind = "news"
+title = "Expedia Confirms Cyberattack Through Third-Party Vendor (carries Expedia's statement; partly paywalled)"
+url = "https://skift.com/2026/11/12/expedia-confirms-cyberattack-through-third-party-vendor/"
+publisher = "Skift"
+date = "2026-11-12"
+
+[[sources]]
+kind = "news"
+title = "Expedia investigates cyberattack after hackers claim theft of nearly 1 billion customer records"
+url = "https://www.yahoo.com/news/us/articles/expedia-investigates-cyberattack-hackers-claim-172236873.html"
+publisher = "Yahoo News"
+date = "2026-11-18"
+
+[[sources]]
+kind = "research"
+title = "Trusted by Default: Qubole Cross-Account Access Abused in the Wild"
+url = "https://www.wiz.io/blog/qubole-cross-account-access-abused-in-the-wild"
+publisher = "Wiz"
+date = "2026-11-09"
+
+[[sources]]
+kind = "research"
+title = "One Stolen Vendor Key, Every Customer's Data Exposed: Inside the Qubole Supply Chain Attack"
+url = "https://sentra.io/blog/breaches/inside-the-qubole-supply-chain-attack"
+publisher = "Sentra"
+date = "2026-11-09"
+
+[[sources]]
+kind = "news"
+title = "Exclusive: Cyber extortion group claims breach of Expedia, millions of customers allegedly exposed"
+url = "https://www.cyberdaily.au/security/14440-exclusive-cyber-extortion-group-claims-breach-of-expedia-millions-of-customers-allegedly-exposed"
+publisher = "Cyber Daily"
+date = "2026-11-12"
+
+[[sources]]
+kind = "news"
+title = "Extortion Group Claims Theft of Nearly One Billion Expedia Traveler Records"
+url = "https://securityaffairs.com/203062/cyber-crime/extortion-group-claims-theft-of-nearly-one-billion-expedia-traveler-records.html"
+publisher = "Security Affairs"
+date = "2026-11-14"
+
+[[sources]]
+kind = "news"
+title = "Vendor data breach exposes Chase, Visa, Mastercard customer info"
+url = "https://www.bleepingcomputer.com/news/security/vendor-data-breach-exposes-chase-visa-mastercard-customer-info/"
+publisher = "BleepingComputer"
+date = "2026-11-20"

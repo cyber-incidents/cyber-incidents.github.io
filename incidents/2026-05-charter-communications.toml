@@ -1,0 +1,120 @@
+title = "Business customer data taken from sales tools and published"
+company = "Charter Communications"
+domain = "charter.com"
+date = "2026-05-23"
+type = "extortion"
+status = "confirmed"
+
+summary = """
+Charter Communications, the US telecom company behind the Spectrum brand, confirmed a security incident on 23 May 2026, after the extortion group ShinyHunters said it had stolen 42 million records. Charter did not pay, according to BleepingComputer, and the group published the data within days.
+
+Charter says only sales tools for managing current, past and prospective business customers were affected, and that no sensitive personal information or customer proprietary network information (CPNI) was taken. ShinyHunters disputes this: it says it took consumer as well as business records, and some CPNI.
+
+Have I Been Pwned found 4.9 million unique email addresses in the published files.
+"""
+
+impact = """
+The numbers count different things, and Charter has not published its own:
+
+ShinyHunters claims 42 million records (40 million in one early report). Cybernews says that total may include many duplicates.
+
+Have I Been Pwned counts 4.9 million unique email addresses, with names, phone numbers and physical addresses. About 85,000 records came from an internal employee directory and included job titles.
+
+Cybernews estimates that at least 13 million people were exposed, mostly contacts at organizations that use Spectrum Enterprise, plus nearly 10 million support ticket records and details of almost 27,000 employees.
+"""
+
+cause = """
+Charter has not said how the attackers got in.
+
+ShinyHunters told BleepingComputer that it called an employee on 1 April 2026, took over their Microsoft Entra account by voice phishing and used it to export records from Charter's Salesforce. Charter has not confirmed this.
+"""
+
+lessons = [
+  "Use phishing-resistant sign-in, such as security keys or passkeys, for single sign-on accounts that open your CRM. If the attackers' account is right, voice phishing one employee was enough to reach millions of records.",
+  "Cap how many CRM records one user can export, and alert on bulk exports. ShinyHunters says it used a single employee's account.",
+  "Keep old and prospective customers out of the live CRM when sales staff no longer need them. Charter says past and prospective business customers were among those in the affected tools.",
+  "Review what staff write in support tickets and free-text fields. Cybernews found nearly 10 million ticket records in the leak, and they can hold details the main customer fields do not.",
+  "When you say no sensitive data was taken, also say what was. Charter's first statement did not mention the names, phone numbers and addresses that were later published.",
+  "If your company uses Spectrum, be wary of callers who know your account contacts or past tickets. Call back on a number you already have.",
+]
+
+[[techniques]]
+name = "Voice phishing of an employee (claimed)"
+attack = "T1566.004"
+detail = "ShinyHunters says it compromised an employee's Microsoft Entra account through a phone call on 1 April. Charter has not confirmed this."
+
+[[techniques]]
+name = "Use of the employee's cloud account (claimed)"
+attack = "T1078.004"
+detail = "The group says the Entra account gave it access to Charter's Salesforce. BleepingComputer describes this as its usual approach: take over one single sign-on account, then collect data from the connected services."
+
+[[techniques]]
+name = "Bulk export of customer records"
+attack = "T1213.004"
+detail = "The group says it exported millions of records from Salesforce. Charter confirms only that sales tools used to manage business customers were affected."
+
+[[techniques]]
+name = "Extortion with a deadline"
+attack = "T1657"
+detail = "ShinyHunters listed Charter on its leak site, demanded negotiations before 27 May and then published the data."
+
+[[timeline]]
+date = "2026-04-01"
+event = "Voice phishing call and account takeover, according to ShinyHunters. Charter has not confirmed the date"
+
+[[timeline]]
+date = "2026-05-23"
+event = "Charter confirms an incident to CyberInsider after being listed on the group's leak site that week"
+
+[[timeline]]
+date = "2026-05-28"
+event = "Cybernews reports that the data has been published"
+
+[[updates]]
+date = "2026-05-29"
+event = "BleepingComputer reports Have I Been Pwned's count of 4.9 million accounts. On 30 May it adds a further Charter statement limiting the impact to sales tools for business customers"
+
+[[updates]]
+date = "2026-11-18"
+event = "Eight customers drop their proposed class action in Connecticut, according to Bloomberg Law. Nine lawsuits over the breach had been combined there in July"
+
+[[sources]]
+kind = "news"
+title = "Charter Communications confirms data breach as hackers threaten leak of 42 million records (carries Charter's statement)"
+url = "https://cyberinsider.com/charter-communications-confirms-data-breach-as-hackers-threaten-leak-of-42-million-records/"
+publisher = "CyberInsider"
+date = "2026-05-23"
+
+[[sources]]
+kind = "news"
+title = "Charter confirms data breach after ShinyHunters extortion threat"
+url = "https://www.bleepingcomputer.com/news/security/charter-confirms-data-breach-after-shinyhunters-extortion-threat/"
+publisher = "BleepingComputer"
+date = "2026-05-26"
+
+[[sources]]
+kind = "news"
+title = "Charter Communications data breach affects 4.9 million accounts"
+url = "https://www.bleepingcomputer.com/news/security/charter-communications-data-breach-affects-49-million-accounts/"
+publisher = "BleepingComputer"
+date = "2026-05-29"
+
+[[sources]]
+kind = "research"
+title = "Charter Data Breach"
+url = "https://haveibeenpwned.com/Breach/Charter"
+publisher = "Have I Been Pwned"
+
+[[sources]]
+kind = "research"
+title = "Inside the Charter data breach: hackers leak 13M+ customer data"
+url = "https://cybernews.com/security/charter-spectrum-data-breach-millions-exposed/"
+publisher = "Cybernews"
+date = "2026-05-28"
+
+[[sources]]
+kind = "news"
+title = "Charter Customers Drop Lawsuit Over ShinyHunters Data Breach (partly paywalled)"
+url = "https://news.bloomberglaw.com/litigation/charter-customers-drop-lawsuit-over-shinyhunters-data-breach"
+publisher = "Bloomberg Law"
+date = "2026-11-19"

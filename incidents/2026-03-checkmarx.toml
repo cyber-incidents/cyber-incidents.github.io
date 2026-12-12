@@ -1,0 +1,170 @@
+title = "Scanner, IDE extensions and CI actions poisoned in repeated waves"
+company = "Checkmarx"
+domain = "checkmarx.com"
+date = "2026-03-23"
+disclosed = "2026-03-23"
+type = "supply-chain"
+status = "confirmed"
+
+summary = """
+On 23 March 2026 attackers used access to Checkmarx's GitHub repositories to publish credential-stealing versions of two GitHub Actions and two editor extensions. A second wave on 22 April hit the Docker image of its open source KICS scanner, a GitHub Action and the extensions again. Data taken from its repositories was published on 25 April, and a modified Jenkins plugin appeared on 9 May. Checkmarx traces the first access to the Trivy compromise, and declared the incident contained on 6 July.
+"""
+
+impact = """
+Anyone who ran a poisoned version may have lost the secrets on that CI runner or developer machine. Checkmarx says it cannot see those environments, so each customer has to check its own. SecurityWeek reports that Lapsus$ published a 96 GB archive and claimed it held source code, employee databases, API keys and database credentials. Checkmarx confirms that the data appears to come from its GitHub repositories, where it says it does not normally store customer data. According to Checkmarx, Mandiant found no access to the Checkmarx One service and no impact on the AWS production environment. The number of affected customers is not public. Bitwarden linked the malicious release of its command line tool on 22 April to this incident.
+"""
+
+cause = """
+Checkmarx says attackers got into its GitHub repositories on 19 March through the Trivy compromise, and blames cached credentials for the April wave. It also believes access gained in March was later used to publish the Jenkins plugin. Wiz and Sysdig attribute the March attack to TeamPCP; Socket says the group appeared to take credit for the April wave, but that its posts are not proof.
+
+Some details do not line up. Checkmarx says the last attacker activity in its environment was on 22 April, yet the Jenkins plugin was changed on 9 May; it describes that as the work of an external service account. It also dates the March extensions to about 02:53 UTC, while Wiz says 12:53.
+"""
+
+lessons = [
+  "After a supplier breach, replace every credential the affected job could reach, including cached ones and service accounts on outside marketplaces. Checkmarx rotated credentials in March and was still hit in April and May.",
+  "Pin GitHub Actions to full commit hashes and container images to digests. In March existing action tags were moved to malicious code, and in April five existing KICS image tags were overwritten.",
+  "Turn off automatic updates for editor extensions, as Checkmarx now advises, and check every marketplace you install from. In March only the Open VSX copies were poisoned; in April the Microsoft marketplace was hit too.",
+  "Treat scanner output as sensitive. The poisoned KICS image sent its scan reports to the attackers, and reports on infrastructure code often contain secrets.",
+  "Let CI runners connect only to addresses on an allowlist. The attackers used domains that resembled Checkmarx's own, so a quick look at the logs would not have raised suspicion.",
+  "If you publish images, compare each push with your source repository. Docker noticed the April images within about half an hour because no matching release existed and the build came from another repository.",
+  "If you ran an affected version, remove it from local caches, runners and registry mirrors, then rotate what it could read. Docker warns that a clean pull does not remove a cached bad image.",
+]
+
+[[techniques]]
+name = "Entry through a compromised supplier"
+attack = "T1195.002"
+detail = "Checkmarx says the Trivy compromise gave the attackers credentials for its GitHub repositories on 19 March, four days before the first malicious releases."
+
+[[techniques]]
+name = "Moving version tags to malicious commits"
+attack = "T1195.002"
+detail = "Wiz found that all 35 tags of the KICS GitHub Action were pointed at commits staged in a fork, apparently through a compromised service account. Workflows that used a tag ran a credential stealer."
+
+[[techniques]]
+name = "Poisoned editor extensions"
+attack = "T1176.002"
+detail = "Malicious versions of two Checkmarx extensions fetched a second program and ran it on the developer's machine. In April that program was loaded from a backdated commit in Checkmarx's own repository, which made the address look trustworthy."
+
+[[techniques]]
+name = "Secret theft from CI runners"
+attack = "T1003.007"
+detail = "The March payload read secrets from the memory of the GitHub runner process. It also collected SSH keys, environment variables, cloud credentials and Kubernetes tokens."
+
+[[techniques]]
+name = "Lookalike domains"
+detail = "Stolen data went to domains that contained the Checkmarx name but did not belong to the company. Sysdig notes that this makes the traffic look as if it goes to the tool's own vendor."
+
+[[techniques]]
+name = "Copying private repositories"
+attack = "T1213.003"
+detail = "Checkmarx says data was taken on 30 March, a week after the first wave. It was published on 25 April."
+
+[[techniques]]
+name = "Return with valid publisher credentials"
+attack = "T1078"
+detail = "In April the attackers logged in to Docker Hub as Checkmarx and pushed images through the normal publishing route. Docker says its own systems were not breached."
+
+[[techniques]]
+name = "Trojanised scanner image"
+attack = "T1195.002"
+detail = "The KICS image still scanned as usual, but it also encrypted the scan output and sent it to the attackers."
+
+[[timeline]]
+date = "2026-03-19"
+event = "Attackers gain access to Checkmarx's GitHub repositories, according to the company"
+
+[[timeline]]
+date = "2026-03-23"
+event = "Two Open VSX extensions and two GitHub Actions are poisoned; the actions were affected from 12:58 to 16:50 UTC"
+
+[[timeline]]
+date = "2026-03-30"
+event = "Data is copied from Checkmarx's GitHub repositories"
+
+[[timeline]]
+date = "2026-04-22"
+event = "Second wave: the KICS image is poisoned from 12:31 to 12:59 UTC, a GitHub Action from 14:17 to 15:41, and two extensions from 13:06 until as late as 21:20"
+
+[[timeline]]
+date = "2026-04-25"
+event = "Data from the repositories is published"
+
+[[timeline]]
+date = "2026-05-09"
+event = "A modified Jenkins plugin is available from 01:25 UTC until 08:47 UTC the next day"
+
+[[updates]]
+date = "2026-04-27"
+event = "Checkmarx says evidence indicates the published data came from its GitHub repositories and that it has hired Mandiant and informed law enforcement"
+
+[[updates]]
+date = "2026-05-22"
+event = "Checkmarx says it has revoked all publishing permissions and classic GitHub tokens, and moved to OIDC authentication"
+
+[[updates]]
+date = "2026-06-04"
+event = "Checkmarx reports Mandiant's finding that the activity was limited to GitHub, a limited number of infected workstations and early probing of AWS credentials"
+
+[[updates]]
+date = "2026-07-06"
+event = "Checkmarx says the investigation is complete and the incident fully contained"
+
+[[updates]]
+date = "2026-08-27"
+event = "Two men charged in Australia as alleged TeamPCP members appear in court; the charges do not name any specific compromised project"
+
+[[sources]]
+kind = "official"
+title = "Update: Ongoing Checkmarx Supply Chain Security Incident"
+url = "https://checkmarx.com/blog/ongoing-security-updates/"
+publisher = "Checkmarx"
+date = "2026-07-06"
+
+[[sources]]
+kind = "research"
+title = "KICS GitHub Action Compromised: TeamPCP Strikes Again in Supply Chain Attack"
+url = "https://www.wiz.io/blog/teampcp-attack-kics-github-action"
+publisher = "Wiz"
+date = "2026-03-23"
+
+[[sources]]
+kind = "research"
+title = "TeamPCP expands: Supply chain compromise spreads from Trivy to Checkmarx GitHub Actions"
+url = "https://www.sysdig.com/blog/teampcp-expands-supply-chain-compromise-spreads-from-trivy-to-checkmarx-github-actions"
+publisher = "Sysdig"
+date = "2026-03-23"
+
+[[sources]]
+kind = "research"
+title = "Malicious Checkmarx Artifacts Found in Official KICS Docker Repository and Code Extensions"
+url = "https://socket.dev/blog/checkmarx-supply-chain-compromise"
+publisher = "Socket"
+date = "2026-04-22"
+
+[[sources]]
+kind = "official"
+title = "Trivy, KICS, and the shape of supply chain attacks so far in 2026"
+url = "https://www.docker.com/blog/trivy-kics-and-the-shape-of-supply-chain-attacks-so-far-in-2026/"
+publisher = "Docker"
+date = "2026-04-23"
+
+[[sources]]
+kind = "news"
+title = "Checkmarx Confirms Data Stolen in Supply Chain Attack"
+url = "https://www.securityweek.com/checkmarx-confirms-data-stolen-in-supply-chain-attack/"
+publisher = "SecurityWeek"
+date = "2026-04-29"
+
+[[sources]]
+kind = "official"
+title = "Bitwarden Statement on Checkmarx Supply Chain Incident"
+url = "https://community.bitwarden.com/t/bitwarden-statement-on-checkmarx-supply-chain-incident/96127"
+publisher = "Bitwarden"
+date = "2026-04-23"
+
+[[sources]]
+kind = "news"
+title = "Alleged TeamPCP Hackers Charged in Australia Over Major Supply Chain Attacks"
+url = "https://thehackernews.com/2026/08/alleged-teampcp-hackers-charged-in.html"
+publisher = "The Hacker News"
+date = "2026-08-27"
