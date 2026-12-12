@@ -1,0 +1,165 @@
+title = "Maintainer account used to poison over 300 npm packages in about an hour"
+company = "AntV"
+domain = "antv.antgroup.com"
+date = "2026-05-19"
+disclosed = "2026-05-19"
+type = "supply-chain"
+status = "confirmed"
+
+summary = """
+On 19 May 2026 attackers used one maintainer's npm account to publish more than 630 malicious versions of over 300 packages. Many belong to AntV, the data visualization project started by Ant Group. Others, such as echarts-for-react, size-sensor and timeago.js, were published by the same account. The packages stole credentials when installed and could spread to other packages. AntV confirmed the compromise the same day.
+"""
+
+impact = """
+Socket counted 639 malicious versions of 323 packages; SafeDep counted 637 versions of 317. echarts-for-react alone had about 1.1 million weekly downloads. The malware looked for GitHub, npm, AWS, Kubernetes, Vault and SSH credentials, and SafeDep says it also went after local password managers. It could upload stolen data to public GitHub repositories created with victims' tokens. Press reports put the number of such repositories at about 2,500 within hours. How many organisations were affected is not public.
+
+AntV says all affected packages were removed within four hours; one of its members wrote that it was done within three.
+"""
+
+cause = """
+The maintainer of echarts-for-react says an npm token used for publishing from GitHub Actions leaked after a contributor from another organisation had their computer infected. That explanation was given for echarts-for-react. AntV itself blames an external worm attack and has not published a detailed post-mortem that we could find as of 12 December 2026. SafeDep also concludes that a stolen token was used.
+
+Socket identified the malware as Mini Shai-Hulud, and news reports name the group TeamPCP. Unit 42 notes that the worm's source code had been public since 12 May, which complicates attribution.
+"""
+
+ai = """
+SafeDep found that the malware added start-up hooks for the coding assistants Claude Code and Codex, and a task for VS Code. Opening an infected project could then run the malware again, even after the npm package was removed.
+"""
+
+lessons = [
+  "Do not let one npm token publish everything. This account could maintain 547 packages, according to SafeDep. Give each token the fewest packages possible, or use trusted publishing with an approval step.",
+  "Keep publishing tokens out of reach of contributors' machines and ordinary CI jobs. The maintainer traced the leak to a contributor's infected computer.",
+  "Commit a lockfile and install from it exactly in CI. SafeDep notes that the latest tag often stayed on a clean version, but ranges such as ^3.0.6 still resolved to the malicious one.",
+  "Set a minimum release age in your package manager. Most of these versions were flagged within about 12 minutes and removed within hours.",
+  "Block install scripts, and also refuse dependencies that point to a git commit. Most of the malicious versions carried a second copy of the malware that way.",
+  "Do not trust a commit because its address contains a known project. The second copy was served through AntV's G2 repository address without write access to it, by using a commit from a fork.",
+  "After removing a bad package, check your projects for new files under .claude and .vscode, and your user account for new background services. SafeDep found the malware stays in those places.",
+  "Remove the malware and its background services, then rotate every credential the machine could reach from a clean device.",
+]
+
+[[techniques]]
+name = "Use of a maintainer's npm access"
+attack = "T1078"
+detail = "SafeDep traced the malicious versions to one real maintainer account, so they appeared under the usual package names."
+
+[[techniques]]
+name = "Automated mass publishing"
+attack = "T1195.002"
+detail = "SafeDep saw two waves, at 01:39 to 01:56 and 02:05 to 02:06 UTC. Most packages received one malicious version in each wave."
+
+[[techniques]]
+name = "Code that runs at install"
+attack = "T1204.005"
+detail = "Each package gained a preinstall script that started a 498 KB obfuscated program with the Bun runtime."
+
+[[techniques]]
+name = "Second copy through a lookalike commit"
+attack = "T1036"
+detail = "Most versions also listed an optional dependency that pointed to a commit under AntV's G2 repository. The commit had a forged author and was not part of any branch; it was reachable only because GitHub shares objects between forks."
+
+[[techniques]]
+name = "Credential theft from files"
+attack = "T1552.001"
+detail = "The malware searched developer and CI machines for tokens, cloud credentials, private keys and database connection strings."
+
+[[techniques]]
+name = "Cloud credentials from the metadata service"
+attack = "T1552.005"
+detail = "On AWS machines it asked the instance and container metadata services for temporary credentials."
+
+[[techniques]]
+name = "Exfiltration to public repositories"
+attack = "T1567.001"
+detail = "Encrypted data went to a web address made to look like monitoring traffic. With a stolen GitHub token the malware could also create a repository in the victim's account and store data there."
+
+[[techniques]]
+name = "Background service"
+attack = "T1543.002"
+detail = "SafeDep found a systemd user service, and a macOS equivalent, that waited for signed commands hidden in GitHub commit messages."
+
+[[techniques]]
+name = "Self-propagation"
+attack = "T1195.002"
+detail = "If it found an npm token, the malware could infect and republish the other packages that token allowed."
+
+[[timeline]]
+date = "2026-05-19"
+event = "First malicious versions appear; SafeDep gives 01:39 UTC and Socket about 01:56"
+
+[[timeline]]
+date = "2026-05-19"
+event = "Socket publishes its first report at 02:49 UTC, and a user reports the problem to AntV at 03:08"
+
+[[timeline]]
+date = "2026-05-19"
+event = "An AntV collaborator says at about 05:53 UTC that infected versions of its G2 library have been removed, and AntV later posts a warning on its GitHub page"
+
+[[updates]]
+date = "2026-05-20"
+event = "The maintainer of echarts-for-react says the cause was a leaked npm token and promises tighter token permissions"
+
+[[updates]]
+date = "2026-05-26"
+event = "An AntV member says all infected versions were completely removed within three hours on the day"
+
+[[sources]]
+kind = "official"
+title = "AntV on GitHub (news entry of 19 May 2026)"
+url = "https://github.com/antvis"
+publisher = "AntV"
+
+[[sources]]
+kind = "official"
+title = "Update README with vulnerability notice (pull request #14)"
+url = "https://github.com/antvis/.github/pull/14"
+publisher = "AntV"
+date = "2026-05-19"
+
+[[sources]]
+kind = "official"
+title = "Mini Shai-Hulud, has been solved (issue #626)"
+url = "https://github.com/hustcc/echarts-for-react/issues/626"
+publisher = "echarts-for-react"
+date = "2026-05-20"
+
+[[sources]]
+kind = "discussion"
+title = "@antv/g2 5.5.8 is a malicious release (issue #7394)"
+url = "https://github.com/antvis/G2/issues/7394"
+publisher = "GitHub"
+date = "2026-05-19"
+
+[[sources]]
+kind = "discussion"
+title = "Report of the supply chain attack on @antv packages (issue #7464, in Chinese)"
+url = "https://github.com/antvis/G2/issues/7464"
+publisher = "GitHub"
+date = "2026-05-26"
+
+[[sources]]
+kind = "research"
+title = "Mini Shai-Hulud Hits @antv Ecosystem, 639 Compromised npm Package Versions"
+url = "https://www.socket.dev/blog/antv-packages-compromised"
+publisher = "Socket"
+date = "2026-05-19"
+
+[[sources]]
+kind = "research"
+title = "Mini Shai-Hulud Strikes Again: 317 npm Packages Compromised"
+url = "https://safedep.io/blog/mini-shai-hulud-strikes-again-314-npm-packages-compromised"
+publisher = "SafeDep"
+date = "2026-05-19"
+
+[[sources]]
+kind = "news"
+title = "AntV data visualization tool the latest to be hit by ongoing npm supply chain attacks"
+url = "https://www.csoonline.com/article/4173291/antv-data-visualization-tool-the-latest-to-be-hit-by-ongoing-npm-supply-chain-attacks-2.html"
+publisher = "CSO Online"
+date = "2026-05-19"
+
+[[sources]]
+kind = "research"
+title = "The npm Threat Landscape: Attack Surface and Mitigations"
+url = "https://unit42.paloaltonetworks.com/monitoring-npm-supply-chain-attacks/"
+publisher = "Unit 42"
+date = "2026-07-15"

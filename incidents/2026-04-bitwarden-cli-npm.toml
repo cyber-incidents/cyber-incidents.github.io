@@ -1,0 +1,163 @@
+title = "Malicious command line tool published to npm for about two hours"
+company = "Bitwarden"
+domain = "bitwarden.com"
+date = "2026-04-22"
+disclosed = "2026-04-23"
+type = "supply-chain"
+status = "confirmed"
+cves = ["CVE-2026-42994"]
+
+summary = """
+On 22 April 2026 attackers published a malicious version of Bitwarden's command line tool, @bitwarden/cli 2026.4.0, to npm. Installing it was enough to run a program that stole developer and cloud credentials. Bitwarden revoked the access, deprecated the release the same evening and linked it to the Checkmarx supply chain incident. It says it found no evidence that vault data or production systems were affected.
+"""
+
+impact = """
+Only people who installed version 2026.4.0 from npm were affected, according to Bitwarden. A volunteer moderator on its forum put the number of downloads at 334; Bitwarden has not given a figure in its statement. The malware looked for GitHub and npm tokens, SSH keys, shell history and AWS, Google Cloud and Azure secrets, and could use stolen npm tokens to infect other packages. Bitwarden says the Snap package was not affected, and researchers at Socket found no sign that the browser extension was.
+
+Bitwarden gives the window as 21:57 to 23:30 UTC. The npm registry recorded the release at 21:22:59, as SafeDep and forum users pointed out, so installs before the official window may also be affected.
+"""
+
+cause = """
+Bitwarden's statement says only that the release was connected to the Checkmarx incident, and we found no full post-mortem as of 12 December 2026. Accounts of the first step differ. Socket believed a compromised GitHub Action was used, and Endor Labs noted that Bitwarden's repository uses one from Checkmarx. StepSecurity says an engineer's GitHub account was compromised. A forum user quoted a Reddit comment, attributed to a Bitwarden employee, that blames a malicious Checkmarx extension for VS Code on an engineer's computer and rules out the GitHub Action.
+
+Researchers broadly agree on the next step: the attackers changed the publishing workflow in commits outside the normal release branches. StepSecurity says they used npm trusted publishing to release a package they had prepared. Socket found tooling shared with the Checkmarx attack, but said the differences make attribution uncertain.
+"""
+
+ai = """
+StepSecurity and JFrog found that the malware searched for the configuration files of AI coding assistants, which can contain API keys. Endor Labs says it also checked whether assistants such as Claude Code, Gemini CLI and Codex were logged in, and if so added text to the user's shell startup files.
+"""
+
+lessons = [
+  "Put npm publishing behind a GitHub environment that needs a person's approval and accepts only protected branches. StepSecurity says an approval step would have blocked this release and that the workflow had none.",
+  "Do not assume trusted publishing stops a stolen account. It removes long-lived npm tokens, but here anyone who could push a branch could reportedly publish.",
+  "Block npm install scripts by default. The malware ran from a preinstall script, which StepSecurity says no earlier release of this package had.",
+  "Set a minimum release age in your package manager. This version was deprecated within about two hours, so a one-day wait would have avoided it.",
+  "Compare npm releases with the project's own release page. Users noticed that Bitwarden had never announced a version 2026.4.0.",
+  "Control which editor extensions engineers may install, and pin their versions, if their accounts can reach release workflows. The extension account of this attack is unconfirmed, but malicious Checkmarx extensions were live that day.",
+  "If you installed 2026.4.0 at any time, uninstall it, clear the npm cache, and replace every token and key on that machine. Then look in your GitHub account for repositories and workflows you did not create.",
+]
+
+[[techniques]]
+name = "Changing the release workflow"
+attack = "T1677"
+detail = "The attackers pushed commits that rewrote the workflow for publishing the command line tool. SafeDep cites a suspicious change at 21:18 UTC, four minutes before the package appeared on npm."
+
+[[techniques]]
+name = "Publishing through the real npm channel"
+attack = "T1195.002"
+detail = "StepSecurity says the workflow exchanged its GitHub identity token for npm access and uploaded a prepared package. The result appeared under Bitwarden's own package name."
+
+[[techniques]]
+name = "Wrapping an older release"
+attack = "T1036"
+detail = "The package contained the genuine 2026.3.0 program with a malicious loader around it. JFrog noticed that the inside still gave the old version number."
+
+[[techniques]]
+name = "Code that runs at install"
+attack = "T1204.005"
+detail = "A preinstall script downloaded the Bun runtime and used it to start a large obfuscated program. The user did not need to run the tool or log in to Bitwarden."
+
+[[techniques]]
+name = "Credential theft from files"
+attack = "T1552.001"
+detail = "The program collected npm and GitHub tokens, cloud credentials, SSH keys and shell history from developer machines."
+
+[[techniques]]
+name = "Reading secrets from runner memory"
+attack = "T1003.007"
+detail = "On GitHub Actions it also read secrets from the memory of the runner process. Endor Labs says it skipped the standard GitHub token to avoid triggering automatic revocation."
+
+[[techniques]]
+name = "Exfiltration to the victim's GitHub account"
+attack = "T1567.001"
+detail = "Encrypted data was sent to a domain imitating Checkmarx. If that failed, the malware used a stolen token to create a repository in the victim's account and uploaded the data there."
+
+[[techniques]]
+name = "Self-propagation"
+attack = "T1195.002"
+detail = "With a suitable npm token, the malware could add itself to other packages the victim was allowed to publish."
+
+[[timeline]]
+date = "2026-04-22"
+event = "The npm registry records version 2026.4.0 at 21:22:59 UTC; Bitwarden's stated window runs from 21:57 to 23:30"
+
+[[timeline]]
+date = "2026-04-23"
+event = "JFrog and Socket publish their analyses, and Bitwarden confirms the malicious package at 13:15 UTC"
+
+[[timeline]]
+date = "2026-04-23"
+event = "Bitwarden publishes its full statement at 14:58 UTC and releases a clean version, 2026.4.1, the same day"
+
+[[updates]]
+date = "2026-04-24"
+event = "A Bitwarden employee says the attacker's branch was built to extract all GitHub secrets of the repository, and that they have all been replaced"
+
+[[updates]]
+date = "2026-05-01"
+event = "CVE-2026-42994 is published for version 2026.4.0"
+
+[[updates]]
+date = "2026-05-15"
+event = "Bitwarden's statement is last edited; it says a review of internal systems and release paths found no other affected products"
+
+[[sources]]
+kind = "official"
+title = "Bitwarden Statement on Checkmarx Supply Chain Incident"
+url = "https://community.bitwarden.com/t/bitwarden-statement-on-checkmarx-supply-chain-incident/96127"
+publisher = "Bitwarden"
+date = "2026-04-23"
+
+[[sources]]
+kind = "discussion"
+title = "JFrog Security: Possible compromised Supply-Chain of Bitwarden CLI (issue #20353)"
+url = "https://github.com/bitwarden/clients/issues/20353"
+publisher = "GitHub"
+date = "2026-04-23"
+
+[[sources]]
+kind = "advisory"
+title = "CVE-2026-42994"
+url = "https://www.cve.org/CVERecord?id=CVE-2026-42994"
+publisher = "CVE Program"
+date = "2026-05-01"
+
+[[sources]]
+kind = "research"
+title = "TeamPCP Campaign Spreads to npm via a Hijacked Bitwarden CLI"
+url = "https://research.jfrog.com/post/bitwarden-cli-hijack/"
+publisher = "JFrog"
+date = "2026-04-23"
+
+[[sources]]
+kind = "research"
+title = "Bitwarden CLI Compromised in Ongoing Checkmarx Supply Chain Campaign"
+url = "https://socket.dev/blog/bitwarden-cli-compromised"
+publisher = "Socket"
+date = "2026-04-23"
+
+[[sources]]
+kind = "research"
+title = "Bitwarden CLI Hijacked on npm: Bun-Staged Credential Stealer Targets Developers, GitHub Actions, and AI Tools"
+url = "https://www.stepsecurity.io/blog/bitwarden-cli-hijacked-on-npm-bun-staged-credential-stealer-targets-developers-github-actions-and-ai-tools"
+publisher = "StepSecurity"
+
+[[sources]]
+kind = "research"
+title = "Bitwarden CLI Supply Chain Compromise"
+url = "https://safedep.io/blog/bitwarden-cli-supply-chain-compromise"
+publisher = "SafeDep"
+date = "2026-04-24"
+
+[[sources]]
+kind = "research"
+title = "The Bitwarden CLI Supply Chain Attack: What Happened and What to Do"
+url = "https://www.endorlabs.com/learn/shai-hulud-the-third-coming----inside-the-bitwarden-cli-2026-4-0-supply-chain-attack"
+publisher = "Endor Labs"
+
+[[sources]]
+kind = "official"
+title = "Update: Ongoing Checkmarx Supply Chain Security Incident"
+url = "https://checkmarx.com/blog/ongoing-security-updates/"
+publisher = "Checkmarx"
+date = "2026-07-06"

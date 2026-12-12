@@ -1,0 +1,167 @@
+title = "Stolen bot token used to publish five malicious npm versions"
+company = "AsyncAPI"
+domain = "asyncapi.com"
+date = "2026-07-14"
+disclosed = "2026-07-14"
+type = "supply-chain"
+status = "confirmed"
+
+summary = """
+On 14 July 2026 an attacker stole the GitHub credentials of AsyncAPI's automation bot through a malicious pull request hidden among dozens of spam ones. With them the attacker pushed code to two repositories, and the project's own release workflows published it to npm. Five versions of four packages carried remote access malware that started as soon as the package was loaded. npm had removed them all by 11:18 UTC the same day.
+"""
+
+impact = """
+The affected versions are @asyncapi/generator 3.3.1, generator-helpers 1.1.1, generator-components 0.7.1, and specs 6.11.2 and 6.11.2-alpha.1. Datadog and Wiz put the packages' combined downloads at more than three million a week, most of them for specs, which other tools pull in indirectly. The malware could steal browser passwords, SSH keys, cloud and developer credentials, and take commands from the attacker, though Microsoft says credential harvesting was switched off in the build it analysed. Unit 42 examined one infected developer computer where an AI assistant had loaded the package while opening a project. The number of affected users is not public.
+
+AsyncAPI gives the exposure as 4 hours and 20 minutes, counted from the first malicious push at 06:58 UTC. The first package reached npm at about 07:10.
+"""
+
+cause = """
+AsyncAPI's post-mortem says a documentation preview workflow used pull_request_target and processed code from a fork while holding secrets. That exposed the credentials of asyncapi-bot, which had administrative write access across the organisation. A fix for this exact weakness had been proposed on 17 May but was not merged. The release workflow then published with a valid OIDC identity and no approval step.
+
+Early reports differed on which credential was stolen. AsyncAPI, Wiz, Datadog and Microsoft say it was the bot's GitHub credential, and AsyncAPI says the same one was used on both repositories. The person who first reported the packages suspected a separate token for the second repository. Unit 42 says a stolen npm token was used and counts four repositories, but StepSecurity says no npm token was stolen, and AsyncAPI says it had already removed stored npm tokens. Microsoft adds that the public logs alone do not show how the credential was taken.
+
+The malware calls itself Miasma. AsyncAPI, SafeDep and Wiz found little in common with the earlier malware of that name, while Unit 42 considers it an apparent descendant. Nobody has been publicly identified.
+"""
+
+lessons = [
+  "Revoke exposed credentials first and investigate second. AsyncAPI had located the malicious pull request by 06:09 UTC, but the bot's tokens were not replaced until 08:40, and all five versions were published in between.",
+  "Never process files from a fork in a pull_request_target workflow that holds secrets, even documentation. A maintainer had judged that copying Markdown was harmless, but the site's MDX files could run code.",
+  "Give open fixes for CI security holes a deadline. This one had been waiting for 58 days, according to Wiz; AsyncAPI now plans to treat such fixes as top priority.",
+  "Replace organisation-wide bot tokens with a GitHub App limited to one repository and a few permissions, as AsyncAPI is doing. One token here opened two repositories.",
+  "Apply branch protection to every branch that can publish, and to administrators and bots. The next branch accepted direct pushes.",
+  "Require a person's approval before npm publishing. Trusted publishing and valid provenance show which workflow built a package, not that the change was legitimate.",
+  "Do not rely on blocking install scripts alone. This malware ran when the package was imported, so a minimum release age and limits on outgoing connections matter too.",
+  "Treat a sudden flood of pull requests as possible cover. Pause workflows for outside contributors and look for the one request that differs.",
+  "If you used a bad version, regenerate the lockfile, look for a file called sync.js in a NodeJS folder in your user data directory, and rotate every credential on that machine, including saved browser passwords.",
+]
+
+[[techniques]]
+name = "Pull request flood as cover"
+detail = "Throwaway accounts opened dozens of spam pull requests from 05:04 UTC. AsyncAPI says this was meant to wear out reviewers and hide the real one. Wiz counted 37 requests in total."
+
+[[techniques]]
+name = "Running fork code in a trusted workflow"
+attack = "T1677"
+detail = "The malicious pull request contained a document with hidden code. The preview workflow processed it with the main repository's secrets available."
+
+[[techniques]]
+name = "Theft of the bot's GitHub credentials"
+attack = "T1528"
+detail = "The code collected credentials from the CI runner and sent them to a public text-sharing site. AsyncAPI says the attacker then closed the pull request to attract less attention."
+
+[[techniques]]
+name = "Direct pushes with the stolen credential"
+attack = "T1550.001"
+detail = "The attacker pushed commits to release branches of two repositories without a review. The injected code was placed far to the right after hundreds of spaces, so most viewers did not show it."
+
+[[techniques]]
+name = "Publishing through the project's release workflow"
+attack = "T1195.002"
+detail = "The pushes triggered the normal release jobs, which published the packages to npm with valid provenance."
+
+[[techniques]]
+name = "Code that runs on import"
+attack = "T1204.005"
+detail = "There was no install script. Loading the library started a hidden background process, which downloaded the main program from the IPFS file network."
+
+[[techniques]]
+name = "Several command channels"
+attack = "T1008"
+detail = "The malware could switch from its main server to other networks, including Nostr and an Ethereum contract. Blocking one address was therefore not enough."
+
+[[techniques]]
+name = "Background service"
+attack = "T1543.002"
+detail = "Wiz found that the malware could install itself as a systemd user service on Linux so that it would start again."
+
+[[timeline]]
+date = "2026-07-14"
+event = "Spam pull requests start at 05:04 UTC; the malicious one follows at 05:08 and the bot's credentials are stolen by 05:16"
+
+[[timeline]]
+date = "2026-07-14"
+event = "Maintainers recognise the spam as a front at 05:51 UTC and find the malicious pull request at 06:09"
+
+[[timeline]]
+date = "2026-07-14"
+event = "Malicious code is pushed to the generator repository at 06:58 UTC, and three packages reach npm at about 07:10"
+
+[[timeline]]
+date = "2026-07-14"
+event = "The attacker moves to the second repository at 07:51 UTC; two versions of the specs package are published at 08:06 and 08:30"
+
+[[timeline]]
+date = "2026-07-14"
+event = "The bot loses its administrative rights and its tokens are replaced at 08:40 UTC; npm finishes removing the packages at 11:18"
+
+[[updates]]
+date = "2026-07-16"
+event = "A maintainer reports that the attacker's commits are gone from the specification repository's master branch, the malicious tags are removed, and the generator now releases only from master"
+
+[[updates]]
+date = "2026-07-21"
+event = "Date of AsyncAPI's post-mortem, which blames an unmerged security fix, an over-privileged bot and publishing without an approval step"
+
+[[updates]]
+date = "2026-07-30"
+event = "A maintainer says hardened workflows have been rolled out to all of the organisation's repositories"
+
+[[updates]]
+date = "2026-11-24"
+event = "A maintainer reports another attempted attack through a pull request"
+
+[[sources]]
+kind = "official"
+title = "Miasma Supply Chain Attack on AsyncAPI via Compromised CI/CD Pipelines"
+url = "https://www.asyncapi.com/blog/miasma-supply-chain-attck"
+publisher = "AsyncAPI"
+date = "2026-07-21"
+
+[[sources]]
+kind = "discussion"
+title = "Malicious versions published via compromised next branch (issue #2184)"
+url = "https://github.com/asyncapi/generator/issues/2184"
+publisher = "GitHub"
+date = "2026-07-14"
+
+[[sources]]
+kind = "research"
+title = "Coordinated AsyncAPI Supply Chain Attack: Miasma RAT Delivered via Compromised CI/CD Pipelines in Two Repositories"
+url = "https://www.stepsecurity.io/blog/compromised-next-branch-pushes-malicious-asyncapi-generator-generator-helpers-and-generator-components-to-npm"
+publisher = "StepSecurity"
+date = "2026-07-14"
+
+[[sources]]
+kind = "research"
+title = "M-Red-Team: AsyncAPI Supply Chain Compromise via GitHub Actions"
+url = "https://www.wiz.io/blog/m-red-team-asyncapi-supply-chain-compromise-via-github-actions"
+publisher = "Wiz"
+date = "2026-07-14"
+
+[[sources]]
+kind = "research"
+title = "Compromised AsyncAPI npm packages: inside a CI supply-chain attack"
+url = "https://securitylabs.datadoghq.com/articles/compromised-asyncapi-npm-packages/"
+publisher = "Datadog Security Labs"
+
+[[sources]]
+kind = "research"
+title = "Unpacking the AsyncAPI npm supply chain compromise and import-time payload delivery"
+url = "https://www.microsoft.com/en-us/security/blog/2026/07/15/unpacking-asyncapi-npm-supply-chain-compromise-import-time-payload-delivery/"
+publisher = "Microsoft"
+date = "2026-07-15"
+
+[[sources]]
+kind = "research"
+title = "AsyncAPI Packages Compromised with Miasma RAT"
+url = "https://safedep.io/blog/asyncapi-generator-supply-chain-attack-miasma-rat"
+publisher = "SafeDep"
+date = "2026-07-14"
+
+[[sources]]
+kind = "research"
+title = "The npm Threat Landscape: Attack Surface and Mitigations"
+url = "https://unit42.paloaltonetworks.com/monitoring-npm-supply-chain-attacks/"
+publisher = "Unit 42"
+date = "2026-07-15"

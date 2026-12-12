@@ -1,0 +1,158 @@
+title = "Megalodon campaign plants secret-stealing workflows in thousands of repositories"
+company = "GitHub repositories"
+domain = "github.com"
+date = "2026-05-18"
+disclosed = "2026-05-21"
+type = "supply-chain"
+status = "confirmed"
+
+summary = """
+On 18 May 2026 an automated campaign pushed 5,718 malicious commits to 5,561 public GitHub repositories in about six hours, according to SafeDep. The commits added or replaced GitHub Actions workflows so that they would steal secrets. They looked like routine maintenance by a build bot. SafeDep found the campaign when one altered workflow turned up inside an npm package from the chat platform Tiledesk. The repositories' own access was abused; no source reports a flaw in GitHub itself. CISA confirmed the campaign in an alert on 28 May.
+"""
+
+impact = """
+The workflows collected environment variables, cloud credentials, SSH keys, registry and Kubernetes credentials, and the tokens that CI jobs use to log in to cloud services. How many of them ran, and what was taken, is not public. A collaborator on one affected repository reported that the workflow ran there and completed its upload.
+
+Counts differ. SafeDep's 5,561 comes from GitHub's commit search. OX Security confirmed about 3,500 repositories that still held the malicious file, and told Dark Reading that about 2,900 were left more than a week after the attack. Nine Tiledesk repositories were hit, and npm versions 2.18.6 to 2.18.12 of its server package carried the altered workflow. SafeDep says that file does not run when the package is installed, although GitHub's advisory gives its standard warning to treat affected machines as compromised.
+"""
+
+cause = """
+SafeDep says the attackers used compromised access tokens or deploy keys that could already push to the repositories. Where those came from is not settled. SafeDep suspects earlier supply chain attacks on developers. Hudson Rock matched 331 of 978 affected usernames to computers infected with password-stealing malware and believes that was the only source. One affected collaborator confirmed that a compromised credential with collaborator access was used. OX Security describes the commits as fake pull requests that owners had to merge, which conflicts with SafeDep's and StepSecurity's account of direct pushes.
+
+Nobody has been publicly identified. Researchers at OX Security and SafeDep told Dark Reading they had no evidence linking the campaign to TeamPCP. We found no statement from GitHub about the campaign, or from Tiledesk, as of 12 December 2026.
+"""
+
+lessons = [
+  "Require a reviewed pull request for every change to your default branch, with no exception for bots or administrators. SafeDep and StepSecurity say the malicious commits were pushed directly, without review.",
+  "Require approval from a named owner for changes under .github/workflows. The application code was untouched, so a normal code review focus would miss this.",
+  "Look through your repositories for commits dated 18 May 2026 by build-bot, auto-ci, ci-bot or pipeline-bot, and for workflows named SysDiag or Optimize-Build. Revert them, then rotate every secret those workflows could reach.",
+  "Do not assume that a quiet Actions page means you are safe. One version of the workflow ran only when triggered by hand, so it left no runs to notice.",
+  "Remove old tokens, deploy keys and collaborators that no longer need write access. One person's stolen credential was enough to reach other people's repositories.",
+  "Limit cloud logins from GitHub Actions to a specific workflow and branch, and check cloud logs for logins by unknown workflows. The planted workflows asked for permission to request such logins.",
+  "Before you publish a package, compare its contents with the previous release, including workflow files. Tiledesk's maintainers published the altered file without noticing.",
+  "If a developer's computer had password-stealing malware, revoke its GitHub sessions, tokens and SSH keys too, not only passwords.",
+]
+
+[[techniques]]
+name = "Push access with stolen credentials"
+attack = "T1078"
+detail = "The attackers used credentials that already had write access. In the Tiledesk case the commit went straight to the main branch with no pull request."
+
+[[techniques]]
+name = "Commits disguised as bot maintenance"
+attack = "T1036"
+detail = "The commits used invented bot names and messages about improving the build. SafeDep found four author names and seven messages across the whole campaign."
+
+[[techniques]]
+name = "Malicious CI workflow"
+attack = "T1677"
+detail = "The common version added a workflow that ran on every push and pull request. The steps were encoded, so the file did not show plainly what it did."
+
+[[techniques]]
+name = "Dormant backdoor in an existing workflow"
+attack = "T1677"
+detail = "A second version replaced a real workflow with one that ran only on manual request. An attacker with a suitable token could start it later."
+
+[[techniques]]
+name = "Credential theft from files"
+attack = "T1552.001"
+detail = "The script read known credential files for cloud, SSH, Docker, npm, Kubernetes and Terraform, and searched the source code for anything that looked like a secret."
+
+[[techniques]]
+name = "Cloud credentials from the metadata service"
+attack = "T1552.005"
+detail = "It asked the metadata services of AWS, Google Cloud and Azure for the credentials of the machine it ran on."
+
+[[techniques]]
+name = "Theft of CI login tokens"
+attack = "T1528"
+detail = "The workflows requested permission to issue identity tokens and sent the request details to the attackers. Those tokens can open cloud accounts that trust the repository."
+
+[[techniques]]
+name = "Spread into an npm package"
+attack = "T1195.002"
+detail = "Tiledesk's maintainer published from the altered repository, which carried the workflow file into npm. SafeDep says the attackers did not touch the npm account."
+
+[[timeline]]
+date = "2026-05-18"
+event = "Malicious commits are pushed between about 11:36 and 17:48 UTC; one affected collaborator warns a repository owner the same day"
+
+[[timeline]]
+date = "2026-05-19"
+event = "The first Tiledesk npm version with the altered workflow is published, followed by others until 21 May"
+
+[[timeline]]
+date = "2026-05-21"
+event = "SafeDep and OX Security publish their findings"
+
+[[timeline]]
+date = "2026-05-22"
+event = "GitHub's advisory database lists six Tiledesk server versions as malware"
+
+[[updates]]
+date = "2026-05-23"
+event = "Hudson Rock links a third of the affected usernames to computers infected with password-stealing malware"
+
+[[updates]]
+date = "2026-05-26"
+event = "OX Security tells Dark Reading that about 2,900 repositories still contain the malicious file"
+
+[[updates]]
+date = "2026-05-28"
+event = "CISA includes Megalodon in an alert and tells organisations to revert the changes and rotate all CI/CD secrets"
+
+[[sources]]
+kind = "advisory"
+title = "Supply Chain Compromises Impact Nx Console and GitHub Repositories"
+url = "https://www.cisa.gov/news-events/alerts/2026/05/28/supply-chain-compromises-impact-nx-console-and-github-repositories"
+publisher = "CISA"
+date = "2026-05-28"
+
+[[sources]]
+kind = "research"
+title = "Megalodon: Mass GitHub Repository Backdooring via CI Workflows"
+url = "https://safedep.io/blog/megalodon-mass-github-repo-backdooring-ci-workflows"
+publisher = "SafeDep"
+date = "2026-05-21"
+
+[[sources]]
+kind = "research"
+title = "Megalodon: New CI/CD Malware Spreads Across GitHub, Infecting ~5,000+ Repositories"
+url = "https://www.ox.security/blog/megalodon-cicd-malware-github/"
+publisher = "OX Security"
+date = "2026-05-21"
+
+[[sources]]
+kind = "research"
+title = "Megalodon: Mass GitHub Actions Secret Exfiltration Across 5,500+ Public Repositories"
+url = "https://www.stepsecurity.io/blog/megalodon-mass-github-actions-secret-exfiltration-across-5-500-public-repositories"
+publisher = "StepSecurity"
+date = "2026-05-22"
+
+[[sources]]
+kind = "advisory"
+title = "Malware in @tiledesk/tiledesk-server"
+url = "https://github.com/advisories/GHSA-5vfv-hpg7-77hj"
+publisher = "GitHub Advisory Database"
+date = "2026-05-22"
+
+[[sources]]
+kind = "research"
+title = "Infostealers Just Spawned a 5,000+ Repo GitHub Supply Chain Attack"
+url = "https://www.infostealers.com/article/infostealers-just-spawned-a-5000-repo-github-supply-chain-attack/"
+publisher = "Hudson Rock"
+date = "2026-05-23"
+
+[[sources]]
+kind = "news"
+title = "'Megalodon' Malware Infects Thousands of GitHub Repos"
+url = "https://www.darkreading.com/application-security/megalodon-malware-infects-thousands-github-repos"
+publisher = "Dark Reading"
+date = "2026-05-26"
+
+[[sources]]
+kind = "discussion"
+title = "Security: Repository tampered via my compromised credential (issue #44)"
+url = "https://github.com/chicagolandmesh/chicagolandmesh.org/issues/44"
+publisher = "GitHub"
+date = "2026-05-18"

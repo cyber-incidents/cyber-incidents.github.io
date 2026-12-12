@@ -1,0 +1,137 @@
+title = "Suspicious activity reported in the GitHub environment used to build software"
+company = "SAP"
+domain = "sap.com"
+date = "2026-11"
+disclosed = "2026-11-26"
+type = "other"
+status = "confirmed"
+
+summary = """
+SAP confirmed on 26 November 2026 that it had found suspicious activity and taken steps to protect its customers. It said its investigation so far shows no evidence of unauthorized access to customers' business data. It has not said which systems were involved.
+
+The details come from the press. The German news agency dpa saw part of an internal SAP message placing the activity in GitHub, which SAP uses to develop and deliver software. Der Spiegel, citing an insider, reported that attackers stole employees' authentication tokens and used them to copy and change source code. SAP has not confirmed the stolen tokens or the code changes.
+
+This entry reflects public information checked on 12 December 2026.
+"""
+
+impact = """
+Confirmed: suspicious activity, and no evidence so far of access to customer business data.
+
+Reported, not confirmed by SAP: source code copied and changed on GitHub. Handelsblatt's sources say SAP restricted access to GitHub, stopped automated development workflows and replaced signing keys, as relayed by heise and SecurityWeek.
+
+Not public: which repositories were involved, whether the code was proprietary, and whether any changed code reached customers. SecurityWeek noted on 27 November that no report said it had. SAP's statement covers customer data, not the integrity of its software.
+"""
+
+cause = """Not public. Der Spiegel's insider says the attackers used authentication tokens stolen from SAP employees, but no report explains how the tokens were taken, and SAP has not confirmed this."""
+
+ai = """Der Spiegel's sources say the attackers may have had help from AI agents. SAP has not commented on this, and SecurityWeek notes that AI involvement has not been confirmed."""
+
+lessons = [
+  "Keep installing SAP security notes. A researcher at SecurityBridge warns that holding them back over an unconfirmed risk would create a real one.",
+  "Record which SAP updates, packages and tools you installed in recent months, with versions and dates. If SAP names an affected period, you can then check your exposure quickly.",
+  "Ask SAP in writing whether delivered software was checked, for which period, and whether signing keys changed. The user group DSAG is asking similar questions, and the statement on customer data does not answer them.",
+  "Pin the SAP open source packages and GitHub code you build with to known versions, and review changes before updating.",
+  "In your own GitHub organization, use short-lived tokens limited to the repositories each person needs. A stolen token usually works without a password or a second factor.",
+  "Require review for changes to protected branches, and keep signing keys where developer tokens cannot reach them. A stolen token may then expose code without being enough to change a release.",
+]
+
+[[techniques]]
+name = "Use of stolen employee tokens (reported)"
+attack = "T1550.001"
+detail = "Der Spiegel's insider says the attackers obtained authentication tokens belonging to SAP employees and used them on GitHub. SAP has not confirmed this."
+
+[[techniques]]
+name = "Copying source code (reported)"
+attack = "T1213.003"
+detail = "The same insider says source code was copied. SAP has not said which repositories were involved or whether they were already public."
+
+[[techniques]]
+name = "Changing source code (reported)"
+detail = "The insider also says code was altered. What was changed is not public, and no report says that altered code was delivered to customers."
+
+[[timeline]]
+date = "2026-11"
+event = "SAP detects the activity in the week before the public reports, according to Handelsblatt's sources. An internal message goes out some days before the reports, according to dpa"
+
+[[timeline]]
+date = "2026-11-26"
+event = "Der Spiegel reports the incident. SAP confirms suspicious activity the same evening"
+
+[[updates]]
+date = "2026-11-27"
+event = "The German-speaking SAP user group DSAG calls for a full and transparent investigation and asks which software and cloud services were delivered in the affected period"
+
+[[updates]]
+date = "2026-11-27"
+event = "SAP declines to tell BleepingComputer whether customers who use code from its GitHub repositories need to act"
+
+[[updates]]
+date = "2026-12-08"
+event = "SAP publishes its December security notes. ERP Today says neither SAP nor the vendors analyzing them have linked any of the notes to this incident"
+
+[[updates]]
+date = "2026-12-11"
+event = "ERP Today reports that SAP still has not said whether code that reached customers was affected"
+
+[[sources]]
+kind = "news"
+title = "SAP confirms security incident after suspicious GitHub activity (carries SAP's statement)"
+url = "https://www.bleepingcomputer.com/news/security/sap-confirms-security-incident-after-suspicious-github-activity/"
+publisher = "BleepingComputer"
+date = "2026-11-27"
+
+[[sources]]
+kind = "news"
+title = "SAP: Haben \"verdächtige Aktivitäten identifiziert\" (in German; SAP's statement and the internal message)"
+url = "https://www.sueddeutsche.de/wirtschaft/softwarekonzern-sap-haben-verdaechtige-aktivitaeten-identifiziert-dpa.urn-newsml-dpa-com-20090101-261126-930-57534"
+publisher = "dpa, via Süddeutsche Zeitung"
+date = "2026-11-26"
+
+[[sources]]
+kind = "news"
+title = "SAP wird Opfer von Hackerangriff (in German; the first report, paywalled)"
+url = "https://www.spiegel.de/netzwelt/sap-wird-opfer-von-hackerangriff-a-6648b5ce-5d74-48dc-86ea-9469705bb91d"
+publisher = "Der Spiegel"
+date = "2026-11-26"
+
+[[sources]]
+kind = "news"
+title = "SAP: IT-Sicherheitsvorfall – Kunden fordern „lückenlose“ Aufklärung (in German; partly paywalled)"
+url = "https://www.handelsblatt.com/technik/ki/sap-it-sicherheitsvorfall-kunden-fordern-lueckenlose-aufklaerung/100273138.html"
+publisher = "Handelsblatt"
+date = "2026-11-27"
+
+[[sources]]
+kind = "news"
+title = "SAP: IT-Vorfall in Entwicklungssystemen (in German)"
+url = "https://www.heise.de/news/IT-Vorfall-bei-SAP-Entwicklungssysteme-betroffen-11539973.html"
+publisher = "heise"
+date = "2026-11-27"
+
+[[sources]]
+kind = "news"
+title = "SAP Confirms Cyberattack, Source Code Reportedly Compromised"
+url = "https://www.securityweek.com/sap-confirms-cyberattack-source-code-reportedly-compromised/"
+publisher = "SecurityWeek"
+date = "2026-11-27"
+
+[[sources]]
+kind = "discussion"
+title = "DSAG im Austausch mit SAP über mögliche Folgen für Anwenderunternehmen (in German)"
+url = "https://impulsant.dsag.de/formate/pressemeldung/dsag-im-austausch-mit-sap-ueber-mogliche-folgen-fur-anwenderunternehmen/"
+publisher = "DSAG"
+date = "2026-11-27"
+
+[[sources]]
+kind = "news"
+title = "After SAP's GitHub Incident, Security Experts Outline Practical Steps Customers Can Take"
+url = "https://sapinsider.org/articles/after-sap-s-github-incident-security-experts-outline-practical-steps-customers/"
+publisher = "SAPinsider"
+date = "2026-12-03"
+
+[[sources]]
+kind = "news"
+title = "SAP's December Patch Day Arrives With the GitHub Incident Unresolved"
+url = "https://erp.today/sap-december-2026-patch-day-github-incident/"
+publisher = "ERP Today"
+date = "2026-12-11"

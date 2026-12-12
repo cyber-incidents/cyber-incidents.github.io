@@ -1,0 +1,115 @@
+title = "Health and identity data of 29 million people stolen from file shares"
+company = "DentaQuest"
+domain = "dentaquest.com"
+date = "2026-05-17"
+type = "data-breach"
+status = "confirmed"
+
+summary = """
+DentaQuest, a US dental and vision benefits administrator owned by Sun Life, says someone tricked one employee into giving up login credentials and a multi-factor authentication code. The intruder was in its network from 17 to 19 May 2026 and copied data from file shares.
+
+DentaQuest learned of it on 20 May from a third party claiming to have its data. The data was posted on the dark web by 29 May. The extortion group ShinyHunters claimed the attack; DentaQuest's letters do not name the attacker.
+
+In a final update on 27 October, the company put the number of affected people at just over 29 million.
+"""
+
+impact = """
+DentaQuest says the data included names, dates of birth, Social Security numbers, Medicare and Medicaid numbers, health plan numbers, and dental and vision information such as diagnoses, treatment and billing. Not everyone had every type exposed.
+
+The count rose as the files were reviewed: more than 15 million on 16 July, more than 27.4 million on 3 August and just over 29 million on 27 October. Older totals are still in circulation, including on Oregon's breach list, which does not show later corrections.
+
+Have I Been Pwned lists 2.6 million, but that counts unique email addresses in the published files, not people. ShinyHunters claimed 234 GB of data. The HIPAA Journal reported a folder that appears to hold more than 1.7 million unique Social Security numbers; the security researcher who found it said they appear to relate to children.
+"""
+
+cause = """
+DentaQuest told the Washington attorney general that a social engineering attack tricked a single employee into providing credentials and a multi-factor code. It has not said whether this happened by phone, email or a fake login page.
+
+It found no other compromised accounts, malware, ransomware or privilege escalation.
+"""
+
+lessons = [
+  "Use phishing-resistant sign-in such as passkeys or security keys for anyone who can reach member data. A code that an employee can read out or type can be given to an attacker, as happened here.",
+  "Limit what one ordinary account can read. DentaQuest reported no privilege escalation, yet one employee's login led to file shares holding data on 29 million people.",
+  "Move enrollment and claims files off general file shares once they are processed, and delete what you no longer need. DentaQuest's letters also went to members of health plans it used to work with.",
+  "Alert when an account reads far more files than usual. DentaQuest learned of the theft from someone claiming to have the data, after the intruder's activity had ended.",
+  "Treat the first victim count as a minimum. This one almost doubled in three months, so health plans should check again whether their members were added later.",
+  "If you received a letter, use the free Kroll monitoring within 90 days of its mailing date. Parents should check for a separate letter about a child, whose Social Security number can be misused for years before anyone notices.",
+]
+
+[[techniques]]
+name = "Tricking an employee into handing over a login"
+attack = "T1684"
+detail = "The attacker persuaded one employee to provide credentials and a multi-factor authentication code, according to DentaQuest. The channel used is not public."
+
+[[techniques]]
+name = "Signing in as the employee"
+attack = "T1078"
+detail = "The stolen login gave access to a limited part of the network. DentaQuest found no malware and no other compromised accounts."
+
+[[techniques]]
+name = "Copying data from network file shares"
+attack = "T1039"
+detail = "The intruder took files from shared storage between 17 and 19 May. DentaQuest's July letter mentions one file share, and its October letter mentions two."
+
+[[techniques]]
+name = "Extortion, then publication"
+attack = "T1657"
+detail = "ShinyHunters said ransom talks failed and published the data, according to The HIPAA Journal. DentaQuest confirms that the attacker posted the stolen data on the dark web."
+
+[[timeline]]
+date = "2026-05-17"
+event = "Unauthorized access begins"
+
+[[timeline]]
+date = "2026-05-19"
+event = "Last attacker activity, according to the letter to the Washington attorney general. The letter to members says the incident ended by 20 May"
+
+[[timeline]]
+date = "2026-05-20"
+event = "DentaQuest learns that a third party claims to have its data, and contains the intrusion"
+
+[[timeline]]
+date = "2026-05-21"
+event = "DentaQuest informs the FBI"
+
+[[timeline]]
+date = "2026-05-29"
+event = "DentaQuest learns that the data has been posted on the dark web"
+
+[[updates]]
+date = "2026-07-16"
+event = "DentaQuest notifies regulators of more than 15 million affected people. Letters start going out on 17 July"
+
+[[updates]]
+date = "2026-08-03"
+event = "The company raises the number to more than 27.4 million"
+
+[[updates]]
+date = "2026-10-27"
+event = "Final update: just over 29 million people nationwide, including about 153,300 in Washington state. Kroll's review of the data is complete"
+
+[[sources]]
+kind = "official"
+title = "Notices to the Washington attorney general, 16 July, 3 August and 27 October 2026 (PDF)"
+url = "https://agportal-s3bucket.s3.amazonaws.com/databreach/BreachA41829.pdf"
+publisher = "DentaQuest, via the Washington State Attorney General"
+date = "2026-10-27"
+
+[[sources]]
+kind = "official"
+title = "Data Security Breaches: public list of reports"
+url = "https://justice.oregon.gov/consumer/databreach"
+publisher = "Oregon Department of Justice"
+
+[[sources]]
+kind = "news"
+title = "DentaQuest Starts Notifying 15 Million Individuals About May 2026 Cyber Incident"
+url = "https://www.hipaajournal.com/dentaquest-data-breach/"
+publisher = "The HIPAA Journal"
+date = "2026-07-23"
+
+[[sources]]
+kind = "research"
+title = "DentaQuest Data Breach"
+url = "https://haveibeenpwned.com/Breach/DentaQuest"
+publisher = "Have I Been Pwned"
