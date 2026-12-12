@@ -10,6 +10,7 @@ import shutil
 import sys
 import tomllib
 import unicodedata
+from collections import Counter
 from datetime import date
 from html import escape
 from itertools import groupby
@@ -232,21 +233,38 @@ def technique(t):
     return f'<li><b>{escape(t["name"])}</b>{link}<br>{escape(t["detail"])}</li>'
 
 
-def index_page(incidents):
-    body = [
-        "<h1>Publicly reported security incidents</h1>",
-        f"<p>{len(incidents)} incidents, newest first. Every entry links to its sources.</p>",
-    ]
+def incident_list(incidents):
+    body = []
     for year, group in groupby(incidents, key=lambda i: i["date"][:4]):
         body.append(f'<h2>{year}</h2>\n<ul class="list">')
         for i in group:
+            status = "" if i["status"] == "confirmed" else f', {escape(i["status"])}'
             body.append(
                 f'<li><time>{escape(i["date"])}</time> {logo(i)} <span><b>{escape(i["company"])}</b> '
-                f'<a href="/incidents/{i["slug"]}/">{escape(i["title"])}</a> '
-                f'<small>{i["type"]}{"" if i["status"] == "confirmed" else ", " + i["status"]}</small></span></li>'
+                f'<a href="/incidents/{escape(i["slug"])}/">{escape(i["title"])}</a> '
+                f'<small>{escape(i["type"])}{status}</small></span></li>'
             )
         body.append("</ul>")
-    return page("cyber-incidents", "A public registry of reported security incidents, with sources.", "/", "\n".join(body))
+    return "\n".join(body)
+
+
+def index_page(incidents):
+    counts = Counter(i["type"] for i in incidents)
+    types = ", ".join(f'<a href="/type/{escape(t)}/">{escape(t)}</a>&nbsp;({n})' for t, n in counts.most_common())
+    body = (
+        "<h1>Publicly reported security incidents</h1>\n"
+        f"<p>{len(incidents)} incidents, newest first. Every entry links to its sources.</p>\n"
+        f'<p>By type: {types}</p>\n{incident_list(incidents)}'
+    )
+    return page("cyber-incidents: publicly reported security incidents", "A public registry of reported security incidents, with sources.", "/", body)
+
+
+def type_page(name, incidents):
+    body = (
+        f"<h1>Incidents by type: {escape(name)}</h1>\n"
+        f'<p>{len(incidents)} of them, newest first. <a href="/">All incidents</a></p>\n{incident_list(incidents)}'
+    )
+    return page(f"{name} incidents | cyber-incidents", f"Publicly reported {name} incidents, with sources.", f"/type/{name}/", body)
 
 
 def incident_page(i):
@@ -292,6 +310,8 @@ def about_page():
 <p>Every entry needs at least one public source. Claims that have not been confirmed by the affected company are described as claims. Entries do not include stolen data, or links to it.</p>
 <p>Status: <b>confirmed</b> means the affected company, project or an authority has acknowledged the incident; individual details may still be claims. <b>claimed</b> means it has not. <b>disputed</b> means the company denies it.</p>
 <p>To add an incident or fix a mistake, <a href="{REPO}/blob/main/CONTRIBUTING.md">send a pull request</a> or <a href="{REPO}/issues">open an issue</a>. Each incident is one text file.</p>
+<p>If an entry about you or your company is wrong, open an issue, or <a href="{REPO}/security/advisories/new">report it privately</a>. Both need a GitHub account.</p>
+<p>The text is free to reuse under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, and the code under the MIT license.</p>
 <p>Logos and names belong to their owners and are used only to identify the company. Being listed is not a judgement: often the company was the victim, or disclosed the incident itself.</p>""")
 
 
@@ -301,7 +321,7 @@ def last_changed(i):
 
 
 def sitemap(incidents):
-    paths = ["/", "/guide/", "/about/", *(f'/incidents/{i["slug"]}/' for i in incidents)]
+    paths = ["/", "/guide/", "/about/", *sorted({f'/type/{i["type"]}/' for i in incidents}), *(f'/incidents/{i["slug"]}/' for i in incidents)]
     urls = "".join(f"<url><loc>{SITE}{path}</loc></url>\n" for path in paths)
     return f'<?xml version="1.0" encoding="utf-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n'
 
@@ -348,6 +368,8 @@ def main():
     write("about/index.html", about_page())
     write("guide/index.html", page("How to protect yourself | cyber-incidents", "Practical steps drawn from the incidents in this registry.", "/guide/", (ROOT / "guide.html").read_text(encoding="utf-8")))
     write("404.html", page("Not found | cyber-incidents", "Page not found.", "/404.html", '<h1>Not found</h1>\n<p><a href="/">All incidents</a></p>'))
+    for name in {i["type"] for i in incidents}:
+        write(f"type/{name}/index.html", type_page(name, [i for i in incidents if i["type"] == name]))
     for incident in incidents:
         write(f'incidents/{incident["slug"]}/index.html', incident_page(incident))
     write("incidents.json", json.dumps(incidents, indent=2, ensure_ascii=False) + "\n")

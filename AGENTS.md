@@ -7,6 +7,7 @@ Public registry of reported security incidents, live at <https://cyber-incidents
 - `incidents/*.toml`: one file per incident, the only source of content
 - `logos/<domain>.png`: matched to an incident's `domain`
 - `build.py`: validates everything and writes `_site/`
+- `guide.html`: body of the /guide/ page. It counts and links entries, so check it when entries change
 - `style.css`: all styling
 - `CONTRIBUTING.md`: the entry format and editorial rules. Read it before touching `incidents/`.
 
@@ -18,7 +19,7 @@ python -m unittest                                   # test the validator and bu
 python build.py && python -m http.server -d _site    # build and preview
 ```
 
-Run the check before committing. Pushing to `main` deploys.
+Run the check before committing. `main` is protected: open a pull request, and merging it deploys.
 
 ## Researching an incident
 

@@ -75,3 +75,7 @@ python build.py && python -m http.server -d _site
 ```
 
 Needs Python 3.11 or later and nothing else.
+
+## License
+
+By contributing you agree that entries and text are published under CC BY 4.0 and code under the MIT license.

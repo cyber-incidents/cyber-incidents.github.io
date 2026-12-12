@@ -157,10 +157,6 @@ event = "OpenSourceMalware reports that some of the credentials leaked on 5 Dece
 
 [[updates]]
 date = "2026-12-11"
-event = "Technology writer Gergely Orosz says HashiCorp privately told some customers it did not know whether the attackers were still in its systems. HashiCorp has not said this publicly; its bulletin had not been updated for almost two days"
-
-[[updates]]
-date = "2026-12-11"
 event = "HashiCorp says a small subset of HCP Terraform customers was affected and has been told directly. The service stays offline while it is hardened"
 
 [[updates]]
@@ -281,13 +277,6 @@ title = "Gergely Orosz on the lack of status updates from HashiCorp"
 url = "https://x.com/GergelyOrosz/status/2130982508955410935"
 publisher = "@GergelyOrosz"
 date = "2026-12-10"
-
-[[sources]]
-kind = "tweet"
-title = "Gergely Orosz on what HashiCorp is telling some customers (unconfirmed)"
-url = "https://x.com/GergelyOrosz/status/2131369752366821563"
-publisher = "@GergelyOrosz"
-date = "2026-12-11"
 
 [[sources]]
 kind = "news"
